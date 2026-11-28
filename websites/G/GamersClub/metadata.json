@@ -13,8 +13,8 @@
   "url": "gamersclub.com.br",
   "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*gamersclub[.]com[.]br[/]",
   "version": "1.0.0",
-  "logo": "https://pbs.twimg.com/profile_images/1532401372024512514/4x4Cr0j4_400x400.jpg",
-  "thumbnail": "https://pbs.twimg.com/profile_images/1532401372024512514/4x4Cr0j4_400x400.jpg",
+  "logo": "https://i.imgur.com/lIol3AQ.png",
+  "thumbnail": "https://i.imgur.com/lIol3AQ.png",
   "color": "#F5A623",
   "category": "games",
   "tags": [

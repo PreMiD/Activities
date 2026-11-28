@@ -3,7 +3,7 @@ const presence = new Presence({
 })
 
 enum ActivityAssets {
-  Logo = 'https://pbs.twimg.com/profile_images/1532401372024512514/4x4Cr0j4_400x400.jpg',
+  Logo = 'https://i.imgur.com/lIol3AQ.png',
 }
 
 type Mode = 'lobby' | 'pro'
