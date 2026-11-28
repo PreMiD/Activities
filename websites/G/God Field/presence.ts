@@ -231,6 +231,14 @@ presence.on('UpdateData', async () => {
   }
   battleSince = 0
 
+  if (isReferenceOpen(body)) {
+    presenceData.details = '教典を読んでいます'
+    presenceData.smallImageKey = Assets.Reading
+    presenceData.smallImageText = '教典を読んでいます'
+    presence.setActivity(presenceData)
+    return
+  }
+
   // ***** メニュー (3つのモードのカードが並ぶ画面) *****
   const menu = texts.find(t => (['training', 'private', 'duel'] as const).every(m => body.includes(t.modeNames[m])))
   if (menu) {
