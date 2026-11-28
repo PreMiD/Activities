@@ -173,6 +173,8 @@ presence.on('UpdateData', async () => {
     name: 'ゴッドフィールド',
     type: ActivityType.Playing,
     largeImageKey: LOGO,
+    smallImageKey: Assets.Viewing,
+    smallImageText: '閲覧中',
     startTimestamp: browsingTimestamp,
   }
   // 画面に表示されている文字だけを見たい (隠れている要素の文字は含めたくない) ので innerText を使う
@@ -222,6 +224,7 @@ presence.on('UpdateData', async () => {
       presenceData.state = name
     }
     presenceData.smallImageKey = reading ? Assets.Reading : Assets.Play
+    presenceData.smallImageText = reading ? '教典を読んでいます' : '対戦中'
     presenceData.startTimestamp = battleSince
     presence.setActivity(presenceData)
     return
@@ -235,6 +238,8 @@ presence.on('UpdateData', async () => {
       // 隠れ乱闘を押したときに出る「部屋の合言葉」の入力
       lastMode = 'private'
       presenceData.details = '部屋の合言葉を入力中'
+      presenceData.smallImageKey = Assets.Writing
+      presenceData.smallImageText = '合言葉を入力中'
       if (showMode)
         presenceData.state = menu.modeNames.private
     }
