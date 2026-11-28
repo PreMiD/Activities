@@ -41,7 +41,7 @@
     },
     {
       "id": "showEpisode",
-      "title": "話題を表示",
+      "title": "各話のタイトルを表示",
       "icon": "fad fa-bookmark",
       "value": true
     }
