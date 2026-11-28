@@ -93,6 +93,10 @@ presence.on('UpdateData', async () => {
       : pathname.includes('search')
         ? '作品を探しています'
         : '小説を読もう！を見ています'
+    if (pathname.includes('search')) {
+      presenceData.smallImageKey = Assets.Search
+      presenceData.smallImageText = '検索中'
+    }
     presence.setActivity(presenceData)
     return
   }
@@ -103,6 +107,8 @@ presence.on('UpdateData', async () => {
   }
   else if (pathname.includes('search')) {
     presenceData.details = '作品を探しています'
+    presenceData.smallImageKey = Assets.Search
+    presenceData.smallImageText = '検索中'
   }
   else if (pathname === '/' || pathname === '/0/') {
     presenceData.details = 'トップページを見ています'
