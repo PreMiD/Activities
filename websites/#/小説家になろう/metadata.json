@@ -35,14 +35,8 @@
   "settings": [
     {
       "id": "showNovel",
-      "title": "作品名を表示",
+      "title": "タイトルを表示",
       "icon": "fad fa-book-open",
-      "value": true
-    },
-    {
-      "id": "showEpisode",
-      "title": "各話のタイトルを表示",
-      "icon": "fad fa-bookmark",
       "value": true
     }
   ]

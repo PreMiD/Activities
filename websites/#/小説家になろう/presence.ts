@@ -29,10 +29,7 @@ function getEpisodeTitle(isEpisode: boolean): string | null {
 }
 
 presence.on('UpdateData', async () => {
-  const [showNovel, showEpisode] = await Promise.all([
-    presence.getSetting<boolean>('showNovel'),
-    presence.getSetting<boolean>('showEpisode'),
-  ])
+  const showTitle = await presence.getSetting<boolean>('showNovel')
 
   const { hostname, pathname } = document.location
 
@@ -73,17 +70,15 @@ presence.on('UpdateData', async () => {
       presenceData.smallImageKey = Assets.Reading
       presenceData.smallImageText = '読書中'
     }
-    const title = showNovel
-      ? getNovelTitle(ncode, isEpisode)
-      : null
-    const episode = showEpisode
-      ? getEpisodeTitle(isEpisode)
-      : null
-    const state = title && episode
-      ? `${title} - ${episode}`
-      : title ?? episode
-    if (state)
-      presenceData.state = state
+    if (showTitle) {
+      const title = getNovelTitle(ncode, isEpisode)
+      const episode = getEpisodeTitle(isEpisode)
+      const state = title && episode
+        ? `${title} - ${episode}`
+        : title ?? episode
+      if (state)
+        presenceData.state = state
+    }
     presenceData.startTimestamp = readingSince
     presence.setActivity(presenceData)
     return
