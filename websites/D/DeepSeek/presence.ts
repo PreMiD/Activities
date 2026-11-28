@@ -97,6 +97,7 @@ presence.on('UpdateData', async () => {
     smallImageText = strings?.askingQuestion ?? ''
   }
   else if (isSearchModeOn()) {
+    presenceDetail = conversationStats ?? presenceDetail
     presenceState = ''
     smallImageKey = Assets.Search
     smallImageText = strings?.search ?? ''
