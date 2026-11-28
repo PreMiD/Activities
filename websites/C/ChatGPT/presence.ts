@@ -87,11 +87,13 @@ presence.on('UpdateData', async () => {
       && (placeholder === '検索...' || placeholder === '検索…' || placeholder === 'Search...' || placeholder === 'Search…')
   })
   let gptName = document.querySelector('button[data-testid=model-switcher-dropdown-button]')?.textContent?.trim()
-    ?? [...document.querySelectorAll('span')]
+  if (!gptName) {
+    gptName = [...document.querySelectorAll('span')]
       .find(span => span.children.length === 0 && /^GPT-[\w.]+(?: [\w.]+)?/.test(span.textContent?.trim() ?? ''))
       ?.textContent
       ?.trim()
       .match(/^GPT-[\w.]+(?: [\w.]+)?/)?.[0]
+  }
   const setChatSmallImage = () => {
     if (isTalking) {
       presenceData.smallImageKey = ActivityAssets.Talking
@@ -109,7 +111,7 @@ presence.on('UpdateData', async () => {
     const text = (element.closest('div.group')?.textContent ?? element.textContent)
       ?.replace(/, |,\n|,|\. |\./g, ' ')
       // eslint-disable-next-line regexp/no-dupe-disjunctions
-      .replace(/\d*|[/', ]/g, '')
+      .replace(/\d*|[/',]/g, '')
     if (text) {
       wordCount += text.split(' ').slice(2, text.split(' ').length).length
     }
