@@ -11,9 +11,9 @@
     "fr": "Copilot Chat fournit une assistance alimentée par l'IA, au travail et dans la vie quotidienne, à travers une conversation naturelle.",
     "ja": "Copilot Chatは、自然な会話を通じて、仕事や日常生活のさまざまな場面でAIによる支援を提供します。"
   },
-  "url": "copilot.microsoft.com",
-  "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*copilot[.]microsoft[.]com[/]",
-  "version": "1.0.4",
+  "url": "copilot.com",
+  "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*copilot(?:[.]microsoft)?[.]com[/]",
+  "version": "1.0.5",
   "logo": "https://cdn.rcd.gg/PreMiD/websites/M/Microsoft%20Copilot/assets/logo.png",
   "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/M/Microsoft%20Copilot/assets/thumbnail.png",
   "color": "#E14F9D",
