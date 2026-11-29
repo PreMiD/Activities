@@ -13,7 +13,7 @@
   },
   "url": "copilot.com",
   "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*copilot(?:[.]microsoft)?[.]com[/]",
-  "version": "1.0.5",
+  "version": "1.0.4",
   "logo": "https://cdn.rcd.gg/PreMiD/websites/M/Microsoft%20Copilot/assets/logo.png",
   "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/M/Microsoft%20Copilot/assets/thumbnail.png",
   "color": "#E14F9D",
