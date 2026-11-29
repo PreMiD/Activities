@@ -82,7 +82,7 @@ presence.on('UpdateData', async () => {
     smallImageText = strings?.aiTalking ?? ''
   }
   // Checking if the user is currently typing a question
-  else if (document.querySelector('#chat-input')?.textContent?.trim()) {
+  else if (document.querySelector('textarea')?.value.trim()) {
     presenceState = strings?.askingQuestion ?? ''
     smallImageKey = Assets.Writing
     smallImageText = strings?.askingQuestion ?? ''
