@@ -48,6 +48,7 @@ function isSearchModeOn(): boolean {
 
 presence.on('UpdateData', async () => {
   const { pathname } = document.location
+  const showTitle = await presence.getSetting<boolean>('showTitle')
 
   let presenceDetail: string, presenceState: string
   let smallImageKey: string, smallImageText: string
@@ -58,7 +59,9 @@ presence.on('UpdateData', async () => {
     presenceDetail = strings?.newPrompt ?? ''
   }
   else if (pathname.includes('/a/chat/s')) {
-    presenceDetail = strings?.talkingWithAi || ''
+    presenceDetail = (showTitle
+      ? document.title.match(/^(.*) - DeepSeek$/)?.[1]?.trim()
+      : undefined) || strings?.talkingWithAi || ''
   }
   else {
     presenceDetail = strings?.talkingWithAi ?? ''
