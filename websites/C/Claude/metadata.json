@@ -26,10 +26,11 @@
   "category": "other",
   "tags": [
     "ai",
-    "language",
-    "human-like",
-    "conversations",
-    "multi-purpose"
+    "assistant",
+    "chat",
+    "chatbot",
+    "llm",
+    "anthropic"
   ],
   "settings": [
     {
