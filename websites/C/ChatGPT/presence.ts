@@ -96,15 +96,6 @@ presence.on('UpdateData', async () => {
       && (placeholder === '検索...' || placeholder === '検索…' || placeholder === 'Search...' || placeholder === 'Search…')
   })
   let gptName = document.querySelector('button[data-testid=model-switcher-dropdown-button]')?.textContent?.trim()
-  if (!gptName) {
-    gptName = [
-      ...document.querySelectorAll('span'),
-    ]
-      .find(span => span.children.length === 0 && /^GPT-[\w.]+(?: [\w.]+)?/.test(span.textContent?.trim() ?? ''))
-      ?.textContent
-      ?.trim()
-      .match(/^GPT-[\w.]+(?: [\w.]+)?/)?.[0]
-  }
   const setChatSmallImage = () => {
     if (isTalking) {
       presenceData.smallImageKey = ActivityAssets.Talking
