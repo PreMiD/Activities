@@ -25,9 +25,11 @@
   "category": "other",
   "tags": [
     "ai",
+    "assistant",
     "chat",
     "chatbot",
-    "conversations"
+    "llm",
+    "reasoning"
   ],
   "settings": [
     {
