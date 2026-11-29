@@ -15,7 +15,7 @@
   "regExp": "^https?[:][/][/](www[.])?viniliecaffe[.]it[/]",
   "version": "1.0.0",
   "logo": "https://i.imgur.com/ttSsZzp.gif",
-  "thumbnail": "https://i.imgur.com/ttSsZzp.gif",
+  "thumbnail": "https://www.viniliecaffe.it/premid-thumbnail.jpg",
   "color": "#C8935E",
   "category": "socials",
   "tags": ["community", "discord", "music", "quiz", "italian"],

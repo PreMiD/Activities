@@ -5,8 +5,8 @@ const presence = new Presence({
 const browsingTimestamp = Math.floor(Date.now() / 1000)
 
 enum ActivityAssets {
-  // 512×512 obbligatorio per pmd; il GIF animato resta solo in metadata (logo negozio)
-  Logo = 'https://files.catbox.moe/adu4lq.png',
+  // stesso logo GIF del metadata
+  Logo = 'https://i.imgur.com/ttSsZzp.gif',
 }
 
 /** Stato scritto dal sito stesso (Music Quiz: quiz, domanda, punti) in <html data-vc-presence="…"> */
