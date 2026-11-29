@@ -57,6 +57,15 @@ function isTypingPrompt(): boolean {
   return false
 }
 
+function countWords(text: string | null | undefined): number {
+  const trimmed = text?.trim()
+  return trimmed
+    ? Array.from(
+      new Intl.Segmenter(undefined, { granularity: 'word' }).segment(trimmed),
+    ).filter(segment => segment.isWordLike).length
+    : 0
+}
+
 enum ActivityAssets {
   Talking = 'https://cdn.rcd.gg/PreMiD/websites/C/ChatGPT/assets/0.png',
   Logo = 'https://cdn.rcd.gg/PreMiD/websites/C/ChatGPT/assets/logo.png',
@@ -106,18 +115,13 @@ presence.on('UpdateData', async () => {
       presenceData.smallImageText = strings.thinkingOfPrompt
     }
   }
-  let wordCount = 0
-  for (const element of document.querySelectorAll(
-    '[data-conversation-role="user"],[data-conversation-role="assistant"]',
-  )) {
-    const text = (element.closest('div.group')?.textContent ?? element.textContent)
-      ?.replace(/, |,\n|,|\. |\./g, ' ')
-      // eslint-disable-next-line regexp/no-dupe-disjunctions
-      .replace(/\d*|[/',]/g, '')
-    if (text) {
-      wordCount += text.split(' ').slice(2, text.split(' ').length).length
-    }
-  }
+  const userMessages = document.querySelectorAll(
+    '[data-conversation-role="user"] + [class~="group/user-message"]',
+  )
+  const wordCount = Array.from(userMessages).reduce(
+    (count, message) => count + countWords(message.textContent),
+    0,
+  )
 
   if (searchDialog) {
     presenceData.details = strings.search
@@ -158,10 +162,7 @@ presence.on('UpdateData', async () => {
       : strings.conversationStats
           .replace(
             '{0}',
-            `${Number(
-              document.querySelectorAll('[data-conversation-role="user"]')
-                .length,
-            )}`,
+            `${userMessages.length}`,
           )
           .replace('{1}', `${wordCount}`)
     setChatSmallImage()
@@ -191,10 +192,7 @@ presence.on('UpdateData', async () => {
         : strings.conversationStats
             .replace(
               '{0}',
-              `${Number(
-                document.querySelectorAll('[data-conversation-role="user"]')
-                  .length,
-              )}`,
+              `${userMessages.length}`,
             )
             .replace('{1}', `${wordCount}`)
       setChatSmallImage()
@@ -230,10 +228,7 @@ presence.on('UpdateData', async () => {
         : strings.conversationStats
             .replace(
               '{0}',
-              `${Number(
-                document.querySelectorAll('[data-conversation-role="user"]')
-                  .length,
-              )}`,
+              `${userMessages.length}`,
             )
             .replace('{1}', `${wordCount}`)
       setChatSmallImage()
@@ -248,10 +243,7 @@ presence.on('UpdateData', async () => {
     presenceData.state = strings.conversationStats
       .replace(
         '{0}',
-        `${Number(
-          document.querySelectorAll('[data-conversation-role="user"]')
-            .length,
-        )}`,
+        `${userMessages.length}`,
       )
       .replace('{1}', `${wordCount}`)
     setChatSmallImage()
