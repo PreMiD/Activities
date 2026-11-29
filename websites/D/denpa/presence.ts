@@ -1,7 +1,6 @@
 import { ActivityType, Assets, getTimestampsFromMedia } from 'premid'
 
 const presence = new Presence({
-  // denpa 用 Discord アプリケーション（2026-11-15 ユーザーが作成。削除禁止）
   clientId: '1571280418056183980',
 })
 
@@ -497,7 +496,9 @@ function getLogo(target: LogoTarget, all: ServiceInfo[]): string | null {
   if (cached !== undefined)
     return cached
   const url = resolveLogo(target, all)
-  logoCache.set(target.id, url)
+  // 局一覧の取得に失敗している間の結果は保存せず、取得できた後に引き直す
+  if (url || all.length > 0)
+    logoCache.set(target.id, url)
   return url
 }
 
