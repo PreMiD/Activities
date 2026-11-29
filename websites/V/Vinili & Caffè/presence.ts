@@ -24,7 +24,9 @@ function readSitePresence(): SitePresence | null {
     return null
   try {
     const parsed = JSON.parse(raw) as SitePresence
-    return parsed && typeof parsed.details === 'string' ? parsed : null
+    return parsed && typeof parsed.details === 'string'
+      ? parsed
+      : null
   }
   catch {
     return null
@@ -60,9 +62,21 @@ const PAGES: Record<string, string> = {
 
 function pageTitle(): string {
   const title = document.title || ''
-  const sep = title.includes('ǀ') ? 'ǀ' : title.includes('|') ? '|' : ''
-  const tail = sep ? title.split(sep).pop()!.trim() : ''
-  return tail || 'Home'
+  const sep = title.includes('ǀ')
+    ? 'ǀ'
+    : title.includes('|')
+      ? '|'
+      : title.includes(' · ')
+        ? ' · '
+        : ''
+  if (!sep)
+    return 'Home'
+  // «Pagina ǀ Vinili & Caffè», «Nome · Vinili & Caffè» (profili) e il vecchio «Vinili & Caffè • … ǀ Pagina»: si tiene il pezzo che non è il marchio
+  const page = title
+    .split(sep)
+    .map(part => part.trim())
+    .find(part => part && !part.startsWith('Vinili & Caffè'))
+  return page || 'Home'
 }
 
 presence.on('UpdateData', async () => {
@@ -96,14 +110,21 @@ presence.on('UpdateData', async () => {
       presenceData.startTimestamp = Math.floor(site.startedAt / 1000)
   }
   else {
-    presenceData.details = section ? PAGES[section] || 'Sul sito' : 'Nella home'
+    presenceData.details = section
+      ? PAGES[section] || 'Sul sito'
+      : 'Nella home'
     if (section)
       presenceData.state = pageTitle()
   }
 
   // regole di PreMiD: niente pulsante verso la pagina principale
   if (showButtons && section) {
-    presenceData.buttons = [{ label: 'Apri la pagina', url: document.location.href }]
+    presenceData.buttons = [
+      {
+        label: 'Apri la pagina',
+        url: document.location.href,
+      },
+    ]
   }
 
   presence.setActivity(presenceData)
