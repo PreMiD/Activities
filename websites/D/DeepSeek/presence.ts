@@ -75,9 +75,11 @@ presence.on('UpdateData', async () => {
     let wordCount = 0
     for (const el of document.querySelectorAll('.ds-message')) {
       const answers = el.querySelectorAll('.ds-markdown')
-      if (!answers.length && el.textContent?.trim()) {
+      if (!answers.length) {
         askedCount++
-        wordCount += countWords(el.textContent)
+        wordCount += countWords(
+          el.querySelector('.ds-collapsible-text')?.textContent,
+        )
       }
     }
     if (askedCount > 0) {
