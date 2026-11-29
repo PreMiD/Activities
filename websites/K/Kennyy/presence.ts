@@ -109,9 +109,10 @@ presence.on('UpdateData', async () => {
   const presenceData: PresenceData = {
     type: ActivityType.Playing,
     largeImageKey: ActivityAssets.Logo,
-    startTimestamp: browsingTimestamp,
     details: strings.browse,
   }
+  if (showTimestamps)
+    presenceData.startTimestamp = browsingTimestamp
   // Only the web player has a search page; the main site just shows Browsing.
   if (document.location.hostname.startsWith('player.') && document.location.pathname.startsWith('/search')) {
     presenceData.details = strings.search
