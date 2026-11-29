@@ -6,7 +6,6 @@ const presence = new Presence({
 async function getStrings() {
   return presence.getStrings({
     browsing: 'general.browsing',
-    search: 'general.search',
     newPrompt: 'deepSeek.startingPrompt',
     talkingWithAi: 'deepSeek.talkingWithAi',
     aiTalking: 'deepSeek.aiTalking',
@@ -31,19 +30,6 @@ function countWords(text: string | null | undefined): number {
       ),
     ).filter(segment => segment.isWordLike).length
     : 0
-}
-
-// The DeepThink and search toggles share DeepSeek's toggle button
-// component: an element with class "ds-toggle-button" that gains
-// "ds-toggle-button--selected" while enabled (confirmed in the app's
-// own JS/CSS bundles, 2026-11-17). The label tells the two apart.
-function isSearchModeOn(): boolean {
-  const labels = new Set(['Search', 'スマート検索', '智能搜索'])
-  for (const el of document.querySelectorAll('.ds-toggle-button--selected')) {
-    if (labels.has(el.textContent?.trim() ?? ''))
-      return true
-  }
-  return false
 }
 
 presence.on('UpdateData', async () => {
@@ -100,12 +86,6 @@ presence.on('UpdateData', async () => {
     presenceState = strings?.askingQuestion ?? ''
     smallImageKey = Assets.Writing
     smallImageText = strings?.askingQuestion ?? ''
-  }
-  else if (isSearchModeOn()) {
-    presenceDetail = conversationStats ?? presenceDetail
-    presenceState = ''
-    smallImageKey = Assets.Search
-    smallImageText = strings?.search ?? ''
   }
   else {
     presenceDetail = conversationStats ?? presenceDetail
