@@ -13,7 +13,8 @@
   ],
   "service": "DeepSeek",
   "description": {
-    "en": "DeepSeek is an AI chatbot service by DeepSeek, featuring DeepThink reasoning and web search."
+    "en": "DeepSeek is an AI chatbot service by DeepSeek, featuring DeepThink reasoning and web search.",
+    "ja": "DeepSeekは、DeepSeekが提供するAIチャットボットサービスです。DeepThinkによる推論機能やWeb検索機能を備えています。"
   },
   "url": "chat.deepseek.com",
   "regExp": "^https?[:][/][/]chat[.]deepseek[.]com[/]",
