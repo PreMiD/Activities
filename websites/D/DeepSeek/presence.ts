@@ -9,7 +9,6 @@ async function getStrings() {
     newPrompt: 'deepSeek.startingPrompt',
     talkingWithAi: 'deepSeek.talkingWithAi',
     aiTalking: 'deepSeek.aiTalking',
-    readingResponse: 'deepSeek.readingResponse',
     askingQuestion: 'deepSeek.askingQuestion',
     conversationStats: 'deepSeek.conversationStats',
   })
@@ -87,11 +86,16 @@ presence.on('UpdateData', async () => {
     smallImageKey = Assets.Writing
     smallImageText = strings?.askingQuestion ?? ''
   }
-  else {
+  else if (pathname.includes('/a/chat/s')) {
     presenceDetail = conversationStats ?? presenceDetail
     presenceState = strings?.talkingWithAi ?? ''
     smallImageKey = Assets.Writing
     smallImageText = strings?.talkingWithAi ?? ''
+  }
+  else {
+    presenceState = ''
+    smallImageKey = Assets.Viewing
+    smallImageText = strings?.browsing ?? ''
   }
 
   presence.setActivity({
