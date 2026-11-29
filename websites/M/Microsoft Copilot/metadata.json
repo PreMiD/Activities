@@ -23,6 +23,7 @@
     "assistant",
     "chat",
     "chatbot",
+    "llm",
     "microsoft",
     "bing-chat"
   ],
