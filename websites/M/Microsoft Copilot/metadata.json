@@ -5,6 +5,12 @@
     "id": "671037171611729920",
     "name": "atom_skully"
   },
+  "contributors": [
+    {
+      "id": "754572586914021468",
+      "name": "0120r"
+    }
+  ],
   "service": "Microsoft Copilot",
   "description": {
     "en": "Copilot Chat provides AI-powered assistance across work and life through natural conversation.",
