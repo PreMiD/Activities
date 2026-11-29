@@ -95,7 +95,7 @@ presence.on('UpdateData', async () => {
     return (heading === 'グローバル検索' || heading === 'Global search')
       && (placeholder === '検索...' || placeholder === '検索…' || placeholder === 'Search...' || placeholder === 'Search…')
   })
-  let gptName = document.querySelector('button[data-testid=model-switcher-dropdown-button]')?.textContent?.trim()
+  let gptName = document.querySelector('button[data-testid=model-switcher-dropdown-button]')?.textContent?.trim() || undefined
   const setChatSmallImage = () => {
     if (isTalking) {
       presenceData.smallImageKey = ActivityAssets.Talking
@@ -159,7 +159,7 @@ presence.on('UpdateData', async () => {
     setChatSmallImage()
   }
   else if (pathname.split('/')[1] === 'g') {
-    gptName = document.querySelector('div[data-testid=undefined-button]')?.textContent?.trim()
+    gptName = document.querySelector('div[data-testid=undefined-button]')?.textContent?.trim() || undefined
     presenceData.details = strings.startNewConversation
     presenceData.state = strings.thinkingOfPrompt
 
