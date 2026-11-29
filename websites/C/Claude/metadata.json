@@ -13,9 +13,9 @@
   ],
   "service": "Claude",
   "description": {
-    "en": "Claude is an AI assistant by Anthropic, featuring conversation, writing, coding, and analysis.",
-    "fr": "Claude est un assistant IA d'Anthropic, doté de fonctions de conversation, de rédaction, de programmation et d'analyse.",
-    "ja": "ClaudeはAnthropicのAIアシスタントで、会話、文章作成、コーディング、分析ができます。"
+    "en": "Claude is a next generation AI assistant built by Anthropic and trained to be safe, accurate, and secure to help you do your best work.",
+    "fr": "Claude est un assistant IA de nouvelle génération, conçu par Anthropic et entraîné pour être sûr, précis et sécurisé, afin de vous aider à accomplir votre meilleur travail.",
+    "ja": "ClaudeはAnthropicが開発した次世代AIアシスタントであり、安全、正確、セキュアであるよう訓練され、あなたが最高の仕事をできるよう支援します。"
   },
   "url": "claude.ai",
   "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*claude[.]ai[/]",
