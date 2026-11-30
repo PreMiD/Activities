@@ -50,13 +50,17 @@ presence.on('UpdateData', async () => {
     ?.parentElement
     ?.getAttribute('data-is-streaming') === 'true'
 
+  // Count only the user's own words, as the ChatGPT and DeepSeek activities do
+  const userMessages = document.querySelectorAll('div[class*="font-user-message"]')
   let wordCount = 0
-  for (const element of messageElements) {
+  for (const element of userMessages) {
     const text = element.textContent
       ?.replace(/\n/g, ' ')
       ?.trim()
+    if (!text)
+      continue
     wordCount += Array.from(
-      new Intl.Segmenter(franc(text), { granularity: 'word' }).segment(text!),
+      new Intl.Segmenter(franc(text), { granularity: 'word' }).segment(text),
     ).filter(segment => segment.isWordLike).length
   }
 
@@ -75,13 +79,7 @@ presence.on('UpdateData', async () => {
     presenceData.state = isTalking
       ? strings.aiResponding
       : strings.conversationStats
-          .replace(
-            '{0}',
-            `${Number(
-              document.querySelectorAll('div[class*="font-user-message"]')
-                .length,
-            )}`,
-          )
+          .replace('{0}', `${userMessages.length}`)
           .replace('{1}', `${wordCount}`)
     presenceData.smallImageKey = isTalking ? ActivityAssets.Talking : null
   }
