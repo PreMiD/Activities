@@ -160,10 +160,10 @@ function sampleFromVideo(video: HTMLVideoElement, sampledAt: number): MediaSampl
 }
 
 function getPhase(media: MediaSample): Phase {
+  if (media.ended)
+    return 'ended'
   if (!finite(media.duration) || !finite(media.currentTime) || !finite(media.playbackRate))
     return 'waiting'
-  if (media.ended || media.currentTime >= media.duration - 0.25)
-    return 'ended'
   if (media.paused)
     return 'paused'
   if (
@@ -264,6 +264,50 @@ presence.on('UpdateData', async () => {
             ? 'Viendo la comunidad del curso'
             : 'Viendo una lección'
 
+  let media: MediaSample | undefined
+  let phase: Phase | undefined
+
+  if (page === 'step') {
+    const vimeoId = getVimeoId(document)
+
+    if (vimeoId) {
+      const sample = frameSample
+      const age = sample
+        ? tick - sample.sampledAt
+        : Number.POSITIVE_INFINITY
+      if (sample && sample.mediaId === vimeoId && age >= -2 && age <= FRESH_FRAME_SECONDS) {
+        media = sample
+      }
+    }
+    else {
+      const video = findLessonVideo(document)
+      if (video)
+        media = sampleFromVideo(video, tick)
+    }
+
+    const identity = vimeoId
+      ? `vimeo:${vimeoId}`
+      : media?.source
+        ? `video:${media.source}`
+        : ''
+    if (identity !== mediaIdentity) {
+      mediaIdentity = identity
+      lastPhase = undefined
+      phaseSince = tick
+    }
+
+    if (media) {
+      phase = getPhase(media)
+      if (phase !== lastPhase) {
+        lastPhase = phase
+        phaseSince = tick
+      }
+    }
+  }
+
+  if (settings.hidePaused && phase === 'paused')
+    return presence.clearActivity()
+
   if (settings.privacy) {
     return presence.setActivity({
       largeImageKey: LOGO,
@@ -301,45 +345,7 @@ presence.on('UpdateData', async () => {
   if (documentTitle && documentTitle !== data.details)
     data.state = documentTitle
 
-  const vimeoId = getVimeoId(document)
-  let media: MediaSample | undefined
-
-  if (vimeoId) {
-    const sample = frameSample
-    const age = sample
-      ? tick - sample.sampledAt
-      : Number.POSITIVE_INFINITY
-    if (sample && sample.mediaId === vimeoId && age >= -2 && age <= FRESH_FRAME_SECONDS) {
-      media = sample
-    }
-  }
-  else {
-    const video = findLessonVideo(document)
-    if (video)
-      media = sampleFromVideo(video, tick)
-  }
-
-  const identity = vimeoId
-    ? `vimeo:${vimeoId}`
-    : media?.source
-      ? `video:${media.source}`
-      : ''
-  if (identity !== mediaIdentity) {
-    mediaIdentity = identity
-    lastPhase = undefined
-    phaseSince = tick
-  }
-
-  if (media) {
-    const phase = getPhase(media)
-    if (phase !== lastPhase) {
-      lastPhase = phase
-      phaseSince = tick
-    }
-
-    if (settings.hidePaused && phase === 'paused')
-      return presence.clearActivity()
-
+  if (media && phase) {
     if (phase === 'playing') {
       data.smallImageKey = Assets.Play
       data.smallImageText = strings.playing
