@@ -572,10 +572,36 @@ async function resolveLiveService(param: number): Promise<ServiceInfo | null> {
   return null
 }
 
-async function getRecording(id: number): Promise<RecordingInfo | null> {
+// 見つからなかった・取得に失敗した録画は、しばらく探し直さない (更新のたびに一覧を最大 20 回取らないため)
+const RECORDING_RETRY_MS = 60000
+const recordingMisses = new Map<number, number>()
+// 探している最中の録画。続けて来た更新は同じ結果を待つ
+const recordingRequests = new Map<number, Promise<RecordingInfo | null>>()
+
+function getRecording(id: number): Promise<RecordingInfo | null> {
   const cached = recordingCache.get(id)
   if (cached)
-    return cached
+    return Promise.resolve(cached)
+  const missedAt = recordingMisses.get(id)
+  if (missedAt !== undefined && Date.now() - missedAt < RECORDING_RETRY_MS)
+    return Promise.resolve(null)
+  let request = recordingRequests.get(id)
+  if (!request) {
+    request = findRecording(id)
+      .then((rec) => {
+        if (rec)
+          recordingMisses.delete(id)
+        else
+          recordingMisses.set(id, Date.now())
+        return rec
+      })
+      .finally(() => recordingRequests.delete(id))
+    recordingRequests.set(id, request)
+  }
+  return request
+}
+
+async function findRecording(id: number): Promise<RecordingInfo | null> {
   // 録画の一覧は新しい順。観ている録画が見つかるまでページをたどる (上限 2000 件)
   for (let offset = 0; offset < 2000; offset += 100) {
     const page = await fetchJson<RecordingInfo[]>(`/api/recordings?limit=100&offset=${offset}`)
@@ -600,8 +626,19 @@ const pageNames: Record<string, string> = {
   '/search': '検索',
 }
 
+// denpa の画面のタイトルは必ず「… - denpa」で終わる (読み込み直後は「denpa」)。
+// regExp は localhost やプライベート IP のページ全般に一致するので、ルーターの管理画面など
+// denpa 以外のページでは何も表示しない
+function isDenpaPage(): boolean {
+  return /(?:^| - )denpa$/.test(document.title.trim())
+}
+
 presence.on('UpdateData', async () => {
   const seq = ++updateSeq
+  if (!isDenpaPage()) {
+    presence.clearActivity()
+    return
+  }
   const [showTimestamp, showProgram, browsing] = await Promise.all([
     presence.getSetting<boolean>('timestamp'),
     presence.getSetting<boolean>('showProgram'),
