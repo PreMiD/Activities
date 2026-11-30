@@ -209,7 +209,7 @@ export const PathnamesMap: PathnamesMapType = {
   },
   '/ranking': {
     name: 'Ranking',
-    default: 'Conteplando o ranking dos campeões',
+    default: 'Contemplando o ranking dos campeões',
     builder: defaultBuilderPage,
   },
   '/amigos': {
