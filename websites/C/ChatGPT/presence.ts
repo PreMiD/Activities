@@ -57,6 +57,16 @@ function isTypingPrompt(): boolean {
   return false
 }
 
+// The model switcher can show only the response mode (e.g. "Instant" or "即時")
+// instead of a model name, so only labels that look like a model name are used.
+// Anything else falls back to the generic "AI" string.
+function toModelName(label: string | null | undefined): string | undefined {
+  const name = label?.replace(/\s+/g, ' ').trim()
+  return name && /^(?:ChatGPT|GPT[-‑ ]?\d|o\d)/i.test(name)
+    ? name
+    : undefined
+}
+
 function countWords(text: string | null | undefined): number {
   const trimmed = text?.trim()
   return trimmed
@@ -95,7 +105,7 @@ presence.on('UpdateData', async () => {
     return (heading === 'グローバル検索' || heading === 'Global search')
       && (placeholder === '検索...' || placeholder === '検索…' || placeholder === 'Search...' || placeholder === 'Search…')
   })
-  let gptName = document.querySelector('button[data-testid=model-switcher-dropdown-button]')?.textContent?.trim() || undefined
+  let gptName = toModelName(document.querySelector('button[data-testid=model-switcher-dropdown-button]')?.textContent)
   const setChatSmallImage = () => {
     if (isTalking) {
       presenceData.smallImageKey = ActivityAssets.Talking
@@ -241,12 +251,14 @@ presence.on('UpdateData', async () => {
   }
   else if (pathname.split('/')[1] === 'library') {
     const titleBar = document.querySelector('div[data-testid="modal-image-gen-lightbox"]')
-    presenceData.details = titleBar
-      ? strings.viewingImage.replace('{0}', document.querySelector('div[data-testid="modal-image-gen-lightbox"] h2.text-token-text-primary')!.textContent!)
-      : strings.viewingLibrary
-    presenceData.state = titleBar
-      ? document.querySelector('div[data-testid="modal-image-gen-lightbox"] span.text-token-text-secondary')?.textContent
-      : ''
+    const imageName = titleBar?.querySelector('h2.text-token-text-primary')?.textContent?.trim()
+    if (titleBar && showTitle && imageName) {
+      presenceData.details = strings.viewingImage.replace('{0}', imageName)
+      presenceData.state = titleBar.querySelector('span.text-token-text-secondary')?.textContent
+    }
+    else {
+      presenceData.details = strings.viewingLibrary
+    }
   }
   else if (pathname.split('/')[1] === 'plugins') {
     if (pathname.startsWith('/plugins/plugin_connector_')) {
@@ -294,7 +306,7 @@ presence.on('UpdateData', async () => {
   }
   else if (pathname.split('/')[1] === 'u') {
     presenceData.details = strings.viewingProfile
-    if (document.title.includes(' | '))
+    if (showTitle && document.title.includes(' | '))
       presenceData.state = document.title.split(' | ')[0]
   }
   else {
