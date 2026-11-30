@@ -1,53 +1,57 @@
-import { ActivityType } from 'premid';
-import presence, { cacheConfig, checkCacheConfig, PathnamesMap } from './util/index.js';
+import { ActivityType } from 'premid'
+import presence, { cacheConfig, checkCacheConfig, PathnamesMap } from './util/index.js'
 
 enum ActivityAssets {
   Logo = 'https://i.imgur.com/1xPRMIX.png',
-};
+}
 
 presence.on('UpdateData', async () => {
   const [privateMode, showBtnTradeMe, hideTradeModeStatus] = await Promise.all([
     presence.getSetting<boolean>('privateMode'),
     presence.getSetting<boolean>('showBtnTradeMe'),
-    presence.getSetting<boolean>('hideTradeModeStatus')
-  ]);
-  const tradeMode = document.querySelector(".modal .resumo-troca__lado") !== null;
+    presence.getSetting<boolean>('hideTradeModeStatus'),
+  ])
+  const tradeMode = document.querySelector('.modal .resumo-troca__lado') !== null
 
-  checkCacheConfig(privateMode);
+  checkCacheConfig(privateMode)
 
   const presenceData: PresenceData = {
-    ...await PathnamesMap["/"].builder(PathnamesMap["/"]), // Default presence data
+    ...await PathnamesMap['/'].builder(PathnamesMap['/']), // Default presence data
     largeImageKey: ActivityAssets.Logo, // Assets enum key or image url
     type: ActivityType.Playing, // ActivityType enum key
-    startTimestamp: cacheConfig.browsingTimestamp
-  };
+    startTimestamp: cacheConfig.browsingTimestamp,
+  }
 
   if (showBtnTradeMe) {
     presenceData.buttons = [
       {
         label: 'Trocar comigo',
-        url: `https://cartinha.net/jogadores/${cacheConfig.username_trade?.slice(1)}`
-      }
-    ];
+        url: `https://cartinha.net/jogadores/${cacheConfig.username_trade?.slice(1)}`,
+      },
+    ]
   }
 
   if (!privateMode) {
-    let pageData = {};
+    let pageData = {}
 
-    if (tradeMode && !hideTradeModeStatus)
-      pageData = await PathnamesMap["trade_modal"].builder(PathnamesMap["trade_modal"]);
-
-    else if (cacheConfig.lastPathname.includes("/jogadores"))
-      pageData = await PathnamesMap["/jogadores"].builder(PathnamesMap["/jogadores"]);
-
-    else if (cacheConfig.lastPathname && PathnamesMap.hasOwnProperty(cacheConfig.lastPathname)) {
-      const pathnameData = PathnamesMap[cacheConfig.lastPathname];
+    if (tradeMode && !hideTradeModeStatus) {
+      pageData = await PathnamesMap.trade_modal.builder(PathnamesMap.trade_modal)
+    }
+    else if (cacheConfig.lastPathname.includes('/jogadores')) {
+      pageData = await PathnamesMap['/jogadores'].builder(PathnamesMap['/jogadores'])
+    }
+    else if (cacheConfig.lastPathname && Object.hasOwn(PathnamesMap, cacheConfig.lastPathname)) {
+      const pathnameData = PathnamesMap[cacheConfig.lastPathname]
       if (pathnameData)
-        pageData = await pathnameData.builder(pathnameData);
+        pageData = await pathnameData.builder(pathnameData)
     }
 
-    Object.assign(presenceData, pageData);
+    Object.assign(presenceData, pageData)
   }
 
-  (presenceData.details) ? presence.setActivity(presenceData) : presence.setActivity();
-});
+  if (presenceData.details) {
+    presence.setActivity(presenceData)
+    return
+  }
+  presence.clearActivity()
+})

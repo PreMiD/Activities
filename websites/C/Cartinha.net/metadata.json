@@ -17,6 +17,11 @@
   "thumbnail": "https://i.imgur.com/c06WauM.png",
   "color": "#000000",
   "category": "games",
+  "tags": [
+    "cards",
+    "trading",
+    "game"
+  ],
   "settings": [
     {
       "id": "privateMode",
@@ -89,10 +94,5 @@
       "icon": "fa-solid fa-user-group",
       "value": false
     }
-  ],
-  "tags": [
-    "cards",
-    "trading",
-    "game"
   ]
 }
