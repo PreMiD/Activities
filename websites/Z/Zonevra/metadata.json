@@ -1,0 +1,91 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "name": "hyuox",
+    "id": "631510830332248095"
+  },
+  "service": "Zonevra",
+  "description": {
+    "en": "Zonevra is a free music web player to listen to songs from the community, YouTube, Audius, Bandcamp, SoundCloud and Internet Archive, create collaborative playlists and listen together with friends in jams.",
+    "es": "Zonevra es un reproductor de música web gratis para escuchar canciones de la comunidad, YouTube, Audius, Bandcamp, SoundCloud e Internet Archive, crear playlists colaborativas y escuchar con amigos en jams."
+  },
+  "url": [
+    "zonevra.com",
+    "www.zonevra.com"
+  ],
+  "regExp": "^https?[:][/][/](www[.])?zonevra[.]com[/]",
+  "version": "1.0.0",
+  "logo": "https://i.imgur.com/PlsyQDi.png",
+  "thumbnail": "https://i.imgur.com/07c9H8K.png",
+  "color": "#7B5CFF",
+  "category": "music",
+  "tags": [
+    "music",
+    "songs",
+    "playlists",
+    "jam"
+  ],
+  "settings": [
+    {
+      "id": "lang",
+      "multiLanguage": true
+    },
+    {
+      "id": "browse",
+      "title": "Show Browsing Status",
+      "icon": "fas fa-book-reader",
+      "value": true
+    },
+    {
+      "id": "hidePaused",
+      "title": "Hide While Paused",
+      "icon": "fas fa-pause",
+      "value": false
+    },
+    {
+      "id": "timestamp",
+      "title": "Show Timestamps",
+      "icon": "fas fa-clock",
+      "value": true
+    },
+    {
+      "id": "cover",
+      "title": "Show Cover",
+      "icon": "fas fa-images",
+      "value": true
+    },
+    {
+      "id": "buttons",
+      "title": "Show Buttons",
+      "icon": "fas fa-compress-arrows-alt",
+      "value": true
+    },
+    {
+      "id": "jamButton",
+      "if": {
+        "buttons": true
+      },
+      "title": "Show Jam Invite Button",
+      "icon": "fas fa-users",
+      "value": false
+    },
+    {
+      "id": "search",
+      "title": "Show Search Query",
+      "icon": "fas fa-search",
+      "value": false
+    },
+    {
+      "id": "displayType",
+      "title": "Pick Status Display",
+      "icon": "fas fa-user-edit",
+      "value": 1,
+      "values": [
+        "Activity Name",
+        "Artist Name",
+        "Song Title"
+      ]
+    }
+  ]
+}
