@@ -4,7 +4,6 @@ import { ActivityType, StatusDisplayType } from 'premid'
 // on. The site shows its pages inside one frame (#site-content-frame) and keeps the shown page in the address
 // (/games/<game>/ for its own pages, /?view=camp|campfire&content=/<path> for account.uorealms.com pages). Every game page
 // holds its player in a frame (Play <game>): DOS and Commodore games under /dos-games/, door games under /doors/.
-// Private places (Codex, account settings, alerts, messages) never show more than "Browsing UORealms".
 
 const presence = new Presence({ clientId: '1026588184747970650' })
 const browsingTimestamp = Math.floor(Date.now() / 1000)
@@ -16,7 +15,7 @@ enum ActivityAssets {
 
 const ACCOUNT = 'https://account.uorealms.com'
 const SITE = 'https://uorealms.com/'
-// Play Now on any status that isn't already on a game (Jason, 30 Nov 2026: bring people into the site)
+// Play Now on any status that isn't already on a game
 const GAMES = 'https://uorealms.com/games/'
 
 interface Shown {
@@ -216,7 +215,7 @@ function gameOn(page: Shown): Game | null {
   return null
 }
 
-// the part of the site the shown page belongs to (never a member's name, a message or a private page)
+// the part of the site the shown page belongs to
 function area(page: Shown, game: Game | null): { details: string, state?: string } {
   const { origin, pathname: path } = page.url
   if (origin === ACCOUNT) {
@@ -266,9 +265,7 @@ function area(page: Shown, game: Game | null): { details: string, state?: string
   return { details: 'Browsing UORealms' }
 }
 
-// a link anyone can open for the shown page (Jason, 30 Nov 2026: everything in the status clicks through): the page itself on
-// uorealms.com; a Keystone page through the site (?view=...&content=...); a private place, or a member's own profile, only
-// the part of the site it belongs to, never the member
+// a link anyone can open for the shown page
 function pageLink(page: Shown): string {
   const { origin, pathname: path } = page.url
   if (origin === ACCOUNT) {
