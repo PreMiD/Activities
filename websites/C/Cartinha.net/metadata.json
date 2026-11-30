@@ -1,0 +1,98 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "id": "336712418732408833",
+    "name": "allangamer43d"
+  },
+  "service": "Cartinha.net",
+  "description": {
+    "en": "Your card album: open packs, fuse cards, trade with friends.",
+    "pt-br": "Seu álbum de cartas: abra pacotes, funda cartas, troque com os amigos."
+  },
+  "url": "cartinha.net",
+  "regExp": "^https?[:][/][/]cartinha[.]net[/]",
+  "version": "1.0.0",
+  "logo": "https://i.imgur.com/1xPRMIX.png",
+  "thumbnail": "https://i.imgur.com/c06WauM.png",
+  "color": "#000000",
+  "category": "games",
+  "settings": [
+    {
+      "id": "privateMode",
+      "title": "Habilitar privacidade total",
+      "icon": "fa-solid fa-user-shield",
+      "value": false
+    },
+    {
+      "id": "hideMe",
+      "if": {
+        "privateMode": false
+      },
+      "title": "Esconder meu perfil",
+      "icon": "fa-solid fa-eye-slash",
+      "value": false
+    },
+    {
+      "id": "usernameType",
+      "if": {
+        "privateMode": false,
+        "hideMe": false
+      },
+      "title": "Trocar meu nome por meu apelido",
+      "icon": "fa-solid fa-circle-user",
+      "value": true
+    },
+    {
+      "id": "showBtnTradeMe",
+      "if": {
+        "privateMode": false,
+        "hideMe": false
+      },
+      "title": "Habilitar botão de trocar com mim",
+      "icon": "fa-solid fa-right-left",
+      "value": true
+    },
+    {
+      "id": "hideTradeModeStatus",
+      "if": {
+        "privateMode": false
+      },
+      "title": "Esconder quando realizo trocas",
+      "icon": "fa-solid fa-left-right",
+      "value": false
+    },
+    {
+      "id": "hideTradeStatus",
+      "if": {
+        "privateMode": false
+      },
+      "title": "Esconder quantidade de trocas",
+      "icon": "fa-solid fa-left-right",
+      "value": false
+    },
+    {
+      "id": "hideCardsStatus",
+      "if": {
+        "privateMode": false
+      },
+      "title": "Esconder quantidade de cartas",
+      "icon": "fa-solid fa-diamond",
+      "value": false
+    },
+    {
+      "id": "hideFriendsStatus",
+      "if": {
+        "privateMode": false
+      },
+      "title": "Esconder quantidade de amigos",
+      "icon": "fa-solid fa-user-group",
+      "value": false
+    }
+  ],
+  "tags": [
+    "cards",
+    "trading",
+    "game"
+  ]
+}
