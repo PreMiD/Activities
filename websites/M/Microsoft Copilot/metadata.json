@@ -46,7 +46,7 @@
       "title": "Show chat title",
       "icon": "fa-solid fa-message-quote",
       "value": true,
-      "description": "Only work when sidebar open"
+      "description": "Chat titles are only shown while the sidebar is open"
     }
   ]
 }
