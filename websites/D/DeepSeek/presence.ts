@@ -49,7 +49,8 @@ presence.on('UpdateData', async () => {
       : undefined) || strings?.talkingWithAi || ''
   }
   else {
-    presenceDetail = strings?.talkingWithAi ?? ''
+    // Shared chats, settings and other pages are not a conversation of the user's own
+    presenceDetail = strings?.browsing ?? ''
   }
 
   // Every message is a .ds-message element: a user message holds its
