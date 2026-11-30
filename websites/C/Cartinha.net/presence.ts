@@ -6,10 +6,11 @@ enum ActivityAssets {
 }
 
 presence.on('UpdateData', async () => {
-  const [privateMode, showBtnTradeMe, hideTradeModeStatus] = await Promise.all([
+  const [privateMode, showBtnTradeMe, hideTradeModeStatus, hideMe] = await Promise.all([
     presence.getSetting<boolean>('privateMode'),
     presence.getSetting<boolean>('showBtnTradeMe'),
     presence.getSetting<boolean>('hideTradeModeStatus'),
+    presence.getSetting<boolean>('hideMe'),
   ])
   const tradeMode = document.querySelector('.modal .resumo-troca__lado') !== null
 
@@ -22,14 +23,14 @@ presence.on('UpdateData', async () => {
     startTimestamp: cacheConfig.browsingTimestamp,
   }
 
-  if (showBtnTradeMe) {
+  if (showBtnTradeMe && !privateMode && cacheConfig.username_trade && !hideMe) {
     presenceData.buttons = [
       {
         label: 'Trocar comigo',
         url: `https://cartinha.net/jogadores/${cacheConfig.username_trade?.slice(1)}`,
       },
     ]
-  }
+  } 
 
   if (!privateMode) {
     let pageData = {}
