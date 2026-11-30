@@ -88,8 +88,7 @@ presence.on('UpdateData', async () => {
     smallImageText = strings?.askingQuestion ?? ''
   }
   else if (pathname.includes('/a/chat/s')) {
-    presenceDetail = conversationStats ?? presenceDetail
-    presenceState = strings?.talkingWithAi ?? ''
+    presenceState = conversationStats ?? strings?.talkingWithAi ?? ''
     smallImageKey = Assets.Writing
     smallImageText = strings?.talkingWithAi ?? ''
   }
