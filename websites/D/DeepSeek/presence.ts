@@ -73,9 +73,11 @@ presence.on('UpdateData', async () => {
       const answers = el.querySelectorAll('.ds-markdown')
       if (!answers.length) {
         askedCount++
-        wordCount += countWords(
-          el.querySelector('.ds-collapsible-text')?.textContent,
-        )
+        // Short messages can lack the collapsible wrapper. Read only the question
+        // text elements, so attachment names and button labels are not counted.
+        const question = el.querySelector('.ds-collapsible-text')
+          ?? el.querySelector('.fbb737a4')
+        wordCount += countWords(question?.textContent)
       }
     }
     if (askedCount > 0) {
