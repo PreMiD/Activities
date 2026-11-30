@@ -305,7 +305,7 @@ presence.on('UpdateData', async () => {
     }
   }
 
-  if (settings.hidePaused && phase === 'paused')
+  if (settings.hidePaused && media?.paused && !media.ended)
     return presence.clearActivity()
 
   if (settings.privacy) {
