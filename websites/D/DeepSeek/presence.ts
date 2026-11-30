@@ -6,6 +6,7 @@ const presence = new Presence({
 async function getStrings() {
   return presence.getStrings({
     browsing: 'general.browsing',
+    search: 'general.search',
     newPrompt: 'deepSeek.startingPrompt',
     talkingWithAi: 'deepSeek.talkingWithAi',
     aiTalking: 'deepSeek.aiTalking',
@@ -29,6 +30,15 @@ function countWords(text: string | null | undefined): number {
       ),
     ).filter(segment => segment.isWordLike).length
     : 0
+}
+
+// The chat history search opens as an overlay with its own search box.
+// The role and the Japanese placeholder were seen on the live site (2026-12-01).
+function isChatSearchOpen(): boolean {
+  const boxes = document.querySelectorAll(
+    'input[type="search"], [role="searchbox"], input[placeholder^="チャット内容を検索"]',
+  )
+  return Array.from(boxes).some(box => box.getClientRects().length > 0)
 }
 
 presence.on('UpdateData', async () => {
@@ -75,8 +85,16 @@ presence.on('UpdateData', async () => {
     }
   }
 
+  // The search overlay covers the chat, so it takes priority.
+  // The search query and the results are never shown.
+  if (isChatSearchOpen()) {
+    presenceDetail = strings?.search ?? ''
+    presenceState = ''
+    smallImageKey = Assets.Search
+    smallImageText = strings?.search ?? ''
+  }
   // Used for checking if the AI is currently responding
-  if (document.querySelector('div._4f9bf79.d7dc56a8:not(._43c05b5)')) {
+  else if (document.querySelector('div._4f9bf79.d7dc56a8:not(._43c05b5)')) {
     presenceState = strings?.aiTalking ?? ''
     smallImageKey = ActivityAssets.Talking
     smallImageText = strings?.aiTalking ?? ''
