@@ -464,7 +464,7 @@ function resolveLogo(target: LogoTarget, all: ServiceInfo[]): string | null {
     'BaycomCH',
     'ベイコム12CH',
   ]
-    .find(n => name.startsWith(n))
+    .find(n => name.startsWith(normalizeName(n)))
   if (community)
     return `${LOGO_BASE}community-channels/${encodeURIComponent(community.replace(':', '：'))}.png`
   // スターデジオは 100 チャンネルすべて同じロゴ
@@ -651,16 +651,19 @@ presence.on('UpdateData', async () => {
     largeImageText: 'denpa',
   }
 
-  // この呼び出しの結果を公開してよいのは、まだ最新の世代のときだけ
+  const { pathname, search } = document.location
+
+  // この呼び出しの結果を公開してよいのは、まだ最新の世代で、同じページにいるときだけ
   const publish = () => {
-    if (seq === updateSeq)
+    if (seq === updateSeq && document.location.pathname === pathname)
       presence.setActivity(presenceData)
   }
 
-  const { pathname, search } = document.location
   const media = Array.from(document.querySelectorAll<HTMLMediaElement>('audio, video'))
   const video = media.find(item => !item.paused && item.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA)
     ?? media.find(item => item.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA)
+    ?? media.find(item => !item.paused)
+    ?? media[0]
 
   // ***** テレビのライブ視聴 *****
   if (pathname === '/live') {
