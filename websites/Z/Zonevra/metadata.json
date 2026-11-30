@@ -8,7 +8,7 @@
   "service": "Zonevra",
   "description": {
     "en": "Zonevra is a free music web player to listen to songs from the community, YouTube, Audius, Bandcamp, SoundCloud and Internet Archive, create collaborative playlists and listen together with friends in jams.",
-    "es": "Zonevra es un reproductor de música web gratis para escuchar canciones de la comunidad, YouTube, Audius, Bandcamp, SoundCloud e Internet Archive, crear playlists colaborativas y escuchar con amigos en jams."
+    "es": "Zonevra es un reproductor de mÃºsica web gratis para escuchar canciones de la comunidad, YouTube, Audius, Bandcamp, SoundCloud e Internet Archive, crear playlists colaborativas y escuchar con amigos en jams."
   },
   "url": [
     "zonevra.com",
@@ -16,8 +16,8 @@
   ],
   "regExp": "^https?[:][/][/](www[.])?zonevra[.]com[/]",
   "version": "1.0.0",
-  "logo": "https://i.imgur.com/PlsyQDi.png",
-  "thumbnail": "https://i.imgur.com/07c9H8K.png",
+  "logo": "https://i.imgur.com/q4HI1UF.png",
+  "thumbnail": "https://i.imgur.com/oPFr50U.png",
   "color": "#7B5CFF",
   "category": "music",
   "tags": [

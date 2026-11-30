@@ -5,7 +5,7 @@ const presence = new Presence({
 })
 
 enum ActivityAssets {
-  Logo = 'https://i.imgur.com/PlsyQDi.png',
+  Logo = 'https://i.imgur.com/q4HI1UF.png',
 }
 
 const browsingTimestamp = Math.floor(Date.now() / 1000)
@@ -74,7 +74,7 @@ presence.on('UpdateData', async () => {
 
   const track = nowPlaying()
 
-  // ── A song is loaded ──
+  // â”€â”€ A song is loaded â”€â”€
   if (track && (track.playing || !hidePaused)) {
     const presenceData: PresenceData = {
       type: ActivityType.Listening,
@@ -115,7 +115,7 @@ presence.on('UpdateData', async () => {
   if (!showBrowsing)
     return presence.clearActivity()
 
-  // ── Browsing ──
+  // â”€â”€ Browsing â”€â”€
   const { pathname, search } = document.location
   const title = pageTitle()
   const presenceData: PresenceData = {
