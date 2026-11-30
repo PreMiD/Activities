@@ -30,7 +30,7 @@ presence.on('UpdateData', async () => {
         url: `https://cartinha.net/jogadores/${cacheConfig.username_trade?.slice(1)}`,
       },
     ]
-  } 
+  }
 
   if (!privateMode) {
     let pageData = {}
