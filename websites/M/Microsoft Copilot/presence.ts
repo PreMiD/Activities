@@ -55,7 +55,7 @@ presence.on('UpdateData', async () => {
   })
 
   const isTalking = document.querySelector(
-    'button[data-testid=stop-button]',
+    'button[data-testid=stop-button], button[type=submit][aria-label="生成を停止する"]',
   )
 
   // Count only the user's own words, as the ChatGPT and DeepSeek activities do
