@@ -56,13 +56,16 @@ presence.on('UpdateData', async () => {
   )
 
   // Count only the user's own words, as the ChatGPT and DeepSeek activities do
-  const userMessages = document.querySelectorAll('[data-content="user-message"]')
+  const userMessages = document.querySelectorAll('[data-testid="chatQuestion"]')
   const wordCount = Array.from(userMessages).reduce(
-    (count, message) => count + countWords(message.textContent),
+    (count, message) => count
+      + countWords(
+        message.querySelector('[id^="user-message-"]:not([id$="-title"])')?.textContent,
+      ),
     0,
   )
 
-  if (pathname.split('/')[1] === 'chats') {
+  if (pathname.split('/')[1] === 'chat') {
     const sidebarButtonToggle = document.querySelector('div[data-testid="sidebar-container"] button[role="link"]')
     const isSidebarOpen = sidebarButtonToggle?.parentElement?.className.includes('hidden') === false
     if (showTitle && isSidebarOpen) {
