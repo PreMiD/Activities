@@ -5,7 +5,7 @@ const presence = new Presence({
 })
 
 enum ActivityAssets {
-  Logo = 'https://phasmaanime.com/icon-512.png',
+  Logo = 'https://cdn.rcd.gg/PreMiD/websites/P/Phasma%20Anime/assets/logo.png',
 }
 
 /** What the site writes into <meta name="phasma-presence"> while an episode is open (client/src/lib/desktopPresence.ts). */

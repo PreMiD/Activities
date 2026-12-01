@@ -11,9 +11,9 @@
   },
   "url": "phasmaanime.com",
   "regExp": "^https?[:][/][/](www[.])?phasmaanime[.]com[/]",
-  "version": "1.0.0",
-  "logo": "https://phasmaanime.com/icon-512.png",
-  "thumbnail": "https://phasmaanime.com/premid-thumbnail.png",
+  "version": "1.0.1",
+  "logo": "https://cdn.rcd.gg/PreMiD/websites/P/Phasma%20Anime/assets/logo.png",
+  "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/P/Phasma%20Anime/assets/thumbnail.png",
   "color": "#f03242",
   "category": "anime",
   "tags": [
