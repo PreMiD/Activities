@@ -30,7 +30,7 @@
     "streaming"
   ],
   "iframe": true,
-  "iFrameRegExp": "^https[:][/][/]",
+  "iFrameRegExp": "^https?[:][/][/]((www|beta)[.])?stormy[.]rest[/]",
   "settings": [
     {
       "id": "privacy",
