@@ -1,0 +1,69 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "name": "konnyoung",
+    "id": "794932318783143948"
+  },
+  "service": "Kennyy",
+  "description": {
+    "en": "Kennyy is a Discord music bot with its own web player: control the queue, read synced lyrics and browse music for your server."
+  },
+  "url": [
+    "kennyy.com.br",
+    "player.kennyy.com.br"
+  ],
+  "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*kennyy[.]com[.]br[/]",
+  "version": "1.0.0",
+  "logo": "https://i.imgur.com/j2lY58F.png",
+  "thumbnail": "https://i.imgur.com/PIoQqTp.png",
+  "color": "#F53F5F",
+  "category": "music",
+  "tags": [
+    "music",
+    "discord",
+    "bot",
+    "lyrics"
+  ],
+  "settings": [
+    {
+      "id": "lang",
+      "multiLanguage": true
+    },
+    {
+      "id": "browse",
+      "title": "Show Browsing",
+      "icon": "fas fa-compass",
+      "value": true
+    },
+    {
+      "id": "hidePaused",
+      "title": "Hide When Paused",
+      "icon": "fas fa-pause",
+      "value": false
+    },
+    {
+      "id": "timestamp",
+      "title": "Show Timestamps",
+      "icon": "fas fa-clock",
+      "value": true
+    },
+    {
+      "id": "cover",
+      "title": "Show Cover",
+      "icon": "fas fa-image",
+      "value": true
+    },
+    {
+      "id": "displayType",
+      "title": "Status Display",
+      "icon": "fas fa-user",
+      "value": 0,
+      "values": [
+        "Kennyy",
+        "Song",
+        "Artist"
+      ]
+    }
+  ]
+}
