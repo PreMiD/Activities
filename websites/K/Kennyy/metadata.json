@@ -14,9 +14,9 @@
     "player.kennyy.com.br"
   ],
   "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*kennyy[.]com[.]br[/]",
-  "version": "1.0.0",
-  "logo": "https://i.imgur.com/j2lY58F.png",
-  "thumbnail": "https://i.imgur.com/PIoQqTp.png",
+  "version": "1.0.1",
+  "logo": "https://cdn.rcd.gg/PreMiD/websites/K/Kennyy/assets/logo.png",
+  "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/K/Kennyy/assets/thumbnail.png",
   "color": "#F53F5F",
   "category": "music",
   "tags": [
