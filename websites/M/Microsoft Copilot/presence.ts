@@ -66,12 +66,11 @@ presence.on('UpdateData', async () => {
   )
 
   if (pathname.split('/')[1] === 'chat' && (userMessages.length || isTalking)) {
-    const sidebarButtonToggle = document.querySelector('div[data-testid="sidebar-container"] button[role="link"]')
-    const isSidebarOpen = sidebarButtonToggle?.parentElement?.className.includes('hidden') === false
-    if (showTitle && isSidebarOpen) {
-      presenceData.details = document.querySelector(
-        'div[role="listbox"] > div[role="option"][aria-selected="true"]',
-      )?.textContent
+    const activeConversation = document.querySelector(
+      'a[href^="/chat/conversation/"][aria-current="page"]',
+    )
+    if (showTitle && activeConversation) {
+      presenceData.details = activeConversation.textContent
     }
     else {
       presenceData.details = strings.talkingWithAI
