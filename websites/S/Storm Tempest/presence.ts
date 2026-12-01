@@ -5,8 +5,8 @@ import { buildPomodoroActivity, getPomodoroState } from './pages/pomodoro.js'
 import { buildReadActivity, getReadState, parseReadPath } from './pages/reader.js'
 import { buildRoomActivity, getRoomState, isRoomPage } from './pages/rooms.js'
 import { buildSectionActivity, getSectionState } from './pages/section.js'
-import { buildWatchActivity, getWatchState, isWatchPage } from './pages/watch.js'
-import { applyOptions, samePresence } from './util/activity.js'
+import { buildWatchActivity, getChannelLogo, getWatchState, isWatchPage } from './pages/watch.js'
+import { applyOptions } from './util/activity.js'
 import { safely } from './util/dom.js'
 import { fetchCover, fetchTeacherPhoto, fetchTitleCover } from './util/images.js'
 import { setIframePlayback } from './util/playback.js'
@@ -90,6 +90,10 @@ async function pickActivity(covers: boolean): Promise<{ build: (privacy: boolean
   const watch = safely(isWatchPage) ? safely(getWatchState) : undefined
 
   if (watch) {
+    if (document.location.pathname.startsWith('/tvsto/')) {
+      watch.image = await getChannelLogo() ?? watch.image
+    }
+
     if (covers) {
       watch.image ??= await fetchTitleCover()
     }
@@ -105,9 +109,6 @@ async function pickActivity(covers: boolean): Promise<{ build: (privacy: boolean
   }
 }
 
-const HEARTBEAT_MS = 15_000
-let lastData: PresenceData | undefined
-let lastSentAt = 0
 let wasWatching = false
 
 /** Starts a fresh browsing timer once the user stops watching. */
@@ -137,11 +138,5 @@ presence.on('UpdateData', async () => {
     options,
   )
 
-  if (lastData && Date.now() - lastSentAt < HEARTBEAT_MS && samePresence(lastData, data)) {
-    return
-  }
-
-  lastData = data
-  lastSentAt = Date.now()
   presence.setActivity(data)
 })

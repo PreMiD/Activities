@@ -329,20 +329,65 @@ export function getTotalEpisodes(): string | undefined {
   return undefined
 }
 
-/** Finds the live channel's logo, shown beside its name on a Live TV page. */
-export function getChannelLogo(): string | undefined {
-  const logo = Array.from(document.querySelectorAll('main h1'))
-    .map(heading => heading.parentElement?.parentElement?.querySelector('img')?.getAttribute('src'))
-    .find(Boolean)
-  const image = usableImage(logo, document.location.href)
+/** Draws the image at `src` onto a 512x512 canvas and returns it as a PNG data URL, or undefined when it cannot be loaded or read. */
+function drawToCanvas(src: string): Promise<string | undefined> {
+  return new Promise((resolve) => {
+    const img = new Image()
 
-  if (!image || !logo) {
-    return undefined
+    img.crossOrigin = 'anonymous'
+    img.onerror = () => resolve(undefined)
+    img.onload = () => {
+      try {
+        const size = 512
+        const canvas = document.createElement('canvas')
+        const context = canvas.getContext('2d')
+
+        canvas.width = size
+        canvas.height = size
+
+        if (!context || !img.naturalWidth || !img.naturalHeight) {
+          resolve(undefined)
+
+          return
+        }
+
+        const scale = Math.min(size / img.naturalWidth, size / img.naturalHeight)
+        const width = img.naturalWidth * scale
+        const height = img.naturalHeight * scale
+
+        context.fillStyle = '#f4f5f8'
+        context.fillRect(0, 0, size, size)
+        context.drawImage(img, (size - width) / 2, (size - height) / 2, width, height)
+        resolve(canvas.toDataURL('image/png'))
+      }
+      catch {
+        resolve(undefined)
+      }
+    }
+    img.src = src
+  })
+}
+
+const logoCache = new Map<string, Promise<string | undefined>>()
+
+/** Finds the live channel's logo beside its name on a Live TV page, drawn onto a canvas (cached per image) so it needs no image proxy. */
+export async function getChannelLogo(): Promise<string | undefined> {
+  const candidates = Array.from(document.querySelectorAll('main h1'))
+    .map(heading => heading.parentElement?.parentElement?.querySelector('img')?.getAttribute('src'))
+
+  for (const candidate of candidates) {
+    const image = usableImage(candidate, document.location.href)
+
+    if (image) {
+      if (!logoCache.has(image)) {
+        logoCache.set(image, drawToCanvas(image))
+      }
+
+      return logoCache.get(image)
+    }
   }
 
-  const original = new URL(logo, document.location.href).href
-
-  return `https://wsrv.nl/?url=${encodeURIComponent(original)}&w=512&h=512&fit=contain&cbg=f4f5f8&output=png`
+  return undefined
 }
 
 /** Collects the title, source, episode, artwork and video of the current watch page. */
@@ -361,9 +406,7 @@ export function getWatchState(): WatchState {
         ? totalEpisodes
         : undefined,
     url: document.location.href,
-    image: document.location.pathname.startsWith('/tvsto/')
-      ? getChannelLogo() ?? getArtwork(video)
-      : getArtwork(video),
+    image: getArtwork(video),
     video,
   }
 }

@@ -103,7 +103,7 @@ export function titleName(): string | undefined {
     document.title.replace(/\s*[·|-]\s*storm\s*$/i, '').split(' · ')[0],
   )
 
-  return name && !/^(?:storm|studysto|loading…?|editor)$/i.test(name)
+  return name && !/^(?:storm|stormd|storm tempest|studysto|loading…?|editor)$/i.test(name)
     ? name
     : undefined
 }

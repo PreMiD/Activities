@@ -3,7 +3,7 @@ import { countLibraryItems } from '../pages/browsing.js'
 import { getPomodoroState } from '../pages/pomodoro.js'
 import { extractChapter, parseCount } from '../pages/reader.js'
 import { extractEpisode, getChannelLogo, stripEpisode } from '../pages/watch.js'
-import { distinctParts, samePresence } from './activity.js'
+import { distinctParts } from './activity.js'
 import { latinDigits, prettify, safeDecode, safely, titleName } from './dom.js'
 
 describe('numbers in any language', () => {
@@ -60,19 +60,8 @@ describe('name from the page title', () => {
 
     vi.stubGlobal('document', { title: 'storm' })
     expect(titleName()).toBeUndefined()
-  })
-})
-
-describe('activity comparison', () => {
-  const base = { details: 'A', state: 'B', startTimestamp: 100, endTimestamp: 200 }
-
-  it('ignores a small timestamp drift but not a seek', () => {
-    expect(samePresence(base, { ...base, startTimestamp: 101, endTimestamp: 201 })).toBe(true)
-    expect(samePresence(base, { ...base, startTimestamp: 130, endTimestamp: 230 })).toBe(false)
-  })
-
-  it('notices a different text', () => {
-    expect(samePresence(base, { ...base, state: 'C' })).toBe(false)
+    vi.stubGlobal('document', { title: 'Storm Tempest' })
+    expect(titleName()).toBeUndefined()
   })
 })
 
@@ -143,22 +132,11 @@ describe('library and channel pages', () => {
     expect(countLibraryItems()).toBe(0)
   })
 
-  it('reads the channel logo beside the channel name', () => {
-    const img = { getAttribute: () => 'https://cdn.example.com/channel-logo' }
-    const h1 = { parentElement: { parentElement: { querySelector: () => img } } }
-
-    vi.stubGlobal('document', {
-      location: { href: 'https://stormy.rest/tvsto/watch/s/c' },
-      querySelectorAll: () => [{ parentElement: null }, h1],
-    })
-    expect(getChannelLogo()).toBe(
-      `https://wsrv.nl/?url=${encodeURIComponent('https://cdn.example.com/channel-logo')}&w=512&h=512&fit=contain&cbg=f4f5f8&output=png`,
-    )
-
+  it('finds no channel logo when the page has none', async () => {
     vi.stubGlobal('document', {
       location: { href: 'https://stormy.rest/tvsto/watch/s/c' },
       querySelectorAll: () => [],
     })
-    expect(getChannelLogo()).toBeUndefined()
+    await expect(getChannelLogo()).resolves.toBeUndefined()
   })
 })

@@ -47,6 +47,7 @@ export function getChannelTimestamp(): number {
 /** Forgets when browsing began, so the next browsing page starts a fresh timer after watching. */
 export function resetBrowsingTimestamp(): void {
   start = undefined
+  channel = undefined
 
   try {
     sessionStorage.removeItem(STORAGE_KEY)
