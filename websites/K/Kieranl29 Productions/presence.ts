@@ -61,11 +61,6 @@ const sites: Record<string, Site> = {
     logo: `${ASSETS}/oms.png`,
     url: 'https://onemoreslice.co.uk/',
   },
-  'pogobakery.com': {
-    name: 'Pogo Bakery',
-    logo: `${ASSETS}/pogo.png`,
-    url: 'https://pogobakery.com/',
-  },
   'framesocials.com': {
     name: 'Frame Socials',
     logo: `${ASSETS}/framesocials.png`,
