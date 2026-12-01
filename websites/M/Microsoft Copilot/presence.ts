@@ -1,3 +1,5 @@
+import { Assets } from 'premid'
+
 const presence = new Presence({
   clientId: '1450225438709387477',
 })
@@ -27,6 +29,7 @@ presence.on('UpdateData', async () => {
 
   const strings = await presence.getStrings({
     aiResponding: 'microsoftcopilot.aiResponding',
+    search: 'general.search',
     startNewConversation: 'microsoftcopilot.startNewConversation',
     conversationStats: 'microsoftcopilot.conversationStats',
     talkingWithAI: 'microsoftcopilot.talkingWithAI',
@@ -82,6 +85,11 @@ presence.on('UpdateData', async () => {
           .replace('{0}', `${userMessages.length}`)
           .replace('{1}', `${wordCount}`)
     presenceData.smallImageKey = isTalking ? ActivityAssets.Talking : null
+  }
+  else if (pathname.split('/')[1] === 'search') {
+    presenceData.details = strings.search
+    presenceData.smallImageKey = Assets.Search
+    presenceData.smallImageText = strings.search
   }
   else if (pathname.split('/')[1] === 'pages') {
     const pageTitle = document.querySelector('h1[role="button"]')
