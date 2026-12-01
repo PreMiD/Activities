@@ -65,7 +65,7 @@ presence.on('UpdateData', async () => {
     0,
   )
 
-  if (pathname.split('/')[1] === 'chat') {
+  if (pathname.split('/')[1] === 'chat' && (userMessages.length || isTalking)) {
     const sidebarButtonToggle = document.querySelector('div[data-testid="sidebar-container"] button[role="link"]')
     const isSidebarOpen = sidebarButtonToggle?.parentElement?.className.includes('hidden') === false
     if (showTitle && isSidebarOpen) {
