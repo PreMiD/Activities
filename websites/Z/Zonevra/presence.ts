@@ -5,7 +5,7 @@ const presence = new Presence({
 })
 
 enum ActivityAssets {
-  Logo = 'https://i.imgur.com/q4HI1UF.png',
+  Logo = 'https://i.imgur.com/PlsyQDi.png',
 }
 
 const browsingTimestamp = Math.floor(Date.now() / 1000)
@@ -25,8 +25,6 @@ async function getStrings() {
     buttonViewPage: 'general.buttonViewPage',
   })
 }
-let strings: Awaited<ReturnType<typeof getStrings>> | null = null
-let oldLang: string | null = null
 
 /**
  * Zonevra publishes what is playing in a hidden element (#zv-now-playing) made for integrations like this one,
@@ -56,8 +54,7 @@ function pageTitle() {
 }
 
 presence.on('UpdateData', async () => {
-  const [lang, showBrowsing, hidePaused, showTimestamps, showCover, showButtons, jamButton, showSearch, displayType] = await Promise.all([
-    presence.getSetting<string>('lang').catch(() => 'en'),
+  const [showBrowsing, hidePaused, showTimestamps, showCover, showButtons, jamButton, showSearch, displayType] = await Promise.all([
     presence.getSetting<boolean>('browse'),
     presence.getSetting<boolean>('hidePaused'),
     presence.getSetting<boolean>('timestamp'),
@@ -67,14 +64,11 @@ presence.on('UpdateData', async () => {
     presence.getSetting<boolean>('search'),
     presence.getSetting<number>('displayType'),
   ])
-  if (!strings || oldLang !== lang) {
-    oldLang = lang
-    strings = await getStrings()
-  }
+  const strings = await getStrings()
 
   const track = nowPlaying()
 
-  // â”€â”€ A song is loaded â”€â”€
+  // ── A song is loaded ──
   if (track && (track.playing || !hidePaused)) {
     const presenceData: PresenceData = {
       type: ActivityType.Listening,
@@ -115,7 +109,7 @@ presence.on('UpdateData', async () => {
   if (!showBrowsing)
     return presence.clearActivity()
 
-  // â”€â”€ Browsing â”€â”€
+  // ── Browsing ──
   const { pathname, search } = document.location
   const title = pageTitle()
   const presenceData: PresenceData = {
