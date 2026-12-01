@@ -368,6 +368,7 @@ function drawToCanvas(src: string): Promise<string | undefined> {
   })
 }
 
+const LOGO_RETRY_MS = 30_000
 const logoCache = new Map<string, Promise<string | undefined>>()
 
 /** Finds the live channel's logo beside its name on a Live TV page, drawn onto a canvas (cached per image) so it needs no image proxy. */
@@ -380,7 +381,14 @@ export async function getChannelLogo(): Promise<string | undefined> {
 
     if (image) {
       if (!logoCache.has(image)) {
-        logoCache.set(image, drawToCanvas(image))
+        const drawn = drawToCanvas(image)
+
+        logoCache.set(image, drawn)
+        void drawn.then((result) => {
+          if (!result) {
+            setTimeout(() => logoCache.delete(image), LOGO_RETRY_MS)
+          }
+        })
       }
 
       return logoCache.get(image)

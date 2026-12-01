@@ -90,7 +90,7 @@ async function pickActivity(covers: boolean): Promise<{ build: (privacy: boolean
   const watch = safely(isWatchPage) ? safely(getWatchState) : undefined
 
   if (watch) {
-    if (document.location.pathname.startsWith('/tvsto/')) {
+    if (covers && document.location.pathname.startsWith('/tvsto/')) {
       watch.image = await getChannelLogo() ?? watch.image
     }
 
