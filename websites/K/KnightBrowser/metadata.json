@@ -1,0 +1,42 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "id": "732908134472876042",
+    "name": "ranjitdk22"
+  },
+  "service": "KnightBrowser",
+  "altnames": [
+    "Knight Browser"
+  ],
+  "description": {
+    "en": "Knight Browser is a child-safe browser with built-in content protection, desktop and mobile downloads, and a live Parent Dashboard."
+  },
+  "url": [
+    "knightbrowser.app",
+    "www.knightbrowser.app",
+    "knight-dashboard.vercel.app"
+  ],
+  "regExp": "^https?[:][/][/](((www|dashboard)[.])?knightbrowser[.]app|knight-dashboard[.]vercel[.]app)[/]",
+  "version": "1.0.0",
+  "logo": "https://cdn.phototourl.com/anon/2026-12-01-6d1cbf40-c6c4-4c6d-9048-5b3845ff2156.png",
+  "thumbnail": "https://cdn.phototourl.com/anon/2026-12-01-46204cba-8504-4c71-aa70-3a0a11292af4.png",
+  "color": "#b0f837",
+  "category": "other",
+  "tags": [
+    "browser",
+    "privacy",
+    "safety",
+    "parental-control",
+    "dashboard"
+  ],
+  "settings": [
+    {
+      "id": "timestamp",
+      "title": "Show timestamps",
+      "icon": "fad fa-stopwatch",
+      "value": true,
+      "description": "Show elapsed time on the page"
+    }
+  ]
+}
