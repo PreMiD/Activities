@@ -17,9 +17,9 @@
     "play.samp.directory"
   ],
   "regExp": "^https?[:][/][/](play[.])?samp[.]directory[/]",
-  "version": "1.0.0",
-  "logo": "https://i.imgur.com/Ssr5kv7.png",
-  "thumbnail": "https://i.imgur.com/doDEU7q.png",
+  "version": "1.0.1",
+  "logo": "https://cdn.rcd.gg/PreMiD/websites/S/samp.directory/assets/logo.png",
+  "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/S/samp.directory/assets/thumbnail.png",
   "color": "#A78BFA",
   "category": "games",
   "tags": [

@@ -6,7 +6,7 @@ const presence = new Presence({
 const browsingTimestamp = Math.floor(Date.now() / 1000)
 
 enum ActivityAssets {
-  Logo = 'https://i.imgur.com/Ssr5kv7.png',
+  Logo = 'https://cdn.rcd.gg/PreMiD/websites/S/samp.directory/assets/logo.png',
 }
 
 // What the game's page says of the player, in <meta name="samp-presence">: see
