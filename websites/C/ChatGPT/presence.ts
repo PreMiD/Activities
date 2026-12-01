@@ -67,6 +67,18 @@ function toModelName(label: string | null | undefined): string | undefined {
     : undefined
 }
 
+function getMenuModelName(): string | undefined {
+  for (const menu of document.querySelectorAll('[role=menu]')) {
+    const modelName = toModelName(
+      menu.querySelector('[role=menuitemradio][aria-checked=true]')?.textContent,
+    )
+    if (modelName)
+      return modelName
+  }
+}
+
+let menuModelName: string | undefined
+
 function countWords(text: string | null | undefined): number {
   const trimmed = text?.trim()
   return trimmed
@@ -105,7 +117,10 @@ presence.on('UpdateData', async () => {
     return (heading === 'グローバル検索' || heading === 'Global search')
       && (placeholder === '検索...' || placeholder === '検索…' || placeholder === 'Search...' || placeholder === 'Search…')
   })
-  let gptName = toModelName(document.querySelector('button[data-testid=model-switcher-dropdown-button]')?.textContent)
+  menuModelName = getMenuModelName() ?? menuModelName
+  let gptName = toModelName(
+    document.querySelector('button[data-testid=model-switcher-dropdown-button]')?.textContent,
+  ) ?? menuModelName
   const setChatSmallImage = () => {
     if (isTalking) {
       presenceData.smallImageKey = ActivityAssets.Talking
