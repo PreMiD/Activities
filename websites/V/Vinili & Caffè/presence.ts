@@ -60,20 +60,15 @@ const PAGES: Record<string, string> = {
   'evento': 'All’evento',
 }
 
+// separatori dei titoli: «Pagina ǀ Vinili & Caffè», «Pagina | …» e «Nome · Vinili & Caffè» (profili)
+const TITLE_SEPARATOR = /\s*[ǀ|]\s*|\s+·\s+/
+
 function pageTitle(): string {
-  const title = document.title || ''
-  const sep = title.includes('ǀ')
-    ? 'ǀ'
-    : title.includes('|')
-      ? '|'
-      : title.includes(' · ')
-        ? ' · '
-        : ''
-  if (!sep)
+  const parts = (document.title || '').split(TITLE_SEPARATOR)
+  if (parts.length < 2)
     return 'Home'
-  // «Pagina ǀ Vinili & Caffè», «Nome · Vinili & Caffè» (profili) e il vecchio «Vinili & Caffè • … ǀ Pagina»: si tiene il pezzo che non è il marchio
-  const page = title
-    .split(sep)
+  // si tiene il pezzo che non è il marchio (anche col vecchio «Vinili & Caffè • … ǀ Pagina»)
+  const page = parts
     .map(part => part.trim())
     .find(part => part && !part.startsWith('Vinili & Caffè'))
   return page || 'Home'
