@@ -302,6 +302,11 @@ presence.on('UpdateData', async () => {
   else if (showTimestamp) {
     [presenceData.startTimestamp, presenceData.endTimestamp] = getTimestamps(player.currentTime, player.duration)
   }
+  if (player.paused || !showTimestamp) {
+    // say so explicitly: leaving them out can keep the old song time on Discord
+    presenceData.startTimestamp = null
+    presenceData.endTimestamp = null
+  }
 
   if (showButtons && /\/track~\d+/.test(document.location.pathname)) {
     presenceData.buttons = [
