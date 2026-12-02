@@ -112,7 +112,15 @@ presence.on('UpdateData', async () => {
     // Episode page: /:slug/:episode_slug
     // og:title: "KickAssAnime - <Show> - Episode 10[ - English Dub]"
     const parts = getTitleParts()
-    const episodeIndex = parts.findIndex(part => /^episode\b/i.test(part))
+    // Use the last "Episode <number>" part, so show names that start with
+    // "Episode" (e.g. "Episode Zero") stay in the show title.
+    let episodeIndex = -1
+    for (let i = parts.length - 1; i >= 0; i--) {
+      if (/^episode\s+\d+/i.test(parts[i]!)) {
+        episodeIndex = i
+        break
+      }
+    }
     const episodeLabel = episodeIndex > 0
       ? parts.slice(episodeIndex).join(' · ')
       : undefined
