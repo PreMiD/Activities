@@ -25,6 +25,8 @@ interface BoatParty {
 const browsingTimestamp = Math.floor(Date.now() / 1000)
 let player: PlayerData | null = null
 let playerSeen = 0
+let stableStart = 0
+let stableEnd = 0
 
 let iframeVideoId = ''
 let iframeVideoIdAt = 0
@@ -300,7 +302,16 @@ presence.on('UpdateData', async () => {
     presenceData.smallImageText = 'Paused'
   }
   else if (showTimestamp) {
-    [presenceData.startTimestamp, presenceData.endTimestamp] = getTimestamps(player.currentTime, player.duration)
+    const [start, end] = getTimestamps(player.currentTime, player.duration)
+    // keep the same numbers unless the song really jumped (seek / new track): the player reports its time a little
+    // differently every second, and sending a "new" time every second makes Discord queue updates for up to a minute
+    const slack = start > 1e11 ? 3000 : 3 // (seconds or milliseconds)
+    if (Math.abs(start - stableStart) > slack || Math.abs(end - stableEnd) > slack) {
+      stableStart = start
+      stableEnd = end
+    }
+    presenceData.startTimestamp = stableStart
+    presenceData.endTimestamp = stableEnd
   }
   if (player.paused || !showTimestamp) {
     // say so explicitly: leaving them out can keep the old song time on Discord
