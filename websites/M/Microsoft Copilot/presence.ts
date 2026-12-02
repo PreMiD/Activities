@@ -57,6 +57,9 @@ presence.on('UpdateData', async () => {
   const isTalking = document.querySelector(
     'button[data-testid=stop-button], button[type=submit][aria-label="生成を停止する"]',
   )
+  const isTyping = document.querySelector(
+    '#m365-chat-editor-target-element',
+  )?.textContent?.trim()
 
   // Count only the user's own words, as the ChatGPT and DeepSeek activities do
   const userMessages = document.querySelectorAll('[data-testid="chatQuestion"]')
@@ -68,7 +71,7 @@ presence.on('UpdateData', async () => {
     0,
   )
 
-  if (pathname.split('/')[1] === 'chat' && (userMessages.length || isTalking)) {
+  if (pathname.split('/')[1] === 'chat' && (userMessages.length || isTalking || isTyping)) {
     const activeConversation = document.querySelector(
       'a[href^="/chat/conversation/"][aria-current="page"]',
     )
@@ -79,12 +82,19 @@ presence.on('UpdateData', async () => {
       presenceData.details = strings.talkingWithAI
     }
 
-    presenceData.state = isTalking
-      ? strings.aiResponding
-      : strings.conversationStats
-          .replace('{0}', `${userMessages.length}`)
-          .replace('{1}', `${wordCount}`)
-    presenceData.smallImageKey = isTalking ? ActivityAssets.Talking : null
+    if (isTalking) {
+      presenceData.state = strings.aiResponding
+      presenceData.smallImageKey = ActivityAssets.Talking
+    }
+    else if (isTyping) {
+      presenceData.state = strings.thinkingOfPrompt
+      presenceData.smallImageKey = Assets.Writing
+    }
+    else {
+      presenceData.state = strings.conversationStats
+        .replace('{0}', `${userMessages.length}`)
+        .replace('{1}', `${wordCount}`)
+    }
   }
   else if (pathname.split('/')[1] === 'search') {
     presenceData.details = strings.search
