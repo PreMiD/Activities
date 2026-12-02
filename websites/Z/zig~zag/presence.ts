@@ -1,4 +1,4 @@
-import { ActivityType, Assets, getTimestamps } from 'premid'
+import { ActivityType, Assets, getTimestamps, StatusDisplayType } from 'premid'
 
 const presence = new Presence({
   clientId: '1570559752864268389', // the Discord application named "zig~zag"
@@ -228,11 +228,12 @@ function readPartyName(label: HTMLElement, labelRect: DOMRect): string {
 }
 
 presence.on('UpdateData', async () => {
-  const [showParty, showSailors, showTimestamp, showButtons] = await Promise.all([
+  const [showParty, showSailors, showTimestamp, showButtons, memberList] = await Promise.all([
     presence.getSetting<boolean>('showParty'),
     presence.getSetting<boolean>('showSailors'),
     presence.getSetting<boolean>('showTimestamp'),
     presence.getSetting<boolean>('showButtons'),
+    presence.getSetting<number>('memberList'),
   ])
 
   // nothing heard from the player for a while: no song (or the player frame isn't being read): show browsing
@@ -270,6 +271,10 @@ presence.on('UpdateData', async () => {
       ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`
       : ActivityAssets.Logo,
     largeImageText: 'zig~zag',
+    // what the member list shows next to your name: "zig~zag" or the song title
+    statusDisplayType: memberList === 1
+      ? StatusDisplayType.Details
+      : StatusDisplayType.Name,
   }
 
   if (showParty) {
