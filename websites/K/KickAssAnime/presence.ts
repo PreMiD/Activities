@@ -110,11 +110,17 @@ presence.on('UpdateData', async () => {
 
   if (segments.length >= 2 && /^ep-\d+/.test(segments[1]!)) {
     // Episode page: /:slug/:episode_slug
+    // og:title: "KickAssAnime - <Show> - Episode 10[ - English Dub]"
     const parts = getTitleParts()
-    const episodeLabel = parts.length > 1
-      ? parts.pop()!
+    const episodeIndex = parts.findIndex(part => /^episode\b/i.test(part))
+    const episodeLabel = episodeIndex > 0
+      ? parts.slice(episodeIndex).join(' · ')
       : undefined
-    const showTitle = parts.join(' - ') || getShowTitle() || 'Anime'
+    const showTitle = (episodeIndex > 0
+      ? parts.slice(0, episodeIndex)
+      : parts).join(' - ')
+    || getShowTitle()
+    || 'Anime'
     const episodeNumber = segments[1]!.match(/^ep-(\d+)/)?.[1]
 
     presenceData.details = showTitle
