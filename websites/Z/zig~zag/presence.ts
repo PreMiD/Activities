@@ -117,8 +117,44 @@ function readBoatParty(): BoatParty | null {
     }
     faces = found
   }
+  // a big party doesn't fit on one line: zig~zag wraps the avatars onto more lines and / or shows "+N".
+  // So count every avatar in the list that holds the ones we found, not just the first line.
+  let count = faces.length
+  if (faces.length) {
+    const first = faces[0]
+    let list: HTMLElement | null = first ? first.parentElement : null
+    for (let i = 0; i < 4 && list; i++) {
+      const box: HTMLElement = list
+      if (faces.every(f => box.contains(f)))
+        break
+      list = list.parentElement
+    }
+    if (list) {
+      const all: Element[] = []
+      for (const el of list.querySelectorAll('img, [style*="background-image"], canvas, svg')) {
+        if (label.contains(el))
+          continue
+        const r = el.getBoundingClientRect()
+        if (r.width < 16 || r.height < 16 || r.width > 96)
+          continue
+        if (all.some((o) => {
+          const q = o.getBoundingClientRect()
+          return Math.abs(q.left - r.left) < 8 && Math.abs(q.top - r.top) < 8
+        })) {
+          continue
+        }
+        all.push(el)
+      }
+      if (all.length > faces.length)
+        faces = all
+      count = faces.length
+      const more = list.textContent?.match(/\+\s*(\d{1,3})\b/)
+      if (more)
+        count += Number(more[1])
+    }
+  }
   // just you aboard = solo sailing, not a party
-  if (faces.length < 2)
+  if (count < 2)
     return null
 
   const names = faces
@@ -127,7 +163,7 @@ function readBoatParty(): BoatParty | null {
 
   return {
     name: readPartyName(label, labelRect),
-    sailors: faces.length,
+    sailors: count,
     names,
   }
 }
