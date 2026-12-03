@@ -44,7 +44,10 @@ function findPlayerVideo(): HTMLVideoElement | undefined {
   const primarySelector = document.location.hostname === 'aniembed.se'
     ? 'video-player video, video[slot="media"]'
     : '#megaplay-player video, video.jw-video'
-  const primary = document.querySelectorAll<HTMLVideoElement>(primarySelector)
+  const primary = [
+    ...document.querySelectorAll<HTMLVideoElement>(primarySelector),
+  ]
+    .filter(video => video.isConnected && !video.error)
   if (primary.length === 1)
     return primary[0]
 
@@ -184,6 +187,7 @@ function bindVideo(video: HTMLVideoElement | undefined): void {
   }, options)
   video.addEventListener('waiting', () => {
     waiting = true
+    publishSample(video, true)
   }, options)
   video.addEventListener('canplay', () => {
     waiting = false
@@ -254,8 +258,28 @@ for (const event of [
   }, true)
 }
 
-iframe.on('UpdateData', () => {
+function tryBindAndPublish(): void {
   const video = syncVideo()
   if (video)
     publishSample(video)
+}
+
+function observeForVideo(): void {
+  if (!document.documentElement) {
+    document.addEventListener('DOMContentLoaded', observeForVideo, { once: true })
+    return
+  }
+  new MutationObserver(() => {
+    if (currentVideo && currentVideo.isConnected && !currentVideo.error)
+      return
+    tryBindAndPublish()
+  }).observe(document.documentElement, { childList: true, subtree: true })
+}
+
+observeForVideo()
+
+tryBindAndPublish()
+
+iframe.on('UpdateData', () => {
+  tryBindAndPublish()
 })

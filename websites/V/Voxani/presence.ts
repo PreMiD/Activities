@@ -235,6 +235,8 @@ function acceptDirectSample(data: unknown) {
   lastFrameSamples.set(activeEmbed.element, { url: activeEmbed.url.href, documentStartedAt: sample.documentStartedAt, sampledAt: sample.sampledAt })
   const prevDirect = activeEmbed.direct
   activeEmbed.direct = sample
+  if (sample.buffering)
+    activeEmbed.anchor = undefined
   if (!prevDirect || prevDirect.paused !== sample.paused || prevDirect.ended !== sample.ended
     || prevDirect.buffering !== sample.buffering || (prevDirect.readyState === 0 && sample.readyState > 0)
     || (prevDirect.duration === null) !== (sample.duration === null)
@@ -335,8 +337,8 @@ window.addEventListener('message', (event: MessageEvent<unknown>) => {
         : undefined
   const duration = isTime(rawDuration) && rawDuration > 0
     ? rawDuration
-    : !isAniEmbed && (kind === 'play' || kind === 'pause')
-        ? previous?.duration
+    : (kind === 'play' || kind === 'pause') && previous?.mediaId === mediaId
+        ? previous.duration
         : undefined
   if (!ended && !loading
     && ((isAniEmbed
@@ -838,6 +840,49 @@ async function updatePresence() {
     }
   }
 }
+
+let lastObservedWatchState = ''
+let watchCheckPending = false
+
+function checkWatchRouteTransition() {
+  watchCheckPending = false
+  if (!document.location.pathname.startsWith('/watch/')) {
+    if (lastObservedWatchState) {
+      lastObservedWatchState = ''
+      scheduleRefresh()
+    }
+    return
+  }
+  const state = `${getEpisodeKey()}|${getActiveEmbed()?.src ?? ''}`
+  if (state !== lastObservedWatchState) {
+    lastObservedWatchState = state
+    scheduleRefresh()
+  }
+}
+
+function scheduleWatchRouteCheck() {
+  if (watchCheckPending)
+    return
+  watchCheckPending = true
+  window.requestAnimationFrame(checkWatchRouteTransition)
+}
+
+window.addEventListener('popstate', checkWatchRouteTransition)
+
+function observeWatchRoute(): void {
+  if (!document.documentElement) {
+    document.addEventListener('DOMContentLoaded', observeWatchRoute, { once: true })
+    return
+  }
+  new MutationObserver(scheduleWatchRouteCheck).observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['src'],
+  })
+}
+
+observeWatchRoute()
 
 presence.on('UpdateData', () => {
   void updatePresence()
