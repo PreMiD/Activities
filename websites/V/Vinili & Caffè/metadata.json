@@ -6,19 +6,31 @@
     "id": "295500038401163264"
   },
   "service": "Vinili & Caffè",
-  "altnames": ["Vinili e Caffè", "viniliecaffe"],
+  "altnames": [
+    "Vinili e Caffè",
+    "viniliecaffe"
+  ],
   "description": {
     "en": "Italian Discord community about music, games and good company.",
     "it": "Community italiana su Discord di musica, giochi e chiacchiere."
   },
-  "url": ["viniliecaffe.it", "www.viniliecaffe.it"],
+  "url": [
+    "viniliecaffe.it",
+    "www.viniliecaffe.it"
+  ],
   "regExp": "^https?[:][/][/](www[.])?viniliecaffe[.]it[/]",
-  "version": "1.0.0",
-  "logo": "https://i.imgur.com/ttSsZzp.gif",
-  "thumbnail": "https://www.viniliecaffe.it/premid-thumbnail.jpg",
+  "version": "1.0.1",
+  "logo": "https://cdn.rcd.gg/PreMiD/websites/V/Vinili%20%26%20Caff%C3%A8/assets/logo.gif",
+  "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/V/Vinili%20%26%20Caff%C3%A8/assets/thumbnail.jpg",
   "color": "#C8935E",
   "category": "socials",
-  "tags": ["community", "discord", "music", "quiz", "italian"],
+  "tags": [
+    "community",
+    "discord",
+    "music",
+    "quiz",
+    "italian"
+  ],
   "settings": [
     {
       "id": "showButtons",

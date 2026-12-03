@@ -6,7 +6,7 @@ const browsingTimestamp = Math.floor(Date.now() / 1000)
 
 enum ActivityAssets {
   // stesso logo GIF del metadata
-  Logo = 'https://i.imgur.com/ttSsZzp.gif',
+  Logo = 'https://cdn.rcd.gg/PreMiD/websites/V/Vinili%20%26%20Caff%C3%A8/assets/logo.gif',
 }
 
 /** Stato scritto dal sito stesso (Music Quiz: quiz, domanda, punti) in <html data-vc-presence="…"> */
