@@ -116,14 +116,27 @@ const embedPattern = new RegExp(metadata.iFrameRegExp)
 const maxPlaybackAge = 15_000
 const lastFrameSamples = new WeakMap<HTMLIFrameElement, { url: string, documentStartedAt: number, sampledAt: number }>()
 let newestFrameDocument = 0
+let refreshInFlight = false
+let refreshQueued = false
+let refreshTimer: number | undefined
 let embed: {
   element: HTMLIFrameElement
   url: URL
   episode: string
+  playedMedia?: string
   direct?: FramePlayback
   fallback?: FramePlayback & { reportsPlaying: boolean }
   anchor?: { sample: FramePlayback, start: number, end: number }
 } | undefined
+
+function scheduleRefresh() {
+  if (refreshTimer !== undefined)
+    return
+  refreshTimer = window.setTimeout(() => {
+    refreshTimer = undefined
+    void updatePresence()
+  }, 0)
+}
 
 function getActiveEmbed(): HTMLIFrameElement | undefined {
   const frames = document.querySelectorAll<HTMLIFrameElement>('.video-player-container iframe[src]')
@@ -133,9 +146,16 @@ function getActiveEmbed(): HTMLIFrameElement | undefined {
     : undefined
 }
 
+function getEpisodeKey(): string {
+  const ep = new URLSearchParams(document.location.search).get('ep')
+  return ep
+    ? `${document.location.pathname}?ep=${ep}`
+    : document.location.pathname
+}
+
 function isActiveEmbed(): boolean {
   return Boolean(embed?.element.isConnected && embed.element.src === embed.url.href
-    && embed.episode === document.location.pathname + document.location.search)
+    && embed.episode === getEpisodeKey())
 }
 
 function isTime(value: unknown): value is number {
@@ -146,8 +166,41 @@ function isFresh(sample: FramePlayback | undefined, now: number): sample is Fram
   return Boolean(sample && sample.sampledAt <= now && now - sample.sampledAt <= maxPlaybackAge)
 }
 
-presence.on('iFrameData', (data: unknown) => {
-  if (!embed || !isActiveEmbed() || !data || typeof data !== 'object')
+function syncEmbed(element: HTMLIFrameElement): typeof embed {
+  const episode = getEpisodeKey()
+  if (embed?.element === element && embed.url.href === element.src && embed.episode === episode)
+    return embed
+
+  embed = undefined
+  const url = new URL(element.src)
+  const [, , id, third, fourth] = url.pathname.split('/')
+  const embedEpisode = url.hostname === 'aniembed.se'
+    ? third
+    : id === 's-2'
+      ? undefined
+      : fourth
+  const requested = new URLSearchParams(document.location.search).get('ep')
+  if (embedEpisode && requested && /^\d+(?:\.\d+)?$/.test(requested) && Number(embedEpisode) !== Number(requested))
+    return undefined
+
+  embed = { element, url, episode }
+  return embed
+}
+
+function ensureActiveEmbed(): typeof embed {
+  if (!document.location.pathname.startsWith('/watch/'))
+    return undefined
+  if (embed && isActiveEmbed())
+    return embed
+  const element = getActiveEmbed()
+  return element
+    ? syncEmbed(element)
+    : undefined
+}
+
+function acceptDirectSample(data: unknown) {
+  const activeEmbed = ensureActiveEmbed()
+  if (!activeEmbed || !data || typeof data !== 'object')
     return
 
   const sample = data as FramePlayback
@@ -155,8 +208,8 @@ presence.on('iFrameData', (data: unknown) => {
     return
 
   const url = new URL(sample.url)
-  if (url.origin !== embed.url.origin || url.pathname !== embed.url.pathname
-    || (url.searchParams.get('lang') ?? 'sub') !== (embed.url.searchParams.get('lang') ?? 'sub')) {
+  if (url.origin !== activeEmbed.url.origin || url.pathname !== activeEmbed.url.pathname
+    || (url.searchParams.get('lang') ?? 'sub') !== (activeEmbed.url.searchParams.get('lang') ?? 'sub')) {
     return
   }
 
@@ -167,30 +220,44 @@ presence.on('iFrameData', (data: unknown) => {
       && (!isTime(sample.duration) || sample.duration === 0 || sample.currentTime > sample.duration + 1))
     || typeof sample.paused !== 'boolean' || typeof sample.ended !== 'boolean' || typeof sample.buffering !== 'boolean'
     || !Number.isInteger(sample.readyState) || sample.readyState < 0 || sample.readyState > 4
-    || typeof sample.mediaId !== 'string' || !isTime(sample.seeks) || !isTime(sample.rate)) {
+    || typeof sample.mediaId !== 'string' || !isTime(sample.seeks) || !isTime(sample.resumes) || !isTime(sample.rate)) {
     return
   }
 
   // Query-only navigation can reset presence while the same iframe keeps playing.
-  const previous = lastFrameSamples.get(embed.element)
+  const previous = lastFrameSamples.get(activeEmbed.element)
   if (sample.documentStartedAt < newestFrameDocument || (sample.documentStartedAt === newestFrameDocument
-    && (previous?.documentStartedAt !== sample.documentStartedAt || previous.url !== embed.url.href
+    && (previous?.documentStartedAt !== sample.documentStartedAt || previous.url !== activeEmbed.url.href
       || sample.sampledAt <= previous.sampledAt))) {
     return
   }
   newestFrameDocument = sample.documentStartedAt
-  lastFrameSamples.set(embed.element, { url: embed.url.href, documentStartedAt: sample.documentStartedAt, sampledAt: sample.sampledAt })
-  embed.direct = sample
+  lastFrameSamples.set(activeEmbed.element, { url: activeEmbed.url.href, documentStartedAt: sample.documentStartedAt, sampledAt: sample.sampledAt })
+  const prevDirect = activeEmbed.direct
+  activeEmbed.direct = sample
+  if (!prevDirect || prevDirect.paused !== sample.paused || prevDirect.ended !== sample.ended
+    || prevDirect.buffering !== sample.buffering || (prevDirect.readyState === 0 && sample.readyState > 0)
+    || (prevDirect.duration === null) !== (sample.duration === null)
+    || prevDirect.mediaId !== sample.mediaId || prevDirect.seeks !== sample.seeks
+    || prevDirect.resumes !== sample.resumes || prevDirect.rate !== sample.rate
+    || (!sample.paused && !sample.ended && !sample.buffering && !activeEmbed.anchor)) {
+    scheduleRefresh()
+  }
+}
+
+presence.on('iFrameData', (data: unknown) => {
+  acceptDirectSample(data)
 })
 
 window.addEventListener('message', (event: MessageEvent<unknown>) => {
-  if (!embed || !isActiveEmbed() || event.origin !== embed.url.origin || event.source !== embed.element.contentWindow)
+  const activeEmbed = ensureActiveEmbed()
+  if (!activeEmbed || event.origin !== activeEmbed.url.origin || event.source !== activeEmbed.element.contentWindow)
     return
 
   // Voxani's two providers emit playback events to the containing page.
   const now = Date.now()
   let value = event.data
-  const isAniEmbed = embed.url.hostname === 'aniembed.se'
+  const isAniEmbed = activeEmbed.url.hostname === 'aniembed.se'
   if (!isAniEmbed && typeof value === 'string' && value.length <= 2048) {
     try {
       value = JSON.parse(value)
@@ -203,6 +270,10 @@ window.addEventListener('message', (event: MessageEvent<unknown>) => {
     return
 
   const message = value as Record<string, unknown>
+  if (message.source === 'voxani-iframe' && message.type === 'playback') {
+    acceptDirectSample(message.sample)
+    return
+  }
   let timing = message
   let kind = message.event
   let sampledAt = now
@@ -216,10 +287,12 @@ window.addEventListener('message', (event: MessageEvent<unknown>) => {
 
     timing = message.data as Record<string, unknown>
     kind = message.name
-    const [, , anime, episode] = embed.url.pathname.split('/')
+    const [, , anime, episode] = activeEmbed.url.pathname.split('/')
     if ((timing.animeId !== anime && timing.animeId !== Number(anime)) || timing.episode !== Number(episode)
       || !isTime(timing.sentAt) || timing.sentAt > now || now - timing.sentAt > maxPlaybackAge
-      || (timing.language !== 'sub' && timing.language !== 'dub') || typeof timing.paused !== 'boolean'
+      || (timing.language !== 'sub' && timing.language !== 'dub')
+      || timing.language !== (activeEmbed.url.searchParams.get('lang') ?? 'sub')
+      || typeof timing.paused !== 'boolean'
       || (timing.providerId != null && (typeof timing.providerId !== 'string' || !/^[a-z0-9_-]{1,48}$/.test(timing.providerId)))) {
       return
     }
@@ -228,21 +301,43 @@ window.addEventListener('message', (event: MessageEvent<unknown>) => {
     if (isTime(timing.playbackRate) && timing.playbackRate > 0 && timing.playbackRate <= 16)
       rate = timing.playbackRate
   }
-  else if (kind === 'time' || message.type === 'watching-log') {
-    kind = 'progress'
+  else {
+    const rawKind = typeof (kind ?? message.type ?? message.name ?? message.state ?? message.status) === 'string'
+      ? String(kind ?? message.type ?? message.name ?? message.state ?? message.status).toLowerCase()
+      : ''
+    if (rawKind === 'time' || message.type === 'watching-log')
+      kind = 'progress'
+    else if (['play', 'playing', 'resume', 'resumed'].includes(rawKind))
+      kind = 'play'
+    else if (['pause', 'paused'].includes(rawKind))
+      kind = 'pause'
+    else if (['complete', 'ended', 'end', 'error'].includes(rawKind))
+      kind = rawKind
+    else if (typeof message.paused === 'boolean')
+      kind = message.paused ? 'pause' : 'play'
   }
 
-  const previous = embed.fallback
+  const previous = activeEmbed.fallback
   if (previous && sampledAt <= previous.sampledAt)
     return
   const ended = kind === 'error' || (isAniEmbed
     ? kind === 'ended'
-    : kind === 'complete')
+    : ['complete', 'ended', 'end'].includes(String(kind)))
   const loading = isAniEmbed && kind === 'providerchange'
-  const currentTime = isAniEmbed || message.type === 'watching-log'
+  const rawCurrent = isAniEmbed || message.type === 'watching-log'
     ? timing.currentTime
-    : timing.time
-  const duration = timing.duration
+    : timing.time ?? timing.currentTime
+  const rawDuration = timing.duration
+  const currentTime = isTime(rawCurrent)
+    ? rawCurrent
+    : !isAniEmbed && (kind === 'play' || kind === 'pause')
+        ? previous?.currentTime
+        : undefined
+  const duration = isTime(rawDuration) && rawDuration > 0
+    ? rawDuration
+    : !isAniEmbed && (kind === 'play' || kind === 'pause')
+        ? previous?.duration
+        : undefined
   if (!ended && !loading
     && ((isAniEmbed
       ? ![
@@ -252,15 +347,28 @@ window.addEventListener('message', (event: MessageEvent<unknown>) => {
           'progress',
           'seeked',
         ].includes(String(kind))
-      : kind !== 'progress')
-    || !isTime(currentTime) || !isTime(duration) || duration === 0 || currentTime > duration + 1)) {
+      : !['progress', 'play', 'pause'].includes(String(kind)))
+    || !isTime(currentTime)
+    || (kind === 'progress' && (!isTime(duration) || duration === 0))
+    || (duration !== null && duration !== undefined && (!isTime(duration) || duration === 0 || currentTime > duration + 1))
+    || (!isAniEmbed && (kind === 'play' || kind === 'pause') && !previous && !isTime(rawCurrent)))) {
     return
   }
-  if (previous?.ended && previous.mediaId === mediaId && kind === 'progress')
-    return
+  if (previous?.ended && previous.mediaId === mediaId && kind === 'progress') {
+    const nearEnd = previous.duration !== null
+      && isTime(currentTime)
+      && currentTime >= previous.duration - Math.min(5, previous.duration * 0.25)
+    if (isAniEmbed || nearEnd || sampledAt - previous.sampledAt < 2000)
+      return
+  }
 
-  embed.fallback = {
-    url: embed.url.href,
+  const paused = ended || (isAniEmbed
+    ? timing.paused === true
+    : kind === 'pause' || message.paused === true)
+  const resumes = (previous?.resumes ?? 0) + Number(!paused && previous?.paused === true && !previous.ended)
+
+  activeEmbed.fallback = {
+    url: activeEmbed.url.href,
     documentStartedAt: 0,
     sampledAt,
     currentTime: isTime(currentTime)
@@ -269,66 +377,78 @@ window.addEventListener('message', (event: MessageEvent<unknown>) => {
     duration: isTime(duration) && duration > 0
       ? duration
       : null,
-    paused: ended || (isAniEmbed && timing.paused === true),
+    paused,
     ended,
-    readyState: loading ? 0 : 3,
+    readyState: loading
+      ? 0
+      : kind === 'ready'
+        ? 1
+        : 3,
     buffering: false,
     mediaId,
     seeks: (previous?.seeks ?? 0) + Number(kind === 'seeked' && (!previous || !isTime(currentTime)
       || Math.abs(currentTime - previous.currentTime) >= 0.75)),
+    resumes,
     rate,
-    reportsPlaying: isAniEmbed && (kind === 'play' || kind === 'progress') && timing.paused === false,
+    reportsPlaying: (isAniEmbed
+      ? kind === 'play' || kind === 'progress'
+      : kind === 'play') && !paused,
+  }
+  if (!previous || previous.paused !== paused || previous.ended !== ended
+    || (previous.duration === null) !== (activeEmbed.fallback.duration === null)
+    || previous.resumes !== resumes || kind === 'seeked'
+    || (!paused && !ended && !activeEmbed.anchor)) {
+    scheduleRefresh()
   }
 })
 
 function updateEmbedPlayback(element: HTMLIFrameElement, presenceData: PresenceData) {
-  const episode = document.location.pathname + document.location.search
-  if (embed?.element !== element || embed.url.href !== element.src || embed.episode !== episode) {
-    embed = undefined
-    const url = new URL(element.src)
-    const [, , id, third, fourth] = url.pathname.split('/')
-    const embedEpisode = url.hostname === 'aniembed.se'
-      ? third
-      : id === 's-2'
-        ? undefined
-        : fourth
-    const requested = new URLSearchParams(document.location.search).get('ep')
-    if (embedEpisode && requested && /^\d+(?:\.\d+)?$/.test(requested) && Number(embedEpisode) !== Number(requested))
-      return
-
-    embed = { element, url, episode }
-  }
+  const activeEmbed = syncEmbed(element)
+  if (!activeEmbed)
+    return
 
   const now = Date.now()
-  const direct = embed.direct
-  const fallback = isFresh(embed.fallback, now) && (!(direct?.paused || direct?.ended) || embed.fallback.sampledAt > direct.sampledAt)
-    ? embed.fallback
+  const direct = activeEmbed.direct
+  const usableDirect = isFresh(direct, now) && direct.readyState > 0
+    ? direct
     : undefined
-  const sample = isFresh(direct, now) && direct.readyState > 0
-    ? (direct.paused || direct.ended) && fallback?.reportsPlaying
-        ? fallback
-        : direct
-    : fallback
+  const rawFallback = isFresh(activeEmbed.fallback, now)
+    ? activeEmbed.fallback
+    : undefined
+  const sample = usableDirect
+    ? rawFallback && rawFallback.sampledAt > usableDirect.sampledAt
+    && (((usableDirect.paused || usableDirect.ended) && rawFallback.reportsPlaying)
+      || (!(usableDirect.paused || usableDirect.ended) && rawFallback.paused))
+      ? rawFallback
+      : usableDirect
+    : rawFallback
   if (!sample || sample.ended || sample.readyState === 0) {
-    embed.anchor = undefined
+    activeEmbed.anchor = undefined
     return
   }
+
+  const mediaKey = `${sample.documentStartedAt}:${sample.mediaId}`
+  if (!sample.paused || (sample.currentTime > 0 && sample.readyState >= 3))
+    activeEmbed.playedMedia = mediaKey
+
   if (sample.paused) {
-    embed.anchor = undefined
+    activeEmbed.anchor = undefined
+    if (sample.readyState < 3 && sample.currentTime === 0 && activeEmbed.playedMedia !== mediaKey)
+      return
     presenceData.smallImageKey = Assets.Pause
     presenceData.smallImageText = 'Paused'
     return
   }
   if (sample.buffering || sample.rate <= 0) {
-    embed.anchor = undefined
+    activeEmbed.anchor = undefined
     return
   }
 
   presenceData.smallImageKey = Assets.Play
   presenceData.smallImageText = 'Playing'
-  const previous = embed.anchor?.sample
+  const previous = activeEmbed.anchor?.sample
   if (!previous || previous.documentStartedAt !== sample.documentStartedAt || previous.mediaId !== sample.mediaId
-    || previous.seeks !== sample.seeks || previous.rate !== sample.rate
+    || previous.seeks !== sample.seeks || previous.resumes !== sample.resumes || previous.rate !== sample.rate
     || (previous.duration === null) !== (sample.duration === null)
     || Math.abs((previous.duration ?? 0) - (sample.duration ?? 0)) > 1
     || Math.abs(sample.currentTime - previous.currentTime - (sample.sampledAt - previous.sampledAt) / 1000 * sample.rate) >= 3) {
@@ -336,24 +456,25 @@ function updateEmbedPlayback(element: HTMLIFrameElement, presenceData: PresenceD
     const [start, end] = getTimestamps(position, (sample.duration ?? 0) / sample.rate)
     if (!Number.isFinite(start) || start <= 0)
       return
-    embed.anchor = { sample, start, end }
+    activeEmbed.anchor = { sample, start, end }
   }
 
-  if (embed.anchor) {
-    presenceData.startTimestamp = embed.anchor.start
-    if (sample.duration !== null && Number.isFinite(embed.anchor.end) && embed.anchor.end > embed.anchor.start)
-      presenceData.endTimestamp = embed.anchor.end
+  if (activeEmbed.anchor) {
+    presenceData.startTimestamp = activeEmbed.anchor.start
+    if (sample.duration !== null && Number.isFinite(activeEmbed.anchor.end) && activeEmbed.anchor.end > activeEmbed.anchor.start)
+      presenceData.endTimestamp = activeEmbed.anchor.end
   }
 }
 
-presence.on('UpdateData', async () => {
-  const { pathname, href } = document.location
+async function renderPresence() {
+  const { pathname } = document.location
   const showButtons = await presence.getSetting<boolean>('showPresenceButtons')
 
   // reset timer on SPA navigation
   if (pathname !== lastPath) {
     browsingTimestamp = Math.floor(Date.now() / 1000)
-    embed = undefined
+    if (!isActiveEmbed())
+      embed = undefined
     lastPath = pathname
   }
 
@@ -446,8 +567,16 @@ presence.on('UpdateData', async () => {
     }
 
     if (showButtons) {
+      const watchUrl = new URL(pathname, document.location.origin)
+      const isMovie = Boolean(epBtns && epBtns.length === 1)
+      const ep = new URLSearchParams(document.location.search).get('ep')
+        || (!isMovie
+          ? epMatch?.[1]
+          : undefined)
+      if (ep)
+        watchUrl.searchParams.set('ep', ep)
       presenceData.buttons = [
-        { label: 'Watch Episode', url: href },
+        { label: 'Watch Episode', url: watchUrl.href },
       ]
     }
 
@@ -469,7 +598,7 @@ presence.on('UpdateData', async () => {
 
     if (showButtons) {
       presenceData.buttons = [
-        { label: 'View Anime', url: href },
+        { label: 'View Anime', url: new URL(pathname, document.location.origin).href },
       ]
     }
 
@@ -690,4 +819,26 @@ presence.on('UpdateData', async () => {
     presence.setActivity(presenceData)
   else
     presence.clearActivity()
+}
+
+async function updatePresence() {
+  if (refreshInFlight) {
+    refreshQueued = true
+    return
+  }
+  refreshInFlight = true
+  try {
+    await renderPresence()
+  }
+  finally {
+    refreshInFlight = false
+    if (refreshQueued) {
+      refreshQueued = false
+      scheduleRefresh()
+    }
+  }
+}
+
+presence.on('UpdateData', () => {
+  void updatePresence()
 })

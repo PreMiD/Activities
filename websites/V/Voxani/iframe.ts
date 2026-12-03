@@ -10,6 +10,7 @@ export interface FramePlayback {
   buffering: boolean
   mediaId: string
   seeks: number
+  resumes: number
   rate: number
 }
 
@@ -17,94 +18,90 @@ const iframe = new iFrame()
 let currentVideo: HTMLVideoElement | undefined
 let listeners: AbortController | undefined
 let seeks = 0
+let resumes = 0
 let mediaRevision = 0
 let mediaSource = ''
 let waiting = false
+let hasPlayed = false
+let wasPaused = false
 let lastPosition = 0
 let seekStart: number | undefined
-let urlPromise: Promise<string | undefined> | undefined
+let lastSentAt = 0
+let retryTimer: number | undefined
 
-iframe.on('UpdateData', async () => {
-  if (window.parent === window || window.parent !== window.top)
-    return
+function collectVideos(root: Document | ShadowRoot): HTMLVideoElement[] {
+  const videos = [
+    ...root.querySelectorAll<HTMLVideoElement>('video'),
+  ]
+  for (const element of root.querySelectorAll<HTMLElement>('*')) {
+    if (element.shadowRoot)
+      videos.push(...collectVideos(element.shadowRoot))
+  }
+  return videos
+}
 
-  const location = document.location
-  const selector = location.hostname === 'aniembed.se'
+function findPlayerVideo(): HTMLVideoElement | undefined {
+  const primarySelector = document.location.hostname === 'aniembed.se'
     ? 'video-player video, video[slot="media"]'
     : '#megaplay-player video, video.jw-video'
-  const videos = document.querySelectorAll<HTMLVideoElement>(selector)
-  const video = videos.length === 1
-    ? videos[0]
-    : undefined
-  if (video !== currentVideo) {
-    listeners?.abort()
-    currentVideo = video
-    mediaRevision++
-    seeks = 0
-    seekStart = undefined
-    mediaSource = video?.currentSrc ?? ''
-    waiting = false
-    if (video) {
-      listeners = new AbortController()
-      const options = { signal: listeners.signal }
-      lastPosition = video.currentTime
-      video.addEventListener('timeupdate', () => {
-        if (!video.seeking && seekStart === undefined)
-          lastPosition = video.currentTime
-      }, options)
-      video.addEventListener('seeking', () => {
-        seekStart ??= lastPosition
-      }, options)
-      video.addEventListener('seeked', () => {
-        if (Math.abs(video.currentTime - (seekStart ?? lastPosition)) >= 0.75)
-          seeks++
-        seekStart = undefined
-        lastPosition = video.currentTime
-      }, options)
-      video.addEventListener('emptied', () => {
-        mediaRevision++
-        waiting = false
-      }, options)
-      video.addEventListener('waiting', () => {
-        waiting = true
-      }, options)
-      video.addEventListener('canplay', () => {
-        waiting = false
-      }, options)
-      video.addEventListener('playing', () => {
-        waiting = false
-      }, options)
-    }
-  }
-  if (!video)
-    return
+  const primary = document.querySelectorAll<HTMLVideoElement>(primarySelector)
+  if (primary.length === 1)
+    return primary[0]
 
-  const href = location.href
-  urlPromise ??= iframe.getUrl().catch(() => undefined)
-  const reportedUrl = await urlPromise
-  if (!reportedUrl) {
-    urlPromise = undefined
+  const candidates = collectVideos(document).filter(video => video.isConnected && !video.error)
+  if (candidates.length === 1)
+    return candidates[0]
+
+  const active = candidates.filter((video) => {
+    const rect = video.getBoundingClientRect()
+    return rect.width > 1
+      && rect.height > 1
+      && (video.readyState > 0 || video.currentTime > 0 || Boolean(video.currentSrc || video.src))
+  })
+  return active.length === 1
+    ? active[0]
+    : undefined
+}
+
+function publishSample(video: HTMLVideoElement, retrySameMs = false): void {
+  if (window.parent === window || window.parent !== window.top)
     return
-  }
-  const reported = new URL(reportedUrl, href)
-  if (reported.origin !== location.origin || reported.pathname !== location.pathname
-    || location.href !== href || currentVideo !== video || !video.isConnected || video.error) {
+  if (currentVideo !== video || !video.isConnected || video.error)
     return
-  }
 
   if (mediaSource !== video.currentSrc) {
     mediaSource = video.currentSrc
     mediaRevision++
+    hasPlayed = false
+    wasPaused = false
   }
 
   const { currentTime, duration, paused, ended, readyState, seeking, playbackRate } = video
   if (!Number.isFinite(currentTime) || currentTime < 0 || !Number.isFinite(playbackRate))
     return
 
-  iframe.send({
-    url: href,
+  const sampledAt = Date.now()
+  if (sampledAt <= lastSentAt) {
+    if (retrySameMs && retryTimer === undefined) {
+      retryTimer = window.setTimeout(() => {
+        retryTimer = undefined
+        if (currentVideo === video && video.isConnected && !video.error)
+          publishSample(video, true)
+      }, 2)
+    }
+    return
+  }
+
+  if (retryTimer !== undefined) {
+    window.clearTimeout(retryTimer)
+    retryTimer = undefined
+  }
+  lastSentAt = sampledAt
+
+  const sample: FramePlayback = {
+    url: document.location.href,
     documentStartedAt: performance.timeOrigin,
-    sampledAt: Date.now(),
+    sampledAt,
     currentTime,
     duration: Number.isFinite(duration) && duration > 0
       ? duration
@@ -112,9 +109,153 @@ iframe.on('UpdateData', async () => {
     paused,
     ended,
     readyState,
-    buffering: seeking || waiting || (!paused && readyState < 3),
+    buffering: seeking || waiting || (!paused && readyState < 2),
     mediaId: String(mediaRevision),
     seeks,
+    resumes,
     rate: playbackRate,
-  } satisfies FramePlayback)
+  }
+
+  window.parent.postMessage({
+    source: 'voxani-iframe',
+    type: 'playback',
+    sample,
+  }, '*')
+  iframe.send(sample)
+}
+
+function bindVideo(video: HTMLVideoElement | undefined): void {
+  if (video === currentVideo)
+    return
+
+  listeners?.abort()
+  if (retryTimer !== undefined) {
+    window.clearTimeout(retryTimer)
+    retryTimer = undefined
+  }
+  currentVideo = video
+  mediaRevision++
+  seeks = 0
+  resumes = 0
+  seekStart = undefined
+  mediaSource = video?.currentSrc ?? ''
+  waiting = false
+  hasPlayed = Boolean(video && ((!video.paused && video.readyState > 0) || video.currentTime > 0))
+  wasPaused = Boolean(video && hasPlayed && video.paused)
+  if (!video)
+    return
+
+  listeners = new AbortController()
+  const options = { signal: listeners.signal }
+  lastPosition = video.currentTime
+  video.addEventListener('timeupdate', () => {
+    const advanced = video.currentTime !== lastPosition
+    if (!video.seeking && seekStart === undefined)
+      lastPosition = video.currentTime
+    if (!video.paused && !video.seeking && video.readyState >= 2 && advanced) {
+      hasPlayed = true
+      if (waiting) {
+        waiting = false
+        publishSample(video, true)
+      }
+    }
+  }, options)
+  video.addEventListener('loadedmetadata', () => {
+    publishSample(video, true)
+  }, options)
+  video.addEventListener('durationchange', () => {
+    publishSample(video, true)
+  }, options)
+  video.addEventListener('seeking', () => {
+    seekStart ??= lastPosition
+  }, options)
+  video.addEventListener('seeked', () => {
+    if (Math.abs(video.currentTime - (seekStart ?? lastPosition)) >= 0.75)
+      seeks++
+    seekStart = undefined
+    lastPosition = video.currentTime
+    publishSample(video, true)
+  }, options)
+  video.addEventListener('emptied', () => {
+    mediaRevision++
+    waiting = false
+    hasPlayed = false
+    wasPaused = false
+  }, options)
+  video.addEventListener('waiting', () => {
+    waiting = true
+  }, options)
+  video.addEventListener('canplay', () => {
+    waiting = false
+    publishSample(video, true)
+  }, options)
+  video.addEventListener('play', () => {
+    if (wasPaused) {
+      resumes++
+      wasPaused = false
+    }
+    publishSample(video, true)
+  }, options)
+  video.addEventListener('playing', () => {
+    waiting = false
+    hasPlayed = true
+    if (wasPaused) {
+      resumes++
+      wasPaused = false
+    }
+    publishSample(video, true)
+  }, options)
+  video.addEventListener('pause', () => {
+    if (hasPlayed)
+      wasPaused = true
+    publishSample(video, true)
+  }, options)
+  video.addEventListener('ended', () => {
+    publishSample(video, true)
+  }, options)
+  video.addEventListener('ratechange', () => {
+    publishSample(video, true)
+  }, options)
+}
+
+function syncVideo(): HTMLVideoElement | undefined {
+  if (window.parent === window || window.parent !== window.top)
+    return undefined
+
+  const video = findPlayerVideo()
+  bindVideo(video)
+  return video
+}
+
+for (const event of [
+  'loadedmetadata',
+  'durationchange',
+  'canplay',
+  'play',
+  'playing',
+  'pause',
+  'ended',
+  'seeked',
+  'ratechange',
+]) {
+  document.addEventListener(event, (e) => {
+    if (!(e.target instanceof HTMLVideoElement))
+      return
+    if (currentVideo && currentVideo.isConnected && !currentVideo.error)
+      return
+    const video = syncVideo()
+    if (video && e.target === video) {
+      if (event === 'playing')
+        hasPlayed = true
+      if (event === 'pause' && hasPlayed)
+        wasPaused = true
+      publishSample(video, true)
+    }
+  }, true)
+}
+
+iframe.on('UpdateData', () => {
+  const video = syncVideo()
+  if (video)
+    publishSample(video)
 })
