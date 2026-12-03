@@ -50,7 +50,9 @@ const browsingTimestamp = Math.floor(Date.now() / 1000)
 function isTypingPrompt(): boolean {
   const editors = document.querySelectorAll('#prompt-textarea, div.ProseMirror[contenteditable]')
   for (const editor of editors) {
-    const text = editor instanceof HTMLTextAreaElement ? editor.value : (editor.textContent ?? '')
+    const text = editor instanceof HTMLTextAreaElement
+      ? editor.value
+      : (editor.textContent ?? '')
     if (text.replace(/\u200B/g, '').trim().length > 0)
       return true
   }
@@ -99,7 +101,9 @@ presence.on('UpdateData', async () => {
   const isTalking = document.querySelector(
     'button[data-testid=stop-button], button[aria-label="Stop responding"], button[aria-label="Stop"], button[aria-label="停止"]',
   )
-  const searchDialog = [...document.querySelectorAll('[role=dialog]')].find((dialog) => {
+  const searchDialog = [
+    ...document.querySelectorAll('[role=dialog]'),
+  ].find((dialog) => {
     const heading = dialog.querySelector('h1, h2, h3')?.textContent?.trim()
     const placeholder = dialog.querySelector('input')?.placeholder
     return (heading === 'グローバル検索' || heading === 'Global search')
@@ -109,7 +113,9 @@ presence.on('UpdateData', async () => {
   const setChatSmallImage = () => {
     if (isTalking) {
       presenceData.smallImageKey = ActivityAssets.Talking
-      presenceData.smallImageText = showGPTName ? strings.aiResponding.replace('{0}', gptName ?? strings.ai) : strings.aiResponding.replace('{0}', strings.ai)
+      presenceData.smallImageText = showGPTName
+        ? strings.aiResponding.replace('{0}', gptName ?? strings.ai)
+        : strings.aiResponding.replace('{0}', strings.ai)
     }
     else if (isTypingPrompt()) {
       presenceData.smallImageKey = Assets.Writing
@@ -123,6 +129,18 @@ presence.on('UpdateData', async () => {
     (count, message) => count + countWords(message.textContent),
     0,
   )
+  const chatState = () => {
+    if (isTalking) {
+      return showGPTName
+        ? strings.aiResponding.replace('{0}', gptName ?? strings.ai)
+        : strings.aiResponding.replace('{0}', strings.ai)
+    }
+    if (isTypingPrompt())
+      return strings.thinkingOfPrompt
+    return strings.conversationStats
+      .replace('{0}', `${userMessages.length}`)
+      .replace('{1}', `${wordCount}`)
+  }
 
   if (searchDialog) {
     presenceData.details = strings.search
@@ -138,7 +156,9 @@ presence.on('UpdateData', async () => {
   }
   else if (pathname.split('/')[1] === 'settings') {
     presenceData.details = strings.settings
-    presenceData.state = [...document.querySelectorAll('h1')].find(h1 => !h1.closest('nav'))?.textContent?.trim()
+    presenceData.state = [
+      ...document.querySelectorAll('h1'),
+    ].find(h1 => !h1.closest('nav'))?.textContent?.trim()
   }
   else if (pathname.split('/')[1] === 'c' || pathname.split('/')[1] === 'uc') {
     const chatPrivacy = new PrivacyUI(pathname.split('/')[2]!)
@@ -156,16 +176,7 @@ presence.on('UpdateData', async () => {
             : strings.talkingWithAI.replace('{0}', strings.ai))
     }
 
-    presenceData.state = isTalking
-      ? (showGPTName
-          ? strings.aiResponding.replace('{0}', gptName ?? strings.ai)
-          : strings.aiResponding.replace('{0}', strings.ai))
-      : strings.conversationStats
-          .replace(
-            '{0}',
-            `${userMessages.length}`,
-          )
-          .replace('{1}', `${wordCount}`)
+    presenceData.state = chatState()
     setChatSmallImage()
   }
   else if (pathname.split('/')[1] === 'g') {
@@ -186,16 +197,7 @@ presence.on('UpdateData', async () => {
           : strings.talkingWithAI.replace('{0}', strings.ai)
       }
 
-      presenceData.state = isTalking
-        ? (showGPTName
-            ? strings.aiResponding.replace('{0}', gptName ?? strings.ai)
-            : strings.aiResponding.replace('{0}', strings.ai))
-        : strings.conversationStats
-            .replace(
-              '{0}',
-              `${userMessages.length}`,
-            )
-            .replace('{1}', `${wordCount}`)
+      presenceData.state = chatState()
       setChatSmallImage()
     }
   }
@@ -222,16 +224,7 @@ presence.on('UpdateData', async () => {
       presenceData.details = (showGPTName
         ? strings.talkingWithAIInTemporaryChat.replace('{0}', gptName ?? strings.ai)
         : strings.talkingWithAIInTemporaryChat.replace('{0}', strings.ai))
-      presenceData.state = isTalking
-        ? (showGPTName
-            ? strings.aiResponding.replace('{0}', gptName ?? strings.ai)
-            : strings.aiResponding.replace('{0}', strings.ai))
-        : strings.conversationStats
-            .replace(
-              '{0}',
-              `${userMessages.length}`,
-            )
-            .replace('{1}', `${wordCount}`)
+      presenceData.state = chatState()
       setChatSmallImage()
     }
   }
@@ -241,12 +234,7 @@ presence.on('UpdateData', async () => {
       : (showGPTName
           ? strings.talkingWithAIInSharedChat.replace('{0}', gptName ?? strings.ai)
           : strings.talkingWithAIInSharedChat.replace('{0}', strings.ai))
-    presenceData.state = strings.conversationStats
-      .replace(
-        '{0}',
-        `${userMessages.length}`,
-      )
-      .replace('{1}', `${wordCount}`)
+    presenceData.state = chatState()
     setChatSmallImage()
   }
   else if (pathname.split('/')[1] === 'library') {
@@ -263,7 +251,9 @@ presence.on('UpdateData', async () => {
   else if (pathname.split('/')[1] === 'plugins') {
     if (pathname.startsWith('/plugins/plugin_connector_')) {
       presenceData.details = strings.viewingPlugin
-      presenceData.state = [...document.querySelectorAll('h1')].find(h1 => !h1.closest('nav'))?.textContent?.trim()
+      presenceData.state = [
+        ...document.querySelectorAll('h1'),
+      ].find(h1 => !h1.closest('nav'))?.textContent?.trim()
     }
     else {
       presenceData.details = strings.viewingPlugins
