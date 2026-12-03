@@ -13,9 +13,9 @@
   "url": "sakura.thefoxy.me",
   "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*sakura[.]thefoxy[.]me[/]",
   "allowURLOverrides": true,
-  "version": "1.0.0",
-  "logo": "https://sakura.thefoxy.me/icon-512.png",
-  "thumbnail": "https://sakura.thefoxy.me/banner.png",
+  "version": "1.0.1",
+  "logo": "https://cdn.rcd.gg/PreMiD/websites/S/SAKURA/assets/logo.png",
+  "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/S/SAKURA/assets/thumbnail.png",
   "color": "#FF2D55",
   "category": "anime",
   "tags": [

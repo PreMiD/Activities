@@ -29,8 +29,8 @@ presence.on('UpdateData', async () => {
       const common = {
         details,
         state: state || undefined,
-        largeImageKey: largeImage || 'https://sakura.thefoxy.me/icon.png',
-        smallImageKey: smallImage || 'https://sakura.thefoxy.me/icon.png',
+        largeImageKey: largeImage || 'https://cdn.rcd.gg/PreMiD/websites/S/SAKURA/assets/0.png',
+        smallImageKey: smallImage || 'https://cdn.rcd.gg/PreMiD/websites/S/SAKURA/assets/0.png',
         smallImageText: smallText || 'SAKURA',
       }
 
