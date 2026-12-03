@@ -41,10 +41,16 @@ presence.on('UpdateData', async () => {
   // Team sites can contain private files. Only publish a generic activity.
   const isSharePoint = hostname === 'sharepoint.com' || hostname.endsWith('.sharepoint.com')
   if (isSharePoint && !hostname.endsWith('-my.sharepoint.com')) {
+    const params = new URLSearchParams(search)
+    const fileExtension = /\.(?:docx?|pptx?|xlsx?|pdf|one)$/i
+    const libraryItem = /\/forms\/allitems\.aspx$/i.test(pathname)
+      ? params.get('id')
+      : null
     const isFile = /^\/:[bfpu-x]:\//i.test(pathname)
       || /\/_layouts\/15\/(?:doc2?|wopiframe|viewer)\.aspx$/i.test(pathname)
-      || /\.(?:docx?|pptx?|xlsx?|pdf|one)$/i.test(pathname)
-      || new URLSearchParams(search).has('sourcedoc')
+      || fileExtension.test(pathname)
+      || params.has('sourcedoc')
+      || (libraryItem?.startsWith('/') && !libraryItem.startsWith('//') && fileExtension.test(libraryItem))
 
     presence.setActivity({
       ...presenceData,
