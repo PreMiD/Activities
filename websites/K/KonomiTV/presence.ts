@@ -489,7 +489,7 @@ async function getChannel(id: string): Promise<ChannelInfo | null> {
     ? new Date(channelCache.program_present.end_time).getTime()
     : 0
   // チャンネルが変わった・30秒経った・番組が終わった ときに取り直す
-  if (cacheKey !== `ch:${id}` || now - cacheTime > 30000 || (end && now > end)) {
+  if (cacheKey !== `ch:${id}` || now - cacheTime > 30000 || (end && now > end && now - cacheTime > 5000)) {
     channelCache = await fetchJson<ChannelInfo>(`/api/channels/${encodeURIComponent(id)}`)
     cacheKey = `ch:${id}`
     cacheTime = now
@@ -498,7 +498,7 @@ async function getChannel(id: string): Promise<ChannelInfo | null> {
 }
 
 async function getVideo(id: string): Promise<VideoInfo | null> {
-  if (cacheKey !== `vid:${id}`) {
+  if (cacheKey !== `vid:${id}` || (!videoCache && Date.now() - cacheTime > 5000)) {
     videoCache = await fetchJson<VideoInfo>(`/api/videos/${encodeURIComponent(id)}`)
     cacheKey = `vid:${id}`
     cacheTime = Date.now()
@@ -607,6 +607,7 @@ presence.on('UpdateData', async () => {
     presenceData.smallImageKey = Assets.Viewing
     presenceData.smallImageText = 'ブラウジング中'
   }
-  presenceData.startTimestamp = browsingTimestamp
+  if (showTimestamp)
+    presenceData.startTimestamp = browsingTimestamp
   presence.setActivity(presenceData)
 })
