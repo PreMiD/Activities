@@ -305,7 +305,10 @@ presence.on('UpdateData', async () => {
     const [start, end] = getTimestamps(player.currentTime, player.duration)
     // keep the same numbers unless the song really jumped (seek / new track): the player reports its time a little
     // differently every second, and sending a "new" time every second makes Discord queue updates for up to a minute
-    const slack = start > 1e11 ? 3000 : 3 // (seconds or milliseconds)
+    // (seconds or milliseconds)
+    const slack = start > 1e11
+      ? 3000
+      : 3
     if (Math.abs(start - stableStart) > slack || Math.abs(end - stableEnd) > slack) {
       stableStart = start
       stableEnd = end
