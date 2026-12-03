@@ -28,6 +28,7 @@ let lastPosition = 0
 let seekStart: number | undefined
 let lastSentAt = 0
 let retryTimer: number | undefined
+let waitingTimer: number | undefined
 
 function collectVideos(root: Document | ShadowRoot): HTMLVideoElement[] {
   const videos = [
@@ -66,6 +67,17 @@ function findPlayerVideo(): HTMLVideoElement | undefined {
     : undefined
 }
 
+function clearWaitingTimer(): void {
+  if (waitingTimer !== undefined) {
+    window.clearTimeout(waitingTimer)
+    waitingTimer = undefined
+  }
+}
+
+function shouldPublishStateChange(video: HTMLVideoElement): boolean {
+  return hasPlayed || !video.paused
+}
+
 function publishSample(video: HTMLVideoElement, retrySameMs = false): void {
   if (window.parent === window || window.parent !== window.top)
     return
@@ -99,6 +111,7 @@ function publishSample(video: HTMLVideoElement, retrySameMs = false): void {
     window.clearTimeout(retryTimer)
     retryTimer = undefined
   }
+  clearWaitingTimer()
   lastSentAt = sampledAt
 
   const sample: FramePlayback = {
@@ -136,6 +149,7 @@ function bindVideo(video: HTMLVideoElement | undefined): void {
     window.clearTimeout(retryTimer)
     retryTimer = undefined
   }
+  clearWaitingTimer()
   currentVideo = video
   mediaRevision++
   seeks = 0
@@ -152,22 +166,26 @@ function bindVideo(video: HTMLVideoElement | undefined): void {
   const options = { signal: listeners.signal }
   lastPosition = video.currentTime
   video.addEventListener('timeupdate', () => {
-    const advanced = video.currentTime !== lastPosition
+    const prevPosition = lastPosition
+    const advanced = video.currentTime !== prevPosition
     if (!video.seeking && seekStart === undefined)
       lastPosition = video.currentTime
     if (!video.paused && !video.seeking && video.readyState >= 2 && advanced) {
       hasPlayed = true
-      if (waiting) {
+      clearWaitingTimer()
+      if (waiting || Math.abs(video.currentTime - prevPosition) >= 3) {
         waiting = false
         publishSample(video, true)
       }
     }
   }, options)
   video.addEventListener('loadedmetadata', () => {
-    publishSample(video, true)
+    if (shouldPublishStateChange(video))
+      publishSample(video, true)
   }, options)
   video.addEventListener('durationchange', () => {
-    publishSample(video, true)
+    if (shouldPublishStateChange(video))
+      publishSample(video, true)
   }, options)
   video.addEventListener('seeking', () => {
     seekStart ??= lastPosition
@@ -184,14 +202,23 @@ function bindVideo(video: HTMLVideoElement | undefined): void {
     waiting = false
     hasPlayed = false
     wasPaused = false
+    clearWaitingTimer()
   }, options)
   video.addEventListener('waiting', () => {
     waiting = true
-    publishSample(video, true)
+    if (hasPlayed && waitingTimer === undefined) {
+      waitingTimer = window.setTimeout(() => {
+        waitingTimer = undefined
+        if (waiting && currentVideo === video && video.isConnected && !video.error)
+          publishSample(video, true)
+      }, 1000)
+    }
   }, options)
   video.addEventListener('canplay', () => {
     waiting = false
-    publishSample(video, true)
+    clearWaitingTimer()
+    if (shouldPublishStateChange(video))
+      publishSample(video, true)
   }, options)
   video.addEventListener('play', () => {
     if (wasPaused) {
@@ -203,6 +230,7 @@ function bindVideo(video: HTMLVideoElement | undefined): void {
   video.addEventListener('playing', () => {
     waiting = false
     hasPlayed = true
+    clearWaitingTimer()
     if (wasPaused) {
       resumes++
       wasPaused = false
@@ -210,15 +238,17 @@ function bindVideo(video: HTMLVideoElement | undefined): void {
     publishSample(video, true)
   }, options)
   video.addEventListener('pause', () => {
-    if (hasPlayed)
+    if (hasPlayed) {
       wasPaused = true
-    publishSample(video, true)
+      publishSample(video, true)
+    }
   }, options)
   video.addEventListener('ended', () => {
     publishSample(video, true)
   }, options)
   video.addEventListener('ratechange', () => {
-    publishSample(video, true)
+    if (shouldPublishStateChange(video))
+      publishSample(video, true)
   }, options)
 }
 
@@ -253,7 +283,10 @@ for (const event of [
         hasPlayed = true
       if (event === 'pause' && hasPlayed)
         wasPaused = true
-      publishSample(video, true)
+      if (event === 'play' || event === 'playing' || event === 'ended' || event === 'seeked'
+        || shouldPublishStateChange(video)) {
+        publishSample(video, true)
+      }
     }
   }, true)
 }

@@ -114,20 +114,49 @@ let lastPath = ''
 
 const embedPattern = new RegExp(metadata.iFrameRegExp)
 const maxPlaybackAge = 15_000
+const watchHoldMs = 8000
+const zeroPlayHoldMs = 1000
 const lastFrameSamples = new WeakMap<HTMLIFrameElement, { url: string, documentStartedAt: number, sampledAt: number }>()
 let newestFrameDocument = 0
 let refreshInFlight = false
 let refreshQueued = false
 let refreshTimer: number | undefined
+let zeroHoldTimer: number | undefined
+let watchKey = ''
+let watchPendingSince = 0
 let embed: {
   element: HTMLIFrameElement
   url: URL
   episode: string
   playedMedia?: string
+  zeroHoldSince?: number
+  zeroHoldDone?: boolean
   direct?: FramePlayback
   fallback?: FramePlayback & { reportsPlaying: boolean }
   anchor?: { sample: FramePlayback, start: number, end: number }
 } | undefined
+
+function clearZeroHoldTimer() {
+  if (zeroHoldTimer !== undefined) {
+    window.clearTimeout(zeroHoldTimer)
+    zeroHoldTimer = undefined
+  }
+}
+
+function resetWatchPending() {
+  watchKey = ''
+  watchPendingSince = 0
+  clearZeroHoldTimer()
+}
+
+function syncWatchPending(embedSrc = getActiveEmbed()?.src ?? '') {
+  const nextWatchKey = `${getEpisodeKey()}|${embedSrc}`
+  if (nextWatchKey !== watchKey) {
+    watchKey = nextWatchKey
+    watchPendingSince = Date.now()
+    clearZeroHoldTimer()
+  }
+}
 
 function scheduleRefresh() {
   if (refreshTimer !== undefined)
@@ -166,12 +195,28 @@ function isFresh(sample: FramePlayback | undefined, now: number): sample is Fram
   return Boolean(sample && sample.sampledAt <= now && now - sample.sampledAt <= maxPlaybackAge)
 }
 
+function getMediaKey(sample: FramePlayback): string {
+  return `${sample.documentStartedAt}:${sample.mediaId}`
+}
+
+function isInitialPrePlayPause(
+  currentEmbed: NonNullable<typeof embed>,
+  sample: FramePlayback,
+): boolean {
+  if (!sample.paused || currentEmbed.playedMedia === getMediaKey(sample))
+    return false
+  if (sample.documentStartedAt === 0 && currentEmbed.playedMedia)
+    return false
+  return sample.currentTime === 0 || (watchPendingSince > 0 && Date.now() - watchPendingSince < watchHoldMs)
+}
+
 function syncEmbed(element: HTMLIFrameElement): typeof embed {
   const episode = getEpisodeKey()
   if (embed?.element === element && embed.url.href === element.src && embed.episode === episode)
     return embed
 
   embed = undefined
+  clearZeroHoldTimer()
   const url = new URL(element.src)
   const [, , id, third, fourth] = url.pathname.split('/')
   const embedEpisode = url.hostname === 'aniembed.se'
@@ -237,12 +282,17 @@ function acceptDirectSample(data: unknown) {
   activeEmbed.direct = sample
   if (sample.buffering)
     activeEmbed.anchor = undefined
-  if (!prevDirect || prevDirect.paused !== sample.paused || prevDirect.ended !== sample.ended
-    || prevDirect.buffering !== sample.buffering || (prevDirect.readyState === 0 && sample.readyState > 0)
+  if (!sample.paused && sample.readyState > 0)
+    activeEmbed.playedMedia = getMediaKey(sample)
+  const isPlayable = !sample.paused && !sample.ended && !sample.buffering && sample.readyState > 0
+  if ((isPlayable && (!activeEmbed.anchor || !prevDirect || prevDirect.paused || prevDirect.ended
+    || prevDirect.buffering || prevDirect.readyState === 0
     || (prevDirect.duration === null) !== (sample.duration === null)
     || prevDirect.mediaId !== sample.mediaId || prevDirect.seeks !== sample.seeks
     || prevDirect.resumes !== sample.resumes || prevDirect.rate !== sample.rate
-    || (!sample.paused && !sample.ended && !sample.buffering && !activeEmbed.anchor)) {
+    || Math.abs(sample.currentTime - prevDirect.currentTime - (sample.sampledAt - prevDirect.sampledAt) / 1000 * sample.rate) >= 3))
+  || ((sample.ended || (sample.paused && !isInitialPrePlayPause(activeEmbed, sample)))
+    && (!prevDirect || prevDirect.paused !== sample.paused || prevDirect.ended !== sample.ended))) {
     scheduleRefresh()
   }
 }
@@ -396,18 +446,21 @@ window.addEventListener('message', (event: MessageEvent<unknown>) => {
       ? kind === 'play' || kind === 'progress'
       : kind === 'play') && !paused,
   }
-  if (!previous || previous.paused !== paused || previous.ended !== ended
+  if (!paused && !ended && activeEmbed.fallback.readyState > 0)
+    activeEmbed.playedMedia = getMediaKey(activeEmbed.fallback)
+  if (((!paused && !ended) && (!previous || previous.paused || previous.ended
     || (previous.duration === null) !== (activeEmbed.fallback.duration === null)
-    || previous.resumes !== resumes || kind === 'seeked'
-    || (!paused && !ended && !activeEmbed.anchor)) {
+    || previous.resumes !== resumes || kind === 'seeked' || !activeEmbed.anchor))
+  || ((ended || (paused && activeEmbed.fallback.readyState >= 3 && !isInitialPrePlayPause(activeEmbed, activeEmbed.fallback)))
+    && (!previous || previous.paused !== paused || previous.ended !== ended))) {
     scheduleRefresh()
   }
 })
 
-function updateEmbedPlayback(element: HTMLIFrameElement, presenceData: PresenceData) {
+function updateEmbedPlayback(element: HTMLIFrameElement, presenceData: PresenceData): boolean {
   const activeEmbed = syncEmbed(element)
   if (!activeEmbed)
-    return
+    return false
 
   const now = Date.now()
   const direct = activeEmbed.direct
@@ -426,24 +479,44 @@ function updateEmbedPlayback(element: HTMLIFrameElement, presenceData: PresenceD
     : rawFallback
   if (!sample || sample.ended || sample.readyState === 0) {
     activeEmbed.anchor = undefined
-    return
+    return false
   }
 
-  const mediaKey = `${sample.documentStartedAt}:${sample.mediaId}`
-  if (!sample.paused || (sample.currentTime > 0 && sample.readyState >= 3))
-    activeEmbed.playedMedia = mediaKey
+  if (!sample.paused && sample.readyState > 0)
+    activeEmbed.playedMedia = getMediaKey(sample)
 
   if (sample.paused) {
     activeEmbed.anchor = undefined
-    if (sample.readyState < 3 && sample.currentTime === 0 && activeEmbed.playedMedia !== mediaKey)
-      return
+    if (isInitialPrePlayPause(activeEmbed, sample))
+      return false
     presenceData.smallImageKey = Assets.Pause
     presenceData.smallImageText = 'Paused'
-    return
+    return false
   }
   if (sample.buffering || sample.rate <= 0) {
     activeEmbed.anchor = undefined
-    return
+    return false
+  }
+
+  if (!activeEmbed.anchor && !activeEmbed.zeroHoldDone) {
+    if (sample.currentTime >= 1) {
+      activeEmbed.zeroHoldDone = true
+      clearZeroHoldTimer()
+    }
+    else {
+      activeEmbed.zeroHoldSince ??= now
+      const remaining = zeroPlayHoldMs - (now - activeEmbed.zeroHoldSince)
+      if (remaining > 0) {
+        if (zeroHoldTimer === undefined) {
+          zeroHoldTimer = window.setTimeout(() => {
+            zeroHoldTimer = undefined
+            scheduleRefresh()
+          }, remaining)
+        }
+        return true
+      }
+      activeEmbed.zeroHoldDone = true
+    }
   }
 
   presenceData.smallImageKey = Assets.Play
@@ -457,7 +530,7 @@ function updateEmbedPlayback(element: HTMLIFrameElement, presenceData: PresenceD
     const position = sample.currentTime / sample.rate + (now - sample.sampledAt) / 1000
     const [start, end] = getTimestamps(position, (sample.duration ?? 0) / sample.rate)
     if (!Number.isFinite(start) || start <= 0)
-      return
+      return false
     activeEmbed.anchor = { sample, start, end }
   }
 
@@ -466,6 +539,7 @@ function updateEmbedPlayback(element: HTMLIFrameElement, presenceData: PresenceD
     if (sample.duration !== null && Number.isFinite(activeEmbed.anchor.end) && activeEmbed.anchor.end > activeEmbed.anchor.start)
       presenceData.endTimestamp = activeEmbed.anchor.end
   }
+  return false
 }
 
 async function renderPresence() {
@@ -487,8 +561,13 @@ async function renderPresence() {
     smallImageText: 'Voxani',
   }
 
+  if (!pathname.startsWith('/watch/'))
+    resetWatchPending()
+
   // watch page
   if (pathname.startsWith('/watch/')) {
+    const embedIframe = getActiveEmbed()
+    syncWatchPending(embedIframe?.src ?? '')
     // Target only the main player video, not the hidden thumbnail video (which has preload="none")
     const video = document.querySelector<HTMLVideoElement>('video:not([preload="none"])')
     delete presenceData.smallImageKey
@@ -532,9 +611,11 @@ async function renderPresence() {
     }
 
     // playback state
-    const embedIframe = getActiveEmbed()
-    if (!embedIframe)
+    let holdingEmbedStart = false
+    if (!embedIframe) {
       embed = undefined
+      clearZeroHoldTimer()
+    }
 
     if (video && !embedIframe) {
       if (!video.paused && video.readyState > 0) {
@@ -561,7 +642,7 @@ async function renderPresence() {
       }
     }
     else if (embedIframe) {
-      updateEmbedPlayback(embedIframe, presenceData)
+      holdingEmbedStart = updateEmbedPlayback(embedIframe, presenceData)
     }
     else {
       // Video not yet loaded
@@ -581,6 +662,10 @@ async function renderPresence() {
         { label: 'Watch Episode', url: watchUrl.href },
       ]
     }
+
+    // Hold initial loading states briefly so intermediate updates don't hit Discord's rate limit before the timer arrives
+    if (!presenceData.smallImageKey && (holdingEmbedStart || Date.now() - watchPendingSince < watchHoldMs))
+      return
 
   // anime detail
   }
@@ -849,14 +934,21 @@ function checkWatchRouteTransition() {
   if (!document.location.pathname.startsWith('/watch/')) {
     if (lastObservedWatchState) {
       lastObservedWatchState = ''
+      resetWatchPending()
+      embed = undefined
       scheduleRefresh()
     }
     return
   }
-  const state = `${getEpisodeKey()}|${getActiveEmbed()?.src ?? ''}`
+  const embedSrc = getActiveEmbed()?.src ?? ''
+  syncWatchPending(embedSrc)
+  const state = `${getEpisodeKey()}|${embedSrc}`
   if (state !== lastObservedWatchState) {
     lastObservedWatchState = state
-    scheduleRefresh()
+    if (embed && !isActiveEmbed()) {
+      embed = undefined
+      clearZeroHoldTimer()
+    }
   }
 }
 
