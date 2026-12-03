@@ -33,7 +33,9 @@ iframe.on('UpdateData', async () => {
     ? 'video-player video, video[slot="media"]'
     : '#megaplay-player video, video.jw-video'
   const videos = document.querySelectorAll<HTMLVideoElement>(selector)
-  const video = videos.length === 1 ? videos[0] : undefined
+  const video = videos.length === 1
+    ? videos[0]
+    : undefined
   if (video !== currentVideo) {
     listeners?.abort()
     currentVideo = video
@@ -104,7 +106,9 @@ iframe.on('UpdateData', async () => {
     documentStartedAt: performance.timeOrigin,
     sampledAt: Date.now(),
     currentTime,
-    duration: Number.isFinite(duration) && duration > 0 ? duration : null,
+    duration: Number.isFinite(duration) && duration > 0
+      ? duration
+      : null,
     paused,
     ended,
     readyState,

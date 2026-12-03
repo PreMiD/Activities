@@ -57,14 +57,18 @@ function getNameFromTitle(slugName: string): string {
       return ''
     const a = titleName.toLowerCase().replace(/[^a-z0-9]/g, '')
     const b = slugName.toLowerCase().replace(/[^a-z0-9]/g, '')
-    return (a && b && a.includes(b.slice(0, 8))) ? titleName : ''
+    return (a && b && a.includes(b.slice(0, 8)))
+      ? titleName
+      : ''
   }
   // Legacy format fallback: "Name - Watch Online"
   if (title.includes(' - Watch Online')) {
     const titleName = title.split(' - Watch Online')[0]?.trim() || ''
     const a = titleName.toLowerCase().replace(/[^a-z0-9]/g, '')
     const b = slugName.toLowerCase().replace(/[^a-z0-9]/g, '')
-    return (a && b && a.includes(b.slice(0, 8))) ? titleName : ''
+    return (a && b && a.includes(b.slice(0, 8)))
+      ? titleName
+      : ''
   }
   return ''
 }
@@ -124,7 +128,9 @@ let embed: {
 function getActiveEmbed(): HTMLIFrameElement | undefined {
   const frames = document.querySelectorAll<HTMLIFrameElement>('.video-player-container iframe[src]')
   const knownFrames = [...frames].filter(frame => embedPattern.test(frame.src))
-  return knownFrames.length === 1 ? knownFrames[0] : undefined
+  return knownFrames.length === 1
+    ? knownFrames[0]
+    : undefined
 }
 
 function isActiveEmbed(): boolean {
@@ -229,13 +235,25 @@ window.addEventListener('message', (event: MessageEvent<unknown>) => {
   const previous = embed.fallback
   if (previous && sampledAt <= previous.sampledAt)
     return
-  const ended = kind === 'error' || (isAniEmbed ? kind === 'ended' : kind === 'complete')
+  const ended = kind === 'error' || (isAniEmbed
+    ? kind === 'ended'
+    : kind === 'complete')
   const loading = isAniEmbed && kind === 'providerchange'
-  const currentTime = isAniEmbed || message.type === 'watching-log' ? timing.currentTime : timing.time
+  const currentTime = isAniEmbed || message.type === 'watching-log'
+    ? timing.currentTime
+    : timing.time
   const duration = timing.duration
   if (!ended && !loading
-    && ((isAniEmbed ? !['ready', 'play', 'pause', 'progress', 'seeked'].includes(String(kind)) : kind !== 'progress')
-      || !isTime(currentTime) || !isTime(duration) || duration === 0 || currentTime > duration + 1)) {
+    && ((isAniEmbed
+      ? ![
+          'ready',
+          'play',
+          'pause',
+          'progress',
+          'seeked',
+        ].includes(String(kind))
+      : kind !== 'progress')
+    || !isTime(currentTime) || !isTime(duration) || duration === 0 || currentTime > duration + 1)) {
     return
   }
   if (previous?.ended && previous.mediaId === mediaId && kind === 'progress')
@@ -245,8 +263,12 @@ window.addEventListener('message', (event: MessageEvent<unknown>) => {
     url: embed.url.href,
     documentStartedAt: 0,
     sampledAt,
-    currentTime: isTime(currentTime) ? currentTime : 0,
-    duration: isTime(duration) && duration > 0 ? duration : null,
+    currentTime: isTime(currentTime)
+      ? currentTime
+      : 0,
+    duration: isTime(duration) && duration > 0
+      ? duration
+      : null,
     paused: ended || (isAniEmbed && timing.paused === true),
     ended,
     readyState: loading ? 0 : 3,
@@ -265,7 +287,11 @@ function updateEmbedPlayback(element: HTMLIFrameElement, presenceData: PresenceD
     embed = undefined
     const url = new URL(element.src)
     const [, , id, third, fourth] = url.pathname.split('/')
-    const embedEpisode = url.hostname === 'aniembed.se' ? third : id === 's-2' ? undefined : fourth
+    const embedEpisode = url.hostname === 'aniembed.se'
+      ? third
+      : id === 's-2'
+        ? undefined
+        : fourth
     const requested = new URLSearchParams(document.location.search).get('ep')
     if (embedEpisode && requested && /^\d+(?:\.\d+)?$/.test(requested) && Number(embedEpisode) !== Number(requested))
       return
@@ -279,7 +305,9 @@ function updateEmbedPlayback(element: HTMLIFrameElement, presenceData: PresenceD
     ? embed.fallback
     : undefined
   const sample = isFresh(direct, now) && direct.readyState > 0
-    ? (direct.paused || direct.ended) && fallback?.reportsPlaying ? fallback : direct
+    ? (direct.paused || direct.ended) && fallback?.reportsPlaying
+        ? fallback
+        : direct
     : fallback
   if (!sample || sample.ended || sample.readyState === 0) {
     embed.anchor = undefined
@@ -359,7 +387,9 @@ presence.on('UpdateData', async () => {
     // episode info
     const epText = document.querySelector('h1.font-display')?.textContent?.trim() || ''
     const epMatch = epText.match(/Episode\s+(\d+)/i)
-    const epNum = epMatch ? epMatch[1] || '1' : '1'
+    const epNum = epMatch
+      ? epMatch[1] || '1'
+      : '1'
     const epTitle = document.querySelector('.text-muted-foreground.text-sm.mt-1.line-clamp-1')?.textContent?.trim()
 
     // single episode = movie
@@ -373,7 +403,9 @@ presence.on('UpdateData', async () => {
       if (epTitle)
         presenceData.state = epTitle
       const sMatch = animeName.match(/Season\s+(\d+)/i)
-      presenceData.largeImageText = `Season ${sMatch ? sMatch[1] || '1' : '1'}, Episode ${epNum}`
+      presenceData.largeImageText = `Season ${sMatch
+        ? sMatch[1] || '1'
+        : '1'}, Episode ${epNum}`
     }
 
     // playback state
@@ -413,8 +445,11 @@ presence.on('UpdateData', async () => {
       presenceData.startTimestamp = browsingTimestamp
     }
 
-    if (showButtons)
-      presenceData.buttons = [{ label: 'Watch Episode', url: href }]
+    if (showButtons) {
+      presenceData.buttons = [
+        { label: 'Watch Episode', url: href },
+      ]
+    }
 
   // anime detail
   }
@@ -432,8 +467,11 @@ presence.on('UpdateData', async () => {
     presenceData.state = title
     presenceData.startTimestamp = browsingTimestamp
 
-    if (showButtons)
-      presenceData.buttons = [{ label: 'View Anime', url: href }]
+    if (showButtons) {
+      presenceData.buttons = [
+        { label: 'View Anime', url: href },
+      ]
+    }
 
   // search
   }
@@ -450,7 +488,14 @@ presence.on('UpdateData', async () => {
     const activeBtn = document.querySelector('button[class*="bg-primary"]')
     const txt = cleanTabText(activeBtn?.textContent?.trim() || '')
     presenceData.details = 'Trending Anime'
-    presenceData.state = ['Today', 'This Week', 'This Month', 'All Time'].includes(txt) ? txt : 'What\'s Hot Right Now'
+    presenceData.state = [
+      'Today',
+      'This Week',
+      'This Month',
+      'All Time',
+    ].includes(txt)
+      ? txt
+      : 'What\'s Hot Right Now'
     presenceData.startTimestamp = browsingTimestamp
 
   // profile
@@ -469,7 +514,9 @@ presence.on('UpdateData', async () => {
     }
 
     presenceData.details = 'Viewing Profile'
-    presenceData.state = userName ? `@${userName}` : 'My Profile'
+    presenceData.state = userName
+      ? `@${userName}`
+      : 'My Profile'
     presenceData.startTimestamp = browsingTimestamp
 
   // my lists / favorites
@@ -500,7 +547,9 @@ presence.on('UpdateData', async () => {
     const tab = cleanTabText(rawTab)
 
     presenceData.details = 'Browsing Library'
-    presenceData.state = tab ? `Collections · ${tab}` : 'Collections'
+    presenceData.state = tab
+      ? `Collections · ${tab}`
+      : 'Collections'
     presenceData.startTimestamp = browsingTimestamp
 
   // playlists
@@ -534,7 +583,9 @@ presence.on('UpdateData', async () => {
     }
     else if (pathname.includes('/forum/')) {
       const t = document.querySelector<HTMLElement>('h1')?.textContent?.trim()
-      presenceData.details = t ? `Reading: ${t}` : 'Reading Post'
+      presenceData.details = t
+        ? `Reading: ${t}`
+        : 'Reading Post'
       presenceData.state = 'Community Forum'
     }
     else {
