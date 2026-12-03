@@ -39,7 +39,8 @@ presence.on('UpdateData', async () => {
   const { hostname, pathname, search } = document.location
 
   // Team sites can contain private files. Only publish a generic activity.
-  if (hostname.endsWith('.sharepoint.com') && !hostname.endsWith('-my.sharepoint.com')) {
+  const isSharePoint = hostname === 'sharepoint.com' || hostname.endsWith('.sharepoint.com')
+  if (isSharePoint && !hostname.endsWith('-my.sharepoint.com')) {
     const isFile = /^\/:[bfpu-x]:\//i.test(pathname)
       || /\/_layouts\/15\/(?:doc2?|wopiframe|viewer)\.aspx$/i.test(pathname)
       || /\.(?:docx?|pptx?|xlsx?|pdf|one)$/i.test(pathname)

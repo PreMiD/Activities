@@ -14,7 +14,7 @@
     "sharepoint.com",
     "onedrive.live.com"
   ],
-  "regExp": "^https?[:][/][/](www[.]office[.]com|[a-z0-9-]+[.]sharepoint[.]com|onedrive[.]live[.]com)[/]",
+  "regExp": "^https?[:][/][/](www[.]office[.]com|([a-z0-9-]+[.])?sharepoint[.]com|onedrive[.]live[.]com)[/]",
   "version": "1.2.0",
   "logo": "https://cdn.rcd.gg/PreMiD/websites/M/Microsoft%20365/assets/logo.png",
   "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/M/Microsoft%20365/assets/thumbnail.png",
