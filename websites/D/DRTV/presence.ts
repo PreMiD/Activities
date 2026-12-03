@@ -93,7 +93,7 @@ presence.on('UpdateData', async () => {
     presenceData.buttons = [
       {
         label: strings.discordWatch,
-        url: window.location.href.split('?')[0]!,
+        url: document.location.href.split('?')[0]!,
       },
     ]
   }
