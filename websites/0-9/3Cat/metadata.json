@@ -14,9 +14,9 @@
     "3cat.cat"
   ],
   "regExp": "^https?[:][/][/](www[.])?3cat[.]cat[/]",
-  "version": "1.0.0",
-  "logo": "https://i.imgur.com/Imn9pvj.png",
-  "thumbnail": "https://i.imgur.com/QhlwcWi.png",
+  "version": "1.0.1",
+  "logo": "https://cdn.rcd.gg/PreMiD/websites/0-9/3Cat/assets/logo.png",
+  "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/0-9/3Cat/assets/thumbnail.png",
   "color": "#E2001A",
   "category": "videos",
   "tags": [

@@ -11,7 +11,7 @@ async function setting(id: string): Promise<boolean> {
   }
 }
 
-const DEFAULT_IMAGE = 'https://i.imgur.com/Imn9pvj.png'
+const DEFAULT_IMAGE = 'https://cdn.rcd.gg/PreMiD/websites/0-9/3Cat/assets/logo.png'
 const HOME_URL = 'https://3cat.cat'
 const STATE_TEXT = '3cat'
 
