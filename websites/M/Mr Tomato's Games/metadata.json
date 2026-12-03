@@ -1,0 +1,26 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "id": "1428901809182736435",
+    "name": "robotoyt8"
+  },
+  "service": "Mr. Tomato's Games",
+  "description": {
+    "en": "This is a joke website wich seems to parody Mr. Tomatos and a place to play the game online, but it doesn't have the game, but it contains other fun games that are worth checking out.",
+    "es": "Este es un sitio web de broma que parece parodiar a Mr. Tomatos y un lugar para jugar el juego en línea, pero no tiene el juego, pero contiene otros juegos divertidos que vale la pena revisar."
+  },
+  "url": "mrtomatosgames.io",
+  "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*mrtomatosgame[.]io[/]",
+  "version": "1.0.0",
+  "logo": "https://mrtomatosgame.io/wp-content/uploads/2023/03/mr-tomatos-95x95.jpg",
+  "thumbnail": "https://mrtomatosgame.io/wp-content/uploads/2023/03/ms-lemons-95x95.jpg",
+  "color": "#DE1A1B",
+  "category": "games",
+  "tags": [
+    "games",
+    "fun",
+    "parody",
+    "tomato"
+  ]
+}
