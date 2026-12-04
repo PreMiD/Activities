@@ -55,6 +55,10 @@
     "description": "Displayed when the user is checking the weather using Microsoft Copilot.",
     "message": "Checking the weather in {0}"
   },
+  "microsoftcopilot.checkingTheWeather": {
+    "description": "Displayed when the user is checking the weather using Microsoft Copilot and the place name is hidden.",
+    "message": "Checking the weather"
+  },
   "microsoftcopilot.watchingVideoArticle": {
     "description": "Displayed when the user is watching a video article.",
     "message": "Watching a video article"
