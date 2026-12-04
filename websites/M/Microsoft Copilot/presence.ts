@@ -1,3 +1,5 @@
+import { Assets } from 'premid'
+
 const presence = new Presence({
   clientId: '1450225438709387477',
 })
@@ -27,6 +29,7 @@ presence.on('UpdateData', async () => {
 
   const strings = await presence.getStrings({
     aiResponding: 'microsoftcopilot.aiResponding',
+    search: 'general.search',
     startNewConversation: 'microsoftcopilot.startNewConversation',
     conversationStats: 'microsoftcopilot.conversationStats',
     talkingWithAI: 'microsoftcopilot.talkingWithAI',
@@ -52,34 +55,51 @@ presence.on('UpdateData', async () => {
   })
 
   const isTalking = document.querySelector(
-    'button[data-testid=stop-button]',
+    'button[data-testid=stop-button], button[type=submit][aria-label="生成を停止する"]',
   )
+  const isTyping = document.querySelector(
+    '#m365-chat-editor-target-element',
+  )?.textContent?.trim()
 
   // Count only the user's own words, as the ChatGPT and DeepSeek activities do
-  const userMessages = document.querySelectorAll('[data-content="user-message"]')
+  const userMessages = document.querySelectorAll('[data-testid="chatQuestion"]')
   const wordCount = Array.from(userMessages).reduce(
-    (count, message) => count + countWords(message.textContent),
+    (count, message) => count
+      + countWords(
+        message.querySelector('[id^="user-message-"]:not([id$="-title"])')?.textContent,
+      ),
     0,
   )
 
-  if (pathname.split('/')[1] === 'chats') {
-    const sidebarButtonToggle = document.querySelector('div[data-testid="sidebar-container"] button[role="link"]')
-    const isSidebarOpen = sidebarButtonToggle?.parentElement?.className.includes('hidden') === false
-    if (showTitle && isSidebarOpen) {
-      presenceData.details = document.querySelector(
-        'div[role="listbox"] > div[role="option"][aria-selected="true"]',
-      )?.textContent
+  if (pathname.split('/')[1] === 'chat' && (userMessages.length || isTalking || isTyping)) {
+    const activeConversation = document.querySelector(
+      'a[href^="/chat/conversation/"][aria-current="page"]',
+    )
+    if (showTitle && activeConversation) {
+      presenceData.details = activeConversation.textContent
     }
     else {
       presenceData.details = strings.talkingWithAI
     }
 
-    presenceData.state = isTalking
-      ? strings.aiResponding
-      : strings.conversationStats
-          .replace('{0}', `${userMessages.length}`)
-          .replace('{1}', `${wordCount}`)
-    presenceData.smallImageKey = isTalking ? ActivityAssets.Talking : null
+    if (isTalking) {
+      presenceData.state = strings.aiResponding
+      presenceData.smallImageKey = ActivityAssets.Talking
+    }
+    else if (isTyping) {
+      presenceData.state = strings.thinkingOfPrompt
+      presenceData.smallImageKey = Assets.Writing
+    }
+    else {
+      presenceData.state = strings.conversationStats
+        .replace('{0}', `${userMessages.length}`)
+        .replace('{1}', `${wordCount}`)
+    }
+  }
+  else if (pathname.split('/')[1] === 'search') {
+    presenceData.details = strings.search
+    presenceData.smallImageKey = Assets.Search
+    presenceData.smallImageText = strings.search
   }
   else if (pathname.split('/')[1] === 'pages') {
     const pageTitle = document.querySelector('h1[role="button"]')
