@@ -93,6 +93,8 @@ presence.on('UpdateData', async () => {
   }
 
   playingSlug = ''
-  presenceData.details = 'ゲームを探しています'
+  presenceData.details = 'ゲーム一覧を閲覧中'
+  presenceData.smallImageKey = Assets.Viewing
+  presenceData.smallImageText = 'ゲーム一覧を閲覧中'
   presence.setActivity(presenceData)
 })
