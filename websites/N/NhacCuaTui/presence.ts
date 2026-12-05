@@ -108,7 +108,7 @@ function isPlaceholder(text: string): boolean {
   )
 }
 
-function isSongNameMatch(nameA: string, nameB: string): boolean {
+function isExactSongNameMatch(nameA: string, nameB: string): boolean {
   const rawA = nameA.trim().toLowerCase()
   const rawB = nameB.trim().toLowerCase()
   if (!rawA || !rawB)
@@ -117,9 +117,17 @@ function isSongNameMatch(nameA: string, nameB: string): boolean {
     return true
   const a = normalizeString(rawA)
   const b = normalizeString(rawB)
+  return Boolean(a && b && a === b)
+}
+
+function isSongNameMatch(nameA: string, nameB: string): boolean {
+  if (isExactSongNameMatch(nameA, nameB))
+    return true
+  const a = normalizeString(nameA)
+  const b = normalizeString(nameB)
   if (!a || !b)
     return false
-  return a === b || a.includes(b) || b.includes(a)
+  return Math.min(a.length, b.length) >= 4 && (a.includes(b) || b.includes(a))
 }
 
 function formatTime(seconds: number): string {
@@ -200,7 +208,7 @@ function getSongImage(
         || storageMusic.bgImage
     const candidate = cleanImageUrl(rawCover)
     const storageName = toTrimmedString(storageMusic.name) || toTrimmedString(storageMusic.title)
-    if (candidate && (!storageName || isSongNameMatch(storageName, songName))) {
+    if (candidate && storageName && isExactSongNameMatch(storageName, songName)) {
       if (cacheKey)
         songCoverCache.set(cacheKey, candidate)
       return candidate
@@ -465,7 +473,7 @@ presence.on('UpdateData', async () => {
   const isPaused = !isPlaying
   const hasValidDuration = Boolean(audio) && Number.isFinite(audio!.duration) && audio!.duration > 0
   const domTimes = getPlayerTimes(players)
-  const currentTime = (audio && Number.isFinite(audio.currentTime) && audio.currentTime > 0
+  const currentTime = (audio && Number.isFinite(audio.currentTime) && (audio.currentTime > 0 || hasValidDuration)
     ? formatTime(audio.currentTime)
     : '') || domTimes.currentTime || '0:00'
   const duration = (hasValidDuration
