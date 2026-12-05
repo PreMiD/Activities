@@ -86,6 +86,8 @@ presence.on('UpdateData', async () => {
     name: 'THE IDOLM@STER',
     type: ActivityType.Playing,
     largeImageKey: LOGO,
+    smallImageKey: Assets.Viewing,
+    smallImageText: '閲覧中',
     startTimestamp: browsingTimestamp,
   }
   const { hostname, pathname, href } = document.location
