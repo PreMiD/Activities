@@ -1,0 +1,91 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "name": "lorddisciple",
+    "id": "308659291957493761"
+  },
+  "service": "naka.cx",
+  "description": {
+    "en": "Naka is a private French streaming service for movies and TV shows.",
+    "fr": "Naka est un service de streaming privé français pour les films et séries."
+  },
+  "url": "naka.cx",
+  "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*naka[.]cx[/]",
+  "version": "1.0.0",
+  "logo": "https://naka.cx/pwa-512.png",
+  "thumbnail": "https://naka.cx/pwa-512.png",
+  "color": "#100E0B",
+  "category": "videos",
+  "tags": [
+    "streaming",
+    "movies",
+    "series",
+    "video",
+    "french",
+    "naka"
+  ],
+  "settings": [
+    {
+      "id": "lang",
+      "multiLanguage": true
+    },
+    {
+      "id": "privacy",
+      "title": "Privacy Mode",
+      "icon": "fad fa-user-secret",
+      "value": false
+    },
+    {
+      "id": "usePresenceName",
+      "title": "Show Title as Presence",
+      "icon": "fad fa-user-edit",
+      "value": true,
+      "if": {
+        "privacy": false
+      }
+    },
+    {
+      "id": "showBrowsing",
+      "title": "Show Browsing Status",
+      "icon": "fad fa-book-reader",
+      "value": true,
+      "if": {
+        "privacy": false
+      }
+    },
+    {
+      "id": "showCover",
+      "title": "Show Cover",
+      "icon": "fad fa-images",
+      "value": true,
+      "if": {
+        "privacy": false
+      }
+    },
+    {
+      "id": "showTimestamp",
+      "title": "Show Timestamps",
+      "icon": "fad fa-stopwatch",
+      "value": true,
+      "if": {
+        "privacy": false
+      }
+    },
+    {
+      "id": "showButtons",
+      "title": "Show Buttons",
+      "icon": "fas fa-compress-arrows-alt",
+      "value": true,
+      "if": {
+        "privacy": false
+      }
+    },
+    {
+      "id": "hideWhenPaused",
+      "title": "Hide When Paused",
+      "icon": "fad fa-pause",
+      "value": false
+    }
+  ]
+}
