@@ -29,10 +29,7 @@ function getEpisodeTitle(isEpisode: boolean): string | null {
 }
 
 presence.on('UpdateData', async () => {
-  const [showNovel, showEpisode] = await Promise.all([
-    presence.getSetting<boolean>('showNovel'),
-    presence.getSetting<boolean>('showEpisode'),
-  ])
+  const showTitle = await presence.getSetting<boolean>('showNovel')
 
   const { hostname, pathname } = document.location
 
@@ -73,14 +70,12 @@ presence.on('UpdateData', async () => {
       presenceData.smallImageKey = Assets.Reading
       presenceData.smallImageText = '読書中'
     }
-    if (showNovel) {
+    if (showTitle) {
       const title = getNovelTitle(ncode, isEpisode)
-      const episode = showEpisode
-        ? getEpisodeTitle(isEpisode)
-        : null
+      const episode = getEpisodeTitle(isEpisode)
       const state = title && episode
         ? `${title} - ${episode}`
-        : (title ?? episode)
+        : title ?? episode
       if (state)
         presenceData.state = state
     }
@@ -98,6 +93,10 @@ presence.on('UpdateData', async () => {
       : pathname.includes('search')
         ? '作品を探しています'
         : '小説を読もう！を見ています'
+    if (pathname.includes('search')) {
+      presenceData.smallImageKey = Assets.Search
+      presenceData.smallImageText = '検索中'
+    }
     presence.setActivity(presenceData)
     return
   }
@@ -108,6 +107,8 @@ presence.on('UpdateData', async () => {
   }
   else if (pathname.includes('search')) {
     presenceData.details = '作品を探しています'
+    presenceData.smallImageKey = Assets.Search
+    presenceData.smallImageText = '検索中'
   }
   else if (pathname === '/' || pathname === '/0/') {
     presenceData.details = 'トップページを見ています'
