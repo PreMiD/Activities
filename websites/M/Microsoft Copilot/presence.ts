@@ -3,6 +3,15 @@ const presence = new Presence({
 })
 const browsingTimestamp = Math.floor(Date.now() / 1000)
 
+function countWords(text: string | null | undefined): number {
+  const trimmed = text?.trim()
+  return trimmed
+    ? Array.from(
+      new Intl.Segmenter(undefined, { granularity: 'word' }).segment(trimmed),
+    ).filter(segment => segment.isWordLike).length
+    : 0
+}
+
 enum ActivityAssets {
   Talking = 'https://cdn.rcd.gg/PreMiD/websites/M/Microsoft%20Copilot/assets/0.png',
   Logo = 'https://cdn.rcd.gg/PreMiD/websites/M/Microsoft%20Copilot/assets/logo.png',
@@ -32,6 +41,7 @@ presence.on('UpdateData', async () => {
     viewResearchReport: 'microsoftcopilot.viewResearchReport',
     readingArticle: 'general.readingArticle',
     checkingWeather: 'microsoftcopilot.checkingWeather',
+    checkingTheWeather: 'microsoftcopilot.checkingTheWeather',
     watchingVideoArticle: 'microsoftcopilot.watchingVideoArticle',
     discoverNews: 'microsoftcopilot.discoverNews',
     discoverExperimentalFeatures: 'microsoftcopilot.discoverExperimentalFeatures',
@@ -45,18 +55,12 @@ presence.on('UpdateData', async () => {
     'button[data-testid=stop-button]',
   )
 
-  let wordCount = 0
-  for (const element of document.querySelectorAll(
-    '[data-content="user-message"],[data-content="ai-message"]',
-  )) {
-    const text = element.textContent
-      ?.replace(/, |,\n|,|\. |\./g, ' ')
-      // eslint-disable-next-line regexp/no-dupe-disjunctions
-      .replace(/\d*|[/', ]/g, '')
-    if (text) {
-      wordCount += text.split(' ').slice(2, text.split(' ').length).length
-    }
-  }
+  // Count only the user's own words, as the ChatGPT and DeepSeek activities do
+  const userMessages = document.querySelectorAll('[data-content="user-message"]')
+  const wordCount = Array.from(userMessages).reduce(
+    (count, message) => count + countWords(message.textContent),
+    0,
+  )
 
   if (pathname.split('/')[1] === 'chats') {
     const sidebarButtonToggle = document.querySelector('div[data-testid="sidebar-container"] button[role="link"]')
@@ -73,13 +77,7 @@ presence.on('UpdateData', async () => {
     presenceData.state = isTalking
       ? strings.aiResponding
       : strings.conversationStats
-          .replace(
-            '{0}',
-            `${Number(
-              document.querySelectorAll('[data-content="user-message"]')
-                .length,
-            )}`,
-          )
+          .replace('{0}', `${userMessages.length}`)
           .replace('{1}', `${wordCount}`)
     presenceData.smallImageKey = isTalking ? ActivityAssets.Talking : null
   }
@@ -87,28 +85,38 @@ presence.on('UpdateData', async () => {
     const pageTitle = document.querySelector('h1[role="button"]')
     const pageTitleInput = document.querySelector<HTMLInputElement>('input[type="text"]')
     presenceData.details = strings.writingPage
-    presenceData.state = pageTitle?.textContent?.trim() || pageTitleInput?.value?.trim() || strings.unknown
+    if (showTitle)
+      presenceData.state = pageTitle?.textContent?.trim() || pageTitleInput?.value?.trim() || strings.unknown
   }
   else if (pathname.split('/')[1] === 'research') {
     presenceData.details = strings.viewResearchReport
-    presenceData.state = document.querySelector('.text-base')?.nextElementSibling?.textContent?.trim() ?? strings.unknown
+    if (showTitle)
+      presenceData.state = document.querySelector('.text-base')?.nextElementSibling?.textContent?.trim() ?? strings.unknown
   }
   else if (pathname.split('/')[1] === 'discover') {
     if (pathname.split('/')[2] === 'news-article') {
       presenceData.details = strings.readingArticle
-      presenceData.state = document.querySelector('.content-title')?.textContent?.trim() ?? strings.unknown
+      if (showTitle)
+        presenceData.state = document.querySelector('.content-title')?.textContent?.trim() ?? strings.unknown
     }
     else if (pathname.split('/')[2] === 'news-video') {
       presenceData.details = strings.watchingVideoArticle
     }
     else if (pathname.split('/')[2] === 'news-gem') {
       presenceData.details = strings.readingArticle
-      presenceData.state = document.querySelector('.gem-header-title')?.textContent?.trim() ?? strings.unknown
+      if (showTitle)
+        presenceData.state = document.querySelector('.gem-header-title')?.textContent?.trim() ?? strings.unknown
     }
     else if (pathname.split('/')[2] === 'weather') {
       const data = document.querySelectorAll('div[data-testid="discover-weather-card"] span')
-      presenceData.details = strings.checkingWeather.replace('{0}', data[0]?.textContent ?? strings.unknown)
-      presenceData.state = `${data[1]?.textContent || ''} - ${data[2]?.textContent || ''} (${data[3]?.textContent || ''} / ${data[4]?.textContent || ''})`
+      // The place name can reveal where the user is, so it follows showTitle too
+      if (showTitle) {
+        presenceData.details = strings.checkingWeather.replace('{0}', data[0]?.textContent ?? strings.unknown)
+        presenceData.state = `${data[1]?.textContent || ''} - ${data[2]?.textContent || ''} (${data[3]?.textContent || ''} / ${data[4]?.textContent || ''})`
+      }
+      else {
+        presenceData.details = strings.checkingTheWeather
+      }
     }
     else {
       presenceData.details = strings.discoverNews
@@ -116,7 +124,7 @@ presence.on('UpdateData', async () => {
   }
   else if (pathname.split('/')[1] === 'imagine') {
     presenceData.details = strings.viewPublicImagesGenerated
-    if (pathname.split('/')[2]) {
+    if (showTitle && pathname.split('/')[2]) {
       presenceData.state = strings.prompt.replace('{0}', document.querySelector('button.text-start')?.textContent?.trim() ?? strings.unknown)
     }
   }
@@ -136,7 +144,8 @@ presence.on('UpdateData', async () => {
     }
     else if (pathname.split('/')[2] === 'experiments') {
       presenceData.details = strings.discoverExperimentalFeatures
-      presenceData.state = document.querySelector('main header')?.textContent?.trim() ?? strings.unknown
+      if (showTitle)
+        presenceData.state = document.querySelector('main header')?.textContent?.trim() ?? strings.unknown
     }
     else if (pathname.split('/')[2] === 'audio-expression') {
       presenceData.details = strings.generateAudioExpression
@@ -150,7 +159,8 @@ presence.on('UpdateData', async () => {
     const activeChapter = Array.from(chapters).find(el => el.style.opacity === '1')
     const newsTitle = activeChapter?.querySelector('h1[data-testid="chapter-title"]')
     presenceData.details = strings.listeningDayNews
-    presenceData.state = newsTitle?.textContent?.trim() ?? strings.unknown
+    if (showTitle)
+      presenceData.state = newsTitle?.textContent?.trim() ?? strings.unknown
   }
   else if (pathname.split('/')[1] === 'gaming') {
     presenceData.details = strings.playingWithAiGeneration
