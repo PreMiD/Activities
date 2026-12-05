@@ -28,6 +28,8 @@ presence.on('UpdateData', async () => {
     5: 'HoYoLAB',
     6: 'Honkai: Star Rail',
     8: 'Zenless Zone Zero',
+    9: 'Honkai: Nexus Anima',
+    10: 'Petit Planet',
   }
   const circleTabName: Record<number, string> = {
     // Genshin Impact
@@ -35,6 +37,7 @@ presence.on('UpdateData', async () => {
     28: 'Player guides',
     29: 'Fan arts',
     30: 'the Tavern',
+    100: 'Help',
     // Honkai Impact 3rd
     31: 'Official posts',
     32: 'Player guides',
@@ -50,10 +53,20 @@ presence.on('UpdateData', async () => {
     40: 'Player guides',
     41: 'Fan arts',
     42: 'the Astral Express',
+    101: 'Help',
     // Zenless Zone Zero
     46: 'the Coff Cafe',
     47: 'Official posts',
     48: 'Fan arts',
+    49: 'Player guides',
+    102: 'Help',
+    // Honkai: Nexus Anima
+    90001: 'Nexus Hall',
+    90002: 'Official posts',
+    // Petit Planet
+    100001: 'Galactic Bazaar',
+    100002: 'Official posts',
+    100003: 'Social Hub',
 
     // HoYoLAB
     43: 'Offical posts',
@@ -61,6 +74,7 @@ presence.on('UpdateData', async () => {
   }
   const accountCenterState: Record<string, string> = {
     postList: 'Posts',
+    collectionList: 'Collections',
     replyList: 'Comments',
     favList: 'Favorites',
     topicList: 'Topics',
@@ -68,11 +82,11 @@ presence.on('UpdateData', async () => {
     fanList: 'Followers',
   }
   const homepageName: Record<string, string> = {
-    timeline: 'Timeline',
+    timeline: 'Following',
     events: 'Events',
   }
   const presenceData: PresenceData = {
-    largeImageKey: 'https://cdn.rcd.gg/PreMiD/websites/H/Hoyolab/assets/logo.png',
+    largeImageKey: 'https://i.imgur.com/9mODdm4.png',
     startTimestamp: browsingTimestamp,
   }
   const { location } = document
@@ -100,18 +114,15 @@ presence.on('UpdateData', async () => {
       break
     }
     case 'accountCenter': {
-      const username = document.querySelector(
-        'body > div > div > div > div.root-page-container > div > div > div > div > div > div.account-center-user-wrap > div > div > span.user-basic-nickname',
-      )?.textContent
+      const username = document.querySelector('span.user-basic-nickname')?.textContent?.trim()
 
-      presenceData.details = `${strings.viewingUser} ${username}`
-      presenceData.state = `${strings.viewingList} ${
-        accountCenterState[pathList[1]!]
-      }`
+      presenceData.details = `${strings.view} ${username}`
+      presenceData.state = `${accountCenterState[pathList[1]!]}`
+      const accountId = new URLSearchParams(location.search).get('id')
       presenceData.buttons = [
         {
           label: strings.viewProfileButton,
-          url: location.search,
+          url: `https://www.hoyolab.com/accountCenter/postList?id=${accountId}`,
         },
       ]
 
@@ -128,11 +139,8 @@ presence.on('UpdateData', async () => {
       break
     }
     case 'article': {
-      presenceData.details = `${strings.readingArticle} ${
-        document.querySelector(
-          'body > div > div > div > div.root-page-container > div > div > div > div > div.mhy-article-page__body > div > div > h1',
-        )?.textContent
-      }`
+      presenceData.details = document.querySelector('h1')?.textContent?.trim()
+      presenceData.state = document.querySelector('p.mhy-user-info__nickname')?.textContent?.trim()
       presenceData.buttons = [
         {
           label: strings.readArticleButton,
@@ -142,16 +150,13 @@ presence.on('UpdateData', async () => {
       break
     }
     case 'topicDetail': {
-      const topicName = document
-        .querySelector(
-          'body > div > div > div > div.root-page-container > div > div > div > div > div > div > div.mhy-topic-basic > div > div.mhy-topic-basic-title > div',
-        )
+      const topicTitle = document
+        .querySelector('div.mhy-topic-basic-title-text')
         ?.textContent
         ?.replaceAll('\n', '')
         .trimEnd()
 
-      presenceData.details = `Viewing Topic: ${topicName}`
-
+      presenceData.details = `Viewing Topic: ${topicTitle}`
       break
     }
     case 'newArticle': {
