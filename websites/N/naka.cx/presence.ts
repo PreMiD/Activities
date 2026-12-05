@@ -648,8 +648,8 @@ presence.on('UpdateData', async () => {
   ])
 
   if (oldLang !== lang || !strings) {
-    oldLang = lang
     strings = await getStrings()
+    oldLang = lang
   }
 
   const settings: PlaybackSettings = {
@@ -705,18 +705,13 @@ presence.on('UpdateData', async () => {
   }
 
   if (privacy) {
-    const privacyBrowsing: PresenceData = {
+    await presence.setActivity({
       name: 'Naka',
       type: ActivityType.Watching,
       details: strings.browse,
       largeImageKey: ActivityAssets.Logo,
       largeImageText: 'Naka',
-    }
-
-    if (showTimestamp && browsingTimestamp)
-      privacyBrowsing.startTimestamp = browsingTimestamp
-
-    await presence.setActivity(privacyBrowsing)
+    })
     return
   }
 
