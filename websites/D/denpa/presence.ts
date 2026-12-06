@@ -653,9 +653,10 @@ presence.on('UpdateData', async () => {
 
   const { pathname, search } = document.location
 
-  // この呼び出しの結果を公開してよいのは、まだ最新の世代で、同じページにいるときだけ
+  // /live ではパスを変えずにクエリの service だけが切り替わる
   const publish = () => {
-    if (seq === updateSeq && document.location.pathname === pathname)
+    const current = document.location
+    if (seq === updateSeq && current.pathname === pathname && current.search === search)
       presence.setActivity(presenceData)
   }
 
