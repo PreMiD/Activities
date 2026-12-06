@@ -594,7 +594,7 @@ function applyVideoActivity(presenceData: PresenceData) {
   presenceData.largeImageKey = video.poster || posterUrl || (pageImage
     ? getPageArtwork()
     : undefined)
-    || presenceData.largeImageKey || ActivityAssets.Logo
+  || presenceData.largeImageKey || ActivityAssets.Logo
   presenceData.smallImageKey = video.paused ? Assets.Pause : Assets.Play
   presenceData.smallImageText = video.paused ? 'Paused' : 'Playing'
 
@@ -700,7 +700,7 @@ function applyMusicActivity(
   const cachedCollection = (songUrl
     ? findMusicCollection(songUrl.pathname, songUrl.search)
     : undefined)
-    ?? findMusicCollection(document.location.pathname.replace(/\/+$/, ''), document.location.search)
+  ?? findMusicCollection(document.location.pathname.replace(/\/+$/, ''), document.location.search)
   presenceData.largeImageKey = imageUrl || cachedCollection?.image
     || presenceData.largeImageKey || ActivityAssets.Logo
   const breadcrumb = album === title
@@ -881,8 +881,8 @@ presence.on('UpdateData', () => {
 
       const conferenceDate = conference
         ? `${conference[2] === '04'
-            ? 'April'
-            : 'October'} ${conference[1]}`
+          ? 'April'
+          : 'October'} ${conference[1]}`
         : undefined
 
       // Preserve the selected language in collection links.
