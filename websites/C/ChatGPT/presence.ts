@@ -215,7 +215,7 @@ presence.on('UpdateData', async () => {
         : null
     }
   }
-  else if (document.location.search.includes('?temporary-chat=true')) {
+  else if (new URLSearchParams(document.location.search).get('temporary-chat') === 'true') {
     if (document.querySelector('h1[data-testid=temporary-chat-label]')) {
       presenceData.details = strings.startNewConversationInTemporaryChat
       presenceData.state = strings.thinkingOfPrompt
