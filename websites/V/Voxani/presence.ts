@@ -128,7 +128,8 @@ let embed: {
   element: HTMLIFrameElement
   url: URL
   episode: string
-  playedMedia?: string
+  playedDirectMedia?: string
+  playedFallbackMedia?: string
   zeroHoldSince?: number
   zeroHoldDone?: boolean
   direct?: FramePlayback
@@ -199,14 +200,31 @@ function getMediaKey(sample: FramePlayback): string {
   return `${sample.documentStartedAt}:${sample.mediaId}`
 }
 
+function markPlayedMedia(
+  currentEmbed: NonNullable<typeof embed>,
+  sample: FramePlayback,
+) {
+  const mediaKey = getMediaKey(sample)
+  if (sample.documentStartedAt > 0)
+    currentEmbed.playedDirectMedia = mediaKey
+  else
+    currentEmbed.playedFallbackMedia = mediaKey
+}
+
 function isInitialPrePlayPause(
   currentEmbed: NonNullable<typeof embed>,
   sample: FramePlayback,
 ): boolean {
-  if (!sample.paused || currentEmbed.playedMedia === getMediaKey(sample))
+  if (!sample.paused)
     return false
-  if (sample.documentStartedAt === 0 && currentEmbed.playedMedia)
+  const mediaKey = getMediaKey(sample)
+  if (sample.documentStartedAt > 0) {
+    if (currentEmbed.playedDirectMedia === mediaKey)
+      return false
+  }
+  else if (currentEmbed.playedFallbackMedia === mediaKey || currentEmbed.playedDirectMedia) {
     return false
+  }
   return sample.currentTime === 0 || (watchPendingSince > 0 && Date.now() - watchPendingSince < watchHoldMs)
 }
 
@@ -283,7 +301,7 @@ function acceptDirectSample(data: unknown) {
   if (sample.buffering)
     activeEmbed.anchor = undefined
   if (!sample.paused && sample.readyState > 0)
-    activeEmbed.playedMedia = getMediaKey(sample)
+    markPlayedMedia(activeEmbed, sample)
   const isPlayable = !sample.paused && !sample.ended && !sample.buffering && sample.readyState > 0
   if ((isPlayable && (!activeEmbed.anchor || !prevDirect || prevDirect.paused || prevDirect.ended
     || prevDirect.buffering || prevDirect.readyState === 0
@@ -447,7 +465,7 @@ window.addEventListener('message', (event: MessageEvent<unknown>) => {
       : kind === 'play') && !paused,
   }
   if (!paused && !ended && activeEmbed.fallback.readyState > 0)
-    activeEmbed.playedMedia = getMediaKey(activeEmbed.fallback)
+    markPlayedMedia(activeEmbed, activeEmbed.fallback)
   if (((!paused && !ended) && (!previous || previous.paused || previous.ended
     || (previous.duration === null) !== (activeEmbed.fallback.duration === null)
     || previous.resumes !== resumes || kind === 'seeked' || !activeEmbed.anchor))
@@ -483,7 +501,7 @@ function updateEmbedPlayback(element: HTMLIFrameElement, presenceData: PresenceD
   }
 
   if (!sample.paused && sample.readyState > 0)
-    activeEmbed.playedMedia = getMediaKey(sample)
+    markPlayedMedia(activeEmbed, sample)
 
   if (sample.paused) {
     activeEmbed.anchor = undefined

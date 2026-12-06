@@ -28,7 +28,7 @@
     "streaming"
   ],
   "iframe": true,
-  "iFrameRegExp": "^https://(?:aniembed\\.se/e/[1-9]\\d*/[1-9]\\d*|megaplay\\.buzz/stream/(?:(?:ani|mal)/[1-9]\\d*/[1-9]\\d*(?:\\.\\d+)?|s-2/[1-9]\\d*)/(?:sub|dub))(?:\\?[^#]*)?$",
+  "iFrameRegExp": "^https[:][/][/](aniembed[.]se[/]e[/][1-9]\\d*[/][1-9]\\d*|megaplay[.]buzz[/]stream[/]((ani|mal)[/][1-9]\\d*[/][1-9]\\d*([.]\\d+)?|s-2[/][1-9]\\d*)[/](sub|dub))(\\?[^#]*)?$",
   "settings": [
     {
       "id": "showPresenceButtons",
