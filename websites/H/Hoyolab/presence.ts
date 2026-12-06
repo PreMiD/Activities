@@ -139,7 +139,7 @@ presence.on('UpdateData', async () => {
       break
     }
     case 'article': {
-      presenceData.details = document.querySelector('h1')?.textContent?.trim()
+      presenceData.details = document.querySelector('div.mhy-article-page__body h1')?.textContent?.trim()
       presenceData.state = document.querySelector('p.mhy-user-info__nickname')?.textContent?.trim()
       presenceData.buttons = [
         {
