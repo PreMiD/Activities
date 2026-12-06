@@ -79,7 +79,9 @@ function rememberLibraryCollection(pathname: string, collection: LibraryCollecti
   if (pathname.startsWith('/media/music/') || pathname.startsWith('/media/collection/')
     || pathname.startsWith('/media/video/')) {
     try {
-      sessionStorage.setItem(`premid:church:${pathname.startsWith('/media/music/') ? 'music' : 'broadcasts'}:${pathname}`, JSON.stringify(collection))
+      sessionStorage.setItem(`premid:church:${pathname.startsWith('/media/music/')
+        ? 'music'
+        : 'broadcasts'}:${pathname}`, JSON.stringify(collection))
     }
     catch {
       // The in-memory cache remains usable if browser storage is unavailable.
@@ -95,7 +97,9 @@ function getCachedLibraryCollection(pathname: string) {
   }
 
   try {
-    const stored = sessionStorage.getItem(`premid:church:${pathname.startsWith('/media/music/') ? 'music' : 'broadcasts'}:${pathname}`)
+    const stored = sessionStorage.getItem(`premid:church:${pathname.startsWith('/media/music/')
+      ? 'music'
+      : 'broadcasts'}:${pathname}`)
     if (stored) {
       const data = JSON.parse(stored) as LibraryCollection
       if (typeof data?.title === 'string' && typeof data.image === 'string'
@@ -116,7 +120,9 @@ function getCachedLibraryCollection(pathname: string) {
 
 function cacheLibraryCollections(root = '/study') {
   const links = document.querySelectorAll<HTMLAnchorElement>(
-    root === '/study' ? '#app main a[href]' : 'main#root a[href]',
+    root === '/study'
+      ? '#app main a[href]'
+      : 'main#root a[href]',
   )
 
   for (const link of links) {
@@ -151,7 +157,9 @@ function cacheLibraryCollections(root = '/study') {
     // Music tiles advertise 0w descriptors; use their actual URL width.
     const imageUrl = srcset.match(/(?:^|,\s*)(\S+)\s+640w(?:,|$)/)?.[1]
       || srcset.match(/(?:^|,\s*)(\S+\/400,\/0\/default)\s+\d+w(?:,|$)/)?.[1]
-      || (root === '/media/music' ? src || image.currentSrc : image.currentSrc || src)
+      || (root === '/media/music'
+        ? src || image.currentSrc
+        : image.currentSrc || src)
 
     if (!imageUrl)
       continue
@@ -232,8 +240,12 @@ function findMusicBreadcrumb() {
 
   if (link?.origin === document.location.origin) {
     const title = link.textContent?.trim()
-    if (title)
-      return { title, pathname: link.pathname.replace(/\/+$/, '') }
+    if (title) {
+      return {
+        title,
+        pathname: link.pathname.replace(/\/+$/, ''),
+      }
+    }
   }
 
   return undefined
@@ -299,10 +311,12 @@ function applyNewsroomActivity(presenceData: PresenceData, pathname: string) {
   presenceData.smallImageKey = Assets.Reading
   presenceData.smallImageText = isArticle ? 'Reading the newsroom' : 'Viewing an event'
   presenceData.largeImageKey = getPageArtwork() || ActivityAssets.Logo
-  presenceData.buttons = [{
-    label: isArticle ? 'Read Article' : 'View Event',
-    url: document.location.href,
-  }]
+  presenceData.buttons = [
+    {
+      label: isArticle ? 'Read Article' : 'View Event',
+      url: document.location.href,
+    },
+  ]
 }
 
 function cacheBroadcastCollections() {
@@ -341,7 +355,9 @@ function applyBroadcastActivity(presenceData: PresenceData, pathname: string) {
     if (title && title !== 'Broadcasts') {
       presenceData.state = title
       presenceData.largeImageKey = getPageArtwork() || ActivityAssets.Logo
-      presenceData.buttons = [{ label: 'View Broadcast', url: document.location.href }]
+      presenceData.buttons = [
+        { label: 'View Broadcast', url: document.location.href },
+      ]
     }
     return true
   }
@@ -381,7 +397,9 @@ function applyBroadcastActivity(presenceData: PresenceData, pathname: string) {
     ? `Browsing ${title}...`
     : 'Browsing the broadcast library...'
   presenceData.largeImageKey = getPageArtwork()
-    || (collection ? formatMusicBrowsingArtwork(collection.image) : ActivityAssets.Logo)
+    || (collection
+      ? formatMusicBrowsingArtwork(collection.image)
+      : ActivityAssets.Logo)
   cacheBroadcastCollections()
   return true
 }
@@ -456,7 +474,9 @@ function isAudioAdvancing(audio: HTMLAudioElement, paused: boolean, elapsed: num
   const previous = audioProgress.get(audio)
   let lastProgress = 0
   if (previous && previous.source === source && elapsed >= previous.elapsed) {
-    lastProgress = elapsed > previous.elapsed ? now : previous.lastProgress
+    lastProgress = elapsed > previous.elapsed
+      ? now
+      : previous.lastProgress
   }
 
   audioProgress.set(audio, { source, elapsed, lastProgress })
@@ -497,7 +517,9 @@ function readAudioPlayback(audio: HTMLAudioElement) {
   if (!hasControls && !hasNativeTiming && audio.paused !== false)
     return undefined
 
-  const paused = hasControls ? !pauseButton : audio.paused
+  const paused = hasControls
+    ? !pauseButton
+    : audio.paused
   // Prefer native timing when it agrees with the rendered player.
   const nativeAgrees = hasNativeTiming && audio.paused === paused
     && (!Number.isFinite(elapsed) || Math.abs(audio.currentTime - elapsed) < 3)
@@ -569,7 +591,9 @@ function applyVideoActivity(presenceData: PresenceData) {
 
   presenceData.type = ActivityType.Watching
   presenceData.details = `Watching ${title}`
-  presenceData.largeImageKey = video.poster || posterUrl || (pageImage ? getPageArtwork() : undefined)
+  presenceData.largeImageKey = video.poster || posterUrl || (pageImage
+    ? getPageArtwork()
+    : undefined)
     || presenceData.largeImageKey || ActivityAssets.Logo
   presenceData.smallImageKey = video.paused ? Assets.Pause : Assets.Play
   presenceData.smallImageText = video.paused ? 'Paused' : 'Playing'
@@ -580,10 +604,12 @@ function applyVideoActivity(presenceData: PresenceData) {
 
   const conferenceButton = isConferenceVideo ? presenceData.buttons?.[1] : undefined
 
-  presenceData.buttons = [{
-    label: isConferenceVideo ? 'Watch Conference Talk' : 'Watch Video',
-    url: document.location.href,
-  }]
+  presenceData.buttons = [
+    {
+      label: isConferenceVideo ? 'Watch Conference Talk' : 'Watch Video',
+      url: document.location.href,
+    },
+  ]
 
   if (conferenceButton)
     presenceData.buttons.push(conferenceButton)
@@ -612,13 +638,19 @@ function findMusicSongUrl(title: string) {
   const active = matches.filter(link => link.parentElement?.querySelector(
     'button[aria-pressed="true"][aria-label^="Pause Song "]',
   ))
-  if (active.length > 0)
-    return active.length === 1 && active[0] ? new URL(active[0].href) : undefined
+  if (active.length > 0) {
+    return active.length === 1 && active[0]
+      ? new URL(active[0].href)
+      : undefined
+  }
 
   if (/^\d+\.\s*/.test(title)) {
     const numbered = matches.filter(link => link.textContent?.trim() === title)
-    if (numbered.length > 0)
-      return numbered.length === 1 && numbered[0] ? new URL(numbered[0].href) : undefined
+    if (numbered.length > 0) {
+      return numbered.length === 1 && numbered[0]
+        ? new URL(numbered[0].href)
+        : undefined
+    }
   }
 
   // An individual song page identifies the tune by its route. Do not choose
@@ -630,7 +662,9 @@ function findMusicSongUrl(title: string) {
   }
 
   // A title alone cannot distinguish different tunes with the same name.
-  return matches.length === 1 && matches[0] ? new URL(matches[0].href) : undefined
+  return matches.length === 1 && matches[0]
+    ? new URL(matches[0].href)
+    : undefined
 }
 
 function applyMusicActivity(
@@ -655,17 +689,23 @@ function applyMusicActivity(
   // The song-list filters are unnecessary for opening an individual recording.
   songUrl?.searchParams.delete('songListFilters')
 
-  const shortTitle = title.length > 15 ? `${title.substring(0, 15)}...` : title
+  const shortTitle = title.length > 15
+    ? `${title.substring(0, 15)}...`
+    : title
   presenceData.type = ActivityType.Listening
   presenceData.details = title
   presenceData.smallImageKey = playback.paused ? Assets.Pause : Assets.Play
   presenceData.smallImageText = playback.paused ? 'Paused' : 'Playing'
 
-  const cachedCollection = (songUrl ? findMusicCollection(songUrl.pathname, songUrl.search) : undefined)
+  const cachedCollection = (songUrl
+    ? findMusicCollection(songUrl.pathname, songUrl.search)
+    : undefined)
     ?? findMusicCollection(document.location.pathname.replace(/\/+$/, ''), document.location.search)
   presenceData.largeImageKey = imageUrl || cachedCollection?.image
     || presenceData.largeImageKey || ActivityAssets.Logo
-  const breadcrumb = album === title ? findMusicBreadcrumb() : undefined
+  const breadcrumb = album === title
+    ? findMusicBreadcrumb()
+    : undefined
   const collection = breadcrumb?.title || (album && album !== title && album !== 'Music Library'
     ? album
     : cachedCollection?.title)
@@ -676,10 +716,12 @@ function applyMusicActivity(
     delete presenceData.state
 
   if (songUrl) {
-    presenceData.buttons = [{
-      label: `Listen to ${shortTitle}`,
-      url: songUrl.href,
-    }]
+    presenceData.buttons = [
+      {
+        label: `Listen to ${shortTitle}`,
+        url: songUrl.href,
+      },
+    ]
   }
   else {
     delete presenceData.buttons
@@ -697,7 +739,10 @@ function applyMusicActivity(
 
 function applyAudioActivity(presenceData: PresenceData) {
   const audios = Array.from(document.querySelectorAll<HTMLAudioElement>('main audio'))
-  const playbackStates = audios.map(audio => ({ audio, playback: readAudioPlayback(audio) }))
+  const playbackStates = audios.map(audio => ({
+    audio,
+    playback: readAudioPlayback(audio),
+  }))
   const active = playbackStates.find(state => state.playback && !state.playback.paused)
     ?? playbackStates.find(state => state.playback !== undefined)
 
@@ -733,10 +778,14 @@ function applyAudioActivity(presenceData: PresenceData) {
     const author = article?.querySelector('.author-name')?.textContent?.trim()
     const role = article?.querySelector('.author-role')?.textContent?.trim()
 
-    if (author)
-      presenceData.state = role ? `${author}, ${role}` : author
-    else
+    if (author) {
+      presenceData.state = role
+        ? `${author}, ${role}`
+        : author
+    }
+    else {
       delete presenceData.state
+    }
   }
   else {
     const collection = findLibraryCollection(pathname.replace(/\/+$/, ''))
@@ -747,10 +796,12 @@ function applyAudioActivity(presenceData: PresenceData) {
       delete presenceData.state
   }
 
-  presenceData.buttons = [{
-    label: isConference ? 'Listen to Conference Talk' : 'Listen to Audio',
-    url: href,
-  }]
+  presenceData.buttons = [
+    {
+      label: isConference ? 'Listen to Conference Talk' : 'Listen to Audio',
+      url: href,
+    },
+  ]
 
   if (collectionButton)
     presenceData.buttons.push(collectionButton)
@@ -785,7 +836,11 @@ presence.on('UpdateData', () => {
   }
 
   const isNewsroom = document.location.hostname === 'newsroom.churchofjesuschrist.org'
-  const section = isNewsroom ? 'newsroom' : isMusicPath(currentPath) ? 'music' : path[0]
+  const section = isNewsroom
+    ? 'newsroom'
+    : isMusicPath(currentPath)
+      ? 'music'
+      : path[0]
 
   switch (section) {
     case 'my-home':
@@ -825,7 +880,9 @@ presence.on('UpdateData', () => {
       )
 
       const conferenceDate = conference
-        ? `${conference[2] === '04' ? 'April' : 'October'} ${conference[1]}`
+        ? `${conference[2] === '04'
+            ? 'April'
+            : 'October'} ${conference[1]}`
         : undefined
 
       // Preserve the selected language in collection links.
@@ -856,8 +913,11 @@ presence.on('UpdateData', () => {
           presenceData.smallImageText = `The ${title}`
           presenceData.largeImageKey = image || ActivityAssets.Logo
 
-          if (author)
-            presenceData.state = role ? `${author}, ${role}` : author
+          if (author) {
+            presenceData.state = role
+              ? `${author}, ${role}`
+              : author
+          }
 
           presenceData.buttons = [
             {
@@ -949,7 +1009,9 @@ presence.on('UpdateData', () => {
       const collection = findMusicCollection(currentPath, search)
       const isSong = currentPath.startsWith('/media/music/songs/')
       const pageTitle = getMusicPageTitle()
-      const title = isSong ? pageTitle : pageTitle || collection?.title
+      const title = isSong
+        ? pageTitle
+        : pageTitle || collection?.title
 
       if (currentPath !== '/media/music' && title)
         presenceData.details = `Browsing ${title}...`
@@ -959,10 +1021,16 @@ presence.on('UpdateData', () => {
 
       if (title && (isSong || currentPath.startsWith('/media/music/collections/'))) {
         const audio = document.querySelector<HTMLAudioElement>('main audio')
-        const card = audio ? getMusicCard(audio) : undefined
+        const card = audio
+          ? getMusicCard(audio)
+          : undefined
         const trackTitle = card?.querySelector('h5')?.textContent?.trim()
-        const breadcrumb = isSong ? findMusicBreadcrumb() : undefined
-        const songUrl = !isSong && trackTitle ? findMusicSongUrl(trackTitle) : undefined
+        const breadcrumb = isSong
+          ? findMusicBreadcrumb()
+          : undefined
+        const songUrl = !isSong && trackTitle
+          ? findMusicSongUrl(trackTitle)
+          : undefined
         const songCollection = songUrl?.searchParams.get('crumbs')
         const playerMatchesPage = isSong
           ? trackTitle === title
@@ -976,7 +1044,9 @@ presence.on('UpdateData', () => {
             if (!collection || !isSong)
               presenceData.largeImageKey = formatMusicBrowsingArtwork(image)
 
-            const parent = isSong ? breadcrumb : { pathname: currentPath, title }
+            const parent = isSong
+              ? breadcrumb
+              : { pathname: currentPath, title }
             if (parent && !getCachedLibraryCollection(parent.pathname))
               rememberLibraryCollection(parent.pathname, { title: parent.title, image })
           }
