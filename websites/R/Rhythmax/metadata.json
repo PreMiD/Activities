@@ -1,0 +1,28 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "name": "ODSkyler",
+    "id": "594097574420676611"
+  },
+  "service": "Rhythmax",
+  "description": {
+    "en": "Rhythmax Web Player - Play your local library and online tracks."
+  },
+  "url": "music.odskyler.com",
+  "regExp": "^https?[:][/][/](www[.])?music[.]odskyler[.]com[/]",
+  "version": "1.0.0",
+  "logo": "https://i.8upload.com/image/8d6c396afcc69a11/icon.png",
+  "thumbnail": "https://i.8upload.com/image/4dc3100700f32e9e/rhythmax-banner.jpg",
+  "color": "#00FFCC",
+  "category": "music",
+  "tags": ["music", "songs", "streaming"],
+  "settings": [
+    {
+      "id": "timestamp",
+      "title": "Show Timestamps",
+      "icon": "fas fa-clock",
+      "value": true
+    }
+  ]
+}
