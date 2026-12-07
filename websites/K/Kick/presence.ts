@@ -30,7 +30,7 @@ presence.on('UpdateData', async () => {
   if (state)
     presenceData.state = state
 
-  if (videoEl?.duration && presenceData.smallImageKey !== Assets.Viewing) {
+  if (videoEl?.duration && Number.isFinite(videoEl.duration) && presenceData.smallImageKey !== Assets.Viewing && presenceData.smallImageKey !== Assets.Live) {
     presenceData.smallImageKey = videoEl?.paused ? Assets.Pause : Assets.Play
     presenceData.smallImageText = videoEl?.paused ? 'Paused' : 'Playing'
     if (!videoEl?.paused) {
@@ -55,6 +55,7 @@ presence.on('UpdateData', async () => {
     presenceData.smallImageKey === Assets.Play
     || presenceData.smallImageKey === Assets.Pause
     || presenceData.smallImageKey === Assets.Viewing
+    || presenceData.smallImageKey === Assets.Live
   ) {
     presenceData.type = ActivityType.Watching
   }
@@ -157,14 +158,15 @@ function getPageData(
         default: {
           // watching/viewing a stream
           const streamer = document.querySelector(
-            '.stream-username,#channel-username',
-          )?.textContent
+            '[data-testid="channel-username"],.stream-username,#channel-username',
+          )?.textContent?.trim()
+          const livestreamTitle = document.querySelector<HTMLElement>('[data-testid="livestream-title"]')
           const titleEl = document.querySelector('title')?.textContent
-          if (streamer && titleEl?.includes('Live')) {
+          if (streamer && pageDetail !== 'videos' && (livestreamTitle || titleEl?.includes('Live'))) {
             let smallImageKey = ''
             let state = ''
             let buttons: [ButtonData, ButtonData?]
-            if (document.querySelector('.odometer-value')) {
+            if (livestreamTitle || document.querySelector('.odometer-value')) {
               state = `Watching: ${streamer}`
               smallImageKey = Assets.Live
               buttons = [
@@ -185,11 +187,9 @@ function getPageData(
               ]
             }
             return {
-              details: document.querySelector<HTMLElement>('[data-testId="livestream-title"]')
-                ?.title
-                ?.trim() || 'Unknown title',
+              details: livestreamTitle?.title?.trim() || livestreamTitle?.textContent?.trim() || 'Unknown title',
               state,
-              largeImageKey: document.querySelector<HTMLImageElement>('.owner-avatar img')
+              largeImageKey: document.querySelector<HTMLImageElement>('[data-testid="channel-avatar"],.owner-avatar img')
                 ?.src,
               smallImageKey,
               buttons,
@@ -200,8 +200,8 @@ function getPageData(
               details: document.querySelector<HTMLMetaElement>(
                 'meta[name="description"]',
               )?.content,
-              state: document.querySelector('#channel-username')?.textContent ?? undefined,
-              largeImageKey: document.querySelector<HTMLImageElement>('.owner-avatar img')
+              state: streamer,
+              largeImageKey: document.querySelector<HTMLImageElement>('[data-testid="channel-avatar"],.owner-avatar img')
                 ?.src,
               smallImageKey: '',
               buttons: [
