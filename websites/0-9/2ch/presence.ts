@@ -24,9 +24,14 @@ const nsfwBoards = new Set([
   'h',
   'hc',
   'ho',
+  'media',
   'mlp',
+  'nf',
   'o',
+  'r',
+  'rf',
   'sex',
+  'soc',
   'trap',
   'vape',
 ])
@@ -118,7 +123,7 @@ presence.on('UpdateData', async () => {
         ? clampText(`/${board}/ — ${threadTitle}`)
         : `${strings.readingThread} /${board}/`
       presenceData.state = replyCount > 0
-        ? `#${threadId} • ${replyCount + 1}`
+        ? `#${threadId} • ${replyCount}`
         : `#${threadId}`
 
       if (showButtons) {
