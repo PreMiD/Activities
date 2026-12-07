@@ -1,0 +1,53 @@
+{
+      "$schema": "https://schemas.premid.app/metadata/1.13",                 
+      "apiVersion": 1,
+      "author": {
+        "id": "244120168278654976",
+        "name": "ecarlate"
+      },
+      "service": "DreamScan",
+      "description": {
+        "en": "Read manga, webtoons and comics online without intrusive ads.",
+        "fr": "Lisez vos mangas, webtoons et comics préférés sans publicité intrusive sur DreamScan."
+      },
+      "url": "dreamscan.cc",
+      "version": "1.0.0",
+      "logo": "https://dreamscan.cc/logo/IMG_1478.jpg",                      
+      "thumbnail": "https://dreamscan.cc/logo/IMG_1478.jpg",                 
+      "color": "#5865f2",                                                    
+      "category": "anime",                                                   
+      "tags": [
+        "manga",
+        "webtoon",
+        "comics",
+        "scans",
+        "french",
+        "vf"
+      ],
+      "settings": [
+        {
+          "id": "privacy",
+          "title": "Mode discret (masquer les titres lus)",
+          "icon": "fad fa-user-secret",
+          "value": false
+        },
+        {
+          "id": "showCover",
+          "title": "Afficher la couverture de l'œuvre",
+          "icon": "fad fa-images",
+          "value": true
+        },
+        {
+          "id": "showPageProgress",
+          "title": "Afficher le numéro de page",
+          "icon": "fad fa-book-open", 
+          "value": true
+        },
+        {
+          "id": "showButtons", 
+          "title": "Afficher les boutons sur le profil Discord",
+          "icon": "fas fa-external-link-alt",
+          "value": true 
+        }
+      ] 
+    }
