@@ -10,7 +10,7 @@
     "en": "denpa is a self-hosted TV recording server for watching live Japanese TV broadcasts and recorded programs in the browser.",
     "ja": "denpa は、ブラウザでテレビのライブ視聴と録画番組の再生ができる、自宅サーバー型のテレビ録画サーバーです。"
   },
-  "url": "danything.github.io/denpa",
+  "url": "127.0.0.1",
   "regExp": "^https?[:][/][/]danything[.]github[.]io[/]denpa[/]",
   "version": "1.0.0",
   "logo": "https://i.imgur.com/ldFA4Ah.png",
