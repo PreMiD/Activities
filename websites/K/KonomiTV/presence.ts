@@ -404,9 +404,9 @@ const BUNDLED = new Set<string>([
   'NID7-SID363',
 ])
 const logoCache = new Map<string, string | null>()
-const logoPending = new Map<string, Promise<string | null>>()
+const logoPending = new Map<string, Promise<string | null | undefined>>()
 
-async function resolveLogo(ch: ChannelInfo): Promise<string | null> {
+async function resolveLogo(ch: ChannelInfo): Promise<string | null | undefined> {
   const candidates = [ch.id]
   if (ch.type === 'GR' && ch.name.startsWith('NHK総合'))
     candidates.push('NID32736-SID1024')
@@ -431,10 +431,15 @@ async function resolveLogo(ch: ChannelInfo): Promise<string | null> {
   // スターデジオは 100 チャンネルすべて同じロゴ
   if (ch.type === 'SKY' && ch.service_id >= 400 && ch.service_id <= 499)
     candidates.push('NID1-SID400')
+  const direct = candidates.find(id => BUNDLED.has(id))
+  if (direct)
+    return `${LOGO_BASE}${direct}.png`
   if (ch.is_subchannel) {
     // サブチャンネルはメインチャンネル (同じネットワークで一番若いサービス ID) のロゴを使う
     const all = await fetchJson<Record<string, ChannelInfo[]>>('/api/channels')
-    const main = Object.values(all ?? {})
+    if (!all)
+      return undefined
+    const main = Object.values(all)
       .flat()
       .filter(c => c.network_id === ch.network_id)
       .reduce<ChannelInfo | null>((min, c) => (!min || c.service_id < min.service_id
@@ -461,8 +466,9 @@ async function getLogo(ch: ChannelInfo | null | undefined): Promise<string | nul
   }
   const url = await pending
   logoPending.delete(ch.id)
-  logoCache.set(ch.id, url)
-  return url
+  if (url !== undefined)
+    logoCache.set(ch.id, url)
+  return url ?? null
 }
 
 async function fetchJson<T>(path: string): Promise<T | null> {
