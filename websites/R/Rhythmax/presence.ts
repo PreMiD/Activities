@@ -31,7 +31,6 @@ presence.on('UpdateData', async () => {
   }
 
   const showTimestamps = await presence.getSetting<boolean>('timestamp')
-  const showButton = await presence.getSetting<boolean>('openButton')
 
   const artist = rpc.artist || ''
   const album = rpc.album || ''
@@ -52,10 +51,6 @@ presence.on('UpdateData', async () => {
     const now = Date.now()
     presenceData.startTimestamp = now - rpc.currentTime * 1000
     presenceData.endTimestamp = now + (rpc.duration - rpc.currentTime) * 1000
-  }
-
-  if (showButton) {
-    presenceData.buttons = [{ label: 'Open in Rhythmax', url: document.location.origin }]
   }
 
   presence.setActivity(presenceData)
