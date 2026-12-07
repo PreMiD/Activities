@@ -86,7 +86,7 @@ presence.on('UpdateData', async () => {
     events: 'Events',
   }
   const presenceData: PresenceData = {
-    largeImageKey: 'https://i.imgur.com/9mODdm4.png',
+    largeImageKey: 'https://cdn.rcd.gg/PreMiD/websites/H/Hoyolab/assets/logo.png',
     startTimestamp: browsingTimestamp,
   }
   const { location } = document

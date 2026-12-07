@@ -17,9 +17,9 @@
   },
   "url": "www.hoyolab.com",
   "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*hoyolab[.]com[/]",
-  "version": "1.3.0",
-  "logo": "https://i.imgur.com/9mODdm4.png",
-  "thumbnail": "https://i.imgur.com/LKZxg5j.png",
+  "version": "1.3.1",
+  "logo": "https://cdn.rcd.gg/PreMiD/websites/H/Hoyolab/assets/logo.png",
+  "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/H/Hoyolab/assets/thumbnail.png",
   "color": "#657ef8",
   "category": "games",
   "tags": [
