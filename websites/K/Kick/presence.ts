@@ -161,6 +161,8 @@ function getPageData(
             '[data-testid="channel-username"],.stream-username,#channel-username',
           )?.textContent?.trim()
           const livestreamTitle = document.querySelector<HTMLElement>('[data-testid="livestream-title"]')
+          const titleContent = livestreamTitle?.cloneNode(true) as HTMLElement | undefined
+          titleContent?.querySelectorAll('button').forEach(button => button.remove())
           const titleEl = document.querySelector('title')?.textContent
           if (streamer && pageDetail !== 'videos' && (livestreamTitle || titleEl?.includes('Live'))) {
             let smallImageKey = ''
@@ -187,7 +189,7 @@ function getPageData(
               ]
             }
             return {
-              details: livestreamTitle?.title?.trim() || livestreamTitle?.textContent?.trim() || 'Unknown title',
+              details: livestreamTitle?.title?.trim() || titleContent?.textContent?.trim() || 'Unknown title',
               state,
               largeImageKey: document.querySelector<HTMLImageElement>('[data-testid="channel-avatar"],.owner-avatar img')
                 ?.src,
