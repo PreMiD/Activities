@@ -467,7 +467,10 @@ async function getLogo(ch: ChannelInfo | null | undefined): Promise<string | nul
 
 async function fetchJson<T>(path: string): Promise<T | null> {
   try {
-    const res = await fetch(`${location.origin}${path}`, { credentials: 'include' })
+    const res = await fetch(`${location.origin}${path}`, {
+      credentials: 'include',
+      signal: AbortSignal.timeout(10_000),
+    })
     if (!res.ok)
       return null
     return await res.json() as T
