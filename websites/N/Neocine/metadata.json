@@ -15,9 +15,9 @@
     "www.neocine.xyz"
   ],
   "regExp": "^https?[:][/][/](www[.])?neocine[.]xyz[/]",
-  "version": "1.0.0",
-  "logo": "https://neocine.xyz/icons/icon-512.png",
-  "thumbnail": "https://neocine.xyz/premid/thumbnail.png",
+  "version": "1.0.1",
+  "logo": "https://cdn.rcd.gg/PreMiD/websites/N/Neocine/assets/logo.png",
+  "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/N/Neocine/assets/thumbnail.png",
   "color": "#4f20bb",
   "category": "videos",
   "tags": [

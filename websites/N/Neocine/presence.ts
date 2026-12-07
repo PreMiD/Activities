@@ -1,6 +1,6 @@
 import { ActivityType, Assets, getTimestampsFromMedia } from 'premid'
 
-const LOGO = 'https://neocine.xyz/icons/icon-512.png'
+const LOGO = 'https://cdn.rcd.gg/PreMiD/websites/N/Neocine/assets/logo.png'
 
 const HOME = 'Sur la page d\'accueil'
 
