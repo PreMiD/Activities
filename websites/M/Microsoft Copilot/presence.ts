@@ -43,8 +43,6 @@ presence.on('UpdateData', async () => {
     viewAGeneratedImage: 'microsoftcopilot.viewAGeneratedImage',
     viewResearchReport: 'microsoftcopilot.viewResearchReport',
     readingArticle: 'general.readingArticle',
-    checkingWeather: 'microsoftcopilot.checkingWeather',
-    checkingTheWeather: 'microsoftcopilot.checkingTheWeather',
     watchingVideoArticle: 'microsoftcopilot.watchingVideoArticle',
     discoverNews: 'microsoftcopilot.discoverNews',
     discoverExperimentalFeatures: 'microsoftcopilot.discoverExperimentalFeatures',
@@ -52,6 +50,9 @@ presence.on('UpdateData', async () => {
     viewPublic3DGenerations: 'microsoftcopilot.viewPublic3DGenerations',
     viewTheir3DGenerations: 'microsoftcopilot.viewTheir3DGenerations',
     playingWithAiGeneration: 'microsoftcopilot.playingWithAiGeneration',
+    viewingNotebooks: 'microsoftcopilot.viewingNotebooks',
+    shopping: 'microsoftcopilot.shopping',
+    learning: 'microsoftcopilot.learning',
   })
 
   const isTalking = document.querySelector(
@@ -127,17 +128,6 @@ presence.on('UpdateData', async () => {
       if (showTitle)
         presenceData.state = document.querySelector('.gem-header-title')?.textContent?.trim() ?? strings.unknown
     }
-    else if (pathname.split('/')[2] === 'weather') {
-      const data = document.querySelectorAll('div[data-testid="discover-weather-card"] span')
-      // The place name can reveal where the user is, so it follows showTitle too
-      if (showTitle) {
-        presenceData.details = strings.checkingWeather.replace('{0}', data[0]?.textContent ?? strings.unknown)
-        presenceData.state = `${data[1]?.textContent || ''} - ${data[2]?.textContent || ''} (${data[3]?.textContent || ''} / ${data[4]?.textContent || ''})`
-      }
-      else {
-        presenceData.details = strings.checkingTheWeather
-      }
-    }
     else {
       presenceData.details = strings.discoverNews
     }
@@ -154,6 +144,15 @@ presence.on('UpdateData', async () => {
     if (imageOpened) {
       presenceData.details = strings.viewAGeneratedImage
     }
+  }
+  else if (pathname.split('/')[1] === 'projects') {
+    presenceData.details = strings.viewingNotebooks
+  }
+  else if (pathname.split('/')[1] === 'shopping') {
+    presenceData.details = strings.shopping
+  }
+  else if (pathname.split('/')[1] === 'learn') {
+    presenceData.details = strings.learning
   }
   else if (pathname.split('/')[1] === 'labs') {
     if (pathname.split('/')[4] === 'my-creations') {
