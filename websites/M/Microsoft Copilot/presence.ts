@@ -51,6 +51,7 @@ presence.on('UpdateData', async () => {
     viewTheir3DGenerations: 'microsoftcopilot.viewTheir3DGenerations',
     playingWithAiGeneration: 'microsoftcopilot.playingWithAiGeneration',
     viewingNotebooks: 'microsoftcopilot.viewingNotebooks',
+    viewingProjects: 'microsoftcopilot.viewingProjects',
     shopping: 'microsoftcopilot.shopping',
     learning: 'microsoftcopilot.learning',
   })
@@ -146,7 +147,9 @@ presence.on('UpdateData', async () => {
     }
   }
   else if (pathname.split('/')[1] === 'projects') {
-    presenceData.details = strings.viewingNotebooks
+    presenceData.details = document.querySelector('[data-testid="notebook-directory-sort-slot"]')
+      ? strings.viewingNotebooks
+      : strings.viewingProjects
   }
   else if (pathname.split('/')[1] === 'shopping') {
     presenceData.details = strings.shopping

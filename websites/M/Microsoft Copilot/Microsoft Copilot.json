@@ -47,6 +47,10 @@
     "description": "Displayed when the user is viewing their notebooks.",
     "message": "Viewing notebooks"
   },
+  "microsoftcopilot.viewingProjects": {
+    "description": "Displayed when the user is viewing a legacy project.",
+    "message": "Viewing projects"
+  },
   "microsoftcopilot.shopping": {
     "description": "Displayed when the user is shopping with Microsoft Copilot.",
     "message": "Shopping with Copilot"
