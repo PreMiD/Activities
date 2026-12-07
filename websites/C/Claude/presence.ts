@@ -46,6 +46,9 @@ presence.on('UpdateData', async () => {
   const isTalking = document.querySelector(
     '[data-testid="assistant-message"][data-is-streaming="true"]',
   )
+  const isTyping = document.querySelector(
+    '[data-testid="chat-input"]:not([data-doc-empty="true"])',
+  )
 
   let wordCount = 0
   for (const element of userMessages) {
@@ -78,12 +81,19 @@ presence.on('UpdateData', async () => {
         ? document.title.replace(' - Claude', '')?.trim()
         : strings.talkingWithAI
     }
-    presenceData.state = isTalking
-      ? strings.aiResponding
-      : strings.conversationStats
-          .replace('{0}', `${userMessages.length}`)
-          .replace('{1}', `${wordCount}`)
-    presenceData.smallImageKey = isTalking ? ActivityAssets.Talking : null
+    if (isTalking) {
+      presenceData.state = strings.aiResponding
+      presenceData.smallImageKey = ActivityAssets.Talking
+    }
+    else if (isTyping) {
+      presenceData.state = strings.thinkingOfPrompt
+      presenceData.smallImageKey = Assets.Writing
+    }
+    else {
+      presenceData.state = strings.conversationStats
+        .replace('{0}', `${userMessages.length}`)
+        .replace('{1}', `${wordCount}`)
+    }
   }
   else {
     presenceData.details = strings.startNewConversation
