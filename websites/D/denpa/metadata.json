@@ -11,7 +11,7 @@
     "ja": "denpa は、ブラウザでテレビのライブ視聴と録画番組の再生ができる、自宅サーバー型のテレビ録画サーバーです。"
   },
   "url": "127.0.0.1",
-  "regExp": "^https?[:][/][/]danything[.]github[.]io[/]denpa[/]",
+  "regExp": "^https?[:][/][/]127[.]0[.]0[.]1([/:]|$)",
   "version": "1.0.0",
   "logo": "https://i.imgur.com/ldFA4Ah.png",
   "thumbnail": "https://i.imgur.com/6xCOFVK.png",
