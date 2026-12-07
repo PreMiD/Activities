@@ -1,3 +1,5 @@
+import { ActivityType } from 'premid'
+
 const presence = new Presence({
   clientId: '1567452757793968128',
 })
@@ -85,8 +87,10 @@ function getFallbackFromUrl(): DreamScanPresencePayload {
   return { view: 'home' }
 }
 
+const DEFAULT_VIEW_LABEL = { details: 'Parcourt DreamScan', state: 'À la une & dernières sorties' }
+
 const VIEW_LABELS: Record<string, { details: string, state: string }> = {
-  home: { details: 'Parcourt DreamScan', state: 'À la une & dernières sorties' },
+  home: DEFAULT_VIEW_LABEL,
   catalog: { details: 'Explore le catalogue', state: 'Mangas, Webtoons & Comics VF' },
   webtoons: { details: 'Explore les Webtoons', state: 'Manhwa & Manhua en HD' },
   comics: { details: 'Explore les Comics & BD', state: 'Éditions US & Franco-Belge' },
@@ -129,7 +133,8 @@ presence.on('UpdateData', async () => {
     ? domState.url
     : document.location.href
 
-  const presenceData: PresenceData = {
+  const presenceData: MediaPresenceData = {
+    type: ActivityType.Watching,
     largeImageKey: coverUrl,
     largeImageText: 'DreamScan · Scans VF HD sans pub',
     startTimestamp: domState.startedAt || browsingTimestamp,
@@ -141,7 +146,10 @@ presence.on('UpdateData', async () => {
   }
 
   if (isDiscreet) {
-    presenceData.details = view === 'reader' ? 'Lit un scan en ligne' : 'Navigue sur DreamScan'
+    if (view === 'reader')
+      presenceData.details = 'Lit un scan en ligne'
+    else
+      presenceData.details = 'Navigue sur DreamScan'
     presenceData.state = 'Lecture haute définition'
     if (showButtons) {
       presenceData.buttons = [
@@ -158,7 +166,10 @@ presence.on('UpdateData', async () => {
     const chapter = domState.chapterLabel || 'Chapitre en cours'
     const hasPages = Boolean(showPageProgress && domState.page && domState.totalPages)
     presenceData.details = `Lit ${title}`
-    presenceData.state = hasPages ? `${chapter} · Page ${domState.page}/${domState.totalPages}` : chapter
+    if (hasPages)
+      presenceData.state = `${chapter} · Page ${domState.page}/${domState.totalPages}`
+    else
+      presenceData.state = chapter
     presenceData.largeImageText = `${title} · ${domState.format || 'Scan HD'}`
 
     if (showButtons) {
@@ -170,7 +181,9 @@ presence.on('UpdateData', async () => {
   }
   else if (view === 'manga') {
     const title = domState.title || 'Œuvre DreamScan'
-    const chTxt = domState.chaptersCount ? ` · ${domState.chaptersCount} chapitres` : ''
+    let chTxt = ''
+    if (domState.chaptersCount)
+      chTxt = ` · ${domState.chaptersCount} chapitres`
     presenceData.details = title
     presenceData.state = `${domState.format || 'Manga'}${chTxt}`
     presenceData.largeImageText = `Fiche ${title} sur DreamScan`
@@ -183,7 +196,7 @@ presence.on('UpdateData', async () => {
     }
   }
   else {
-    const mapped = VIEW_LABELS[view] || VIEW_LABELS.home
+    const mapped = VIEW_LABELS[view] ?? DEFAULT_VIEW_LABEL
     presenceData.details = mapped.details
     presenceData.state = mapped.state
 
