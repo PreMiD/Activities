@@ -15,9 +15,9 @@
     "www.zonevra.com"
   ],
   "regExp": "^https?[:][/][/](www[.])?zonevra[.]com[/]",
-  "version": "1.0.0",
-  "logo": "https://i.imgur.com/q4HI1UF.png",
-  "thumbnail": "https://i.imgur.com/oPFr50U.png",
+  "version": "1.0.1",
+  "logo": "https://cdn.rcd.gg/PreMiD/websites/Z/Zonevra/assets/logo.png",
+  "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/Z/Zonevra/assets/thumbnail.png",
   "color": "#7B5CFF",
   "category": "music",
   "tags": [
