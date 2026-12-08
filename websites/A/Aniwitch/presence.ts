@@ -7,8 +7,8 @@ const presence = new Presence({
 const browsingTimestamp = Math.floor(Date.now() / 1000)
 
 enum ActivityAssets {
-  Logo = 'https://i.imgur.com/C1LFbbU.png',
-  Play = 'https://i.imgur.com/C1LFbbU.png',
+  Logo = 'https://i.imgur.com/OuuQuRL.png',
+  Play = 'https://i.imgur.com/OuuQuRL.png',
   Pause = '',
 }
 
