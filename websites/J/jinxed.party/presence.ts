@@ -88,7 +88,7 @@ presence.on('UpdateData', async () => {
       ? `Game over • Room ${roomCode}`
       : 'Game over'
 
-    const winnerMatch = pageText.match(/GAME OVER\s*([^\r\n]+?)\s*wins!/i)
+    const winnerMatch = pageText.match(/GAME OVER\s+(\S+)\s+wins!/i)
     const winnerName = winnerMatch?.[1]?.trim()
     presenceData.state = winnerName
       ? `Winner: ${winnerName}`

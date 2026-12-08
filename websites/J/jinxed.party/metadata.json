@@ -1,5 +1,5 @@
 {
-  "$schema": "https://premid.app",
+  "$schema": "https://schemas.premid.app/metadata/1.17",
   "apiVersion": 1,
   "author": {
     "id": "958072131726499891",
