@@ -207,7 +207,7 @@ presence.on('UpdateData', async () => {
         : media.paused ? strings.paused : strings.playing
     data.details = title.slice(0, 128)
     const episodeLabel = movie ? strings.watchingMovie : episode ? `${strings.episode} ${episode}` : ''
-    // Discord timestamps cannot freeze. Keep the actual position visible when paused.
+    
     const progress = media && media.duration > 0
       ? `${formatTime(Math.min(media.currentTime, media.duration))} / ${formatTime(media.duration)}`
       : ''
