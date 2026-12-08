@@ -23,7 +23,7 @@ presence.on('UpdateData', async () => {
     prevUrl = document.location.href
   }
 
-  const rpc = (window as unknown as { __RHYTHMAX_RPC?: RpcData }).__RHYTHMAX_RPC
+  const rpc = await presence.getPageVariable<RpcData>('__RHYTHMAX_RPC')
 
   if (!rpc || !rpc.title) {
     presence.clearActivity()
@@ -47,7 +47,7 @@ presence.on('UpdateData', async () => {
     smallImageText: rpc.playing ? 'Playing' : 'Paused',
   }
 
-  if (showTimestamps && rpc.duration > 0) {
+  if (showTimestamps && rpc.playing && rpc.duration > 0) {
     const now = Date.now()
     presenceData.startTimestamp = now - rpc.currentTime * 1000
     presenceData.endTimestamp = now + (rpc.duration - rpc.currentTime) * 1000
