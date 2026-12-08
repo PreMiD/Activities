@@ -10,8 +10,6 @@ enum ActivityAssets {
   Logo = 'https://dreamscan.cc/logo/dreamscan-512.png',
 }
 
-const DISCORD_INVITE = 'https://discord.gg/nqtTH234sD'
-
 interface DreamScanPresencePayload {
   service?: string
   enabled?: boolean
@@ -80,8 +78,6 @@ function getFallbackFromUrl(): DreamScanPresencePayload {
     return { view: 'wrapped' }
   if (path.startsWith('/partenaires') || path.startsWith('/partenaire/'))
     return { view: 'partners' }
-  if (path.startsWith('/activite-discord') || path.startsWith('/discord-activity'))
-    return { view: 'discord_activity' }
   if (path.startsWith('/compte') || path.startsWith('/account') || path.startsWith('/history'))
     return { view: 'account' }
   return { view: 'home' }
@@ -105,7 +101,6 @@ const VIEW_LABELS: Record<string, { details: string, state: string }> = {
   api: { details: 'Consulte l\'API publique', state: 'Documentation développeurs' },
   mihon: { details: 'Configure l\'extension Mihon', state: 'Source officielle DreamScan' },
   extension: { details: 'Découvre l\'extension navigateur', state: 'Chrome, Firefox & Edge' },
-  discord_activity: { details: 'Configure l\'activité Discord', state: 'Rich Presence DreamScan' },
   favorites: { details: 'Consulte ses coups de cœur', state: 'Sélection éditoriale DreamScan' },
   legal: { details: 'Consulte les mentions légales', state: 'DMCA / Confidentialité' },
 }
@@ -151,12 +146,6 @@ presence.on('UpdateData', async () => {
     else
       presenceData.details = 'Navigue sur DreamScan'
     presenceData.state = 'Lecture haute définition'
-    if (showButtons) {
-      presenceData.buttons = [
-        { label: 'Ouvrir DreamScan', url: 'https://dreamscan.cc' },
-        { label: 'Rejoindre Discord', url: DISCORD_INVITE },
-      ]
-    }
     presence.setActivity(presenceData)
     return
   }
@@ -173,10 +162,19 @@ presence.on('UpdateData', async () => {
     presenceData.largeImageText = `${title} · ${domState.format || 'Scan HD'}`
 
     if (showButtons) {
-      presenceData.buttons = [
-        { label: 'Lire ce chapitre', url: currentUrl },
-        { label: 'Rejoindre Discord', url: DISCORD_INVITE },
-      ]
+      const readerUrl = currentUrl.includes('/read/') ? currentUrl : ''
+      const mangaUrl = (domState.mangaUrl && domState.mangaUrl.includes('/manga/')) ? domState.mangaUrl : ''
+      if (readerUrl && mangaUrl && mangaUrl !== readerUrl) {
+        presenceData.buttons = [
+          { label: 'Lire ce chapitre', url: readerUrl },
+          { label: 'Voir la fiche', url: mangaUrl },
+        ]
+      }
+      else if (readerUrl || mangaUrl) {
+        presenceData.buttons = [
+          { label: readerUrl ? 'Lire ce chapitre' : 'Voir la fiche', url: readerUrl || mangaUrl },
+        ]
+      }
     }
   }
   else if (view === 'manga') {
@@ -189,23 +187,20 @@ presence.on('UpdateData', async () => {
     presenceData.largeImageText = `Fiche ${title} sur DreamScan`
 
     if (showButtons) {
-      presenceData.buttons = [
-        { label: 'Voir la fiche', url: domState.mangaUrl || currentUrl },
-        { label: 'Rejoindre Discord', url: DISCORD_INVITE },
-      ]
+      const mangaUrl = (domState.mangaUrl && domState.mangaUrl.includes('/manga/'))
+        ? domState.mangaUrl
+        : (currentUrl.includes('/manga/') ? currentUrl : '')
+      if (mangaUrl) {
+        presenceData.buttons = [
+          { label: 'Voir la fiche', url: mangaUrl },
+        ]
+      }
     }
   }
   else {
     const mapped = VIEW_LABELS[view] ?? DEFAULT_VIEW_LABEL
     presenceData.details = mapped.details
     presenceData.state = mapped.state
-
-    if (showButtons) {
-      presenceData.buttons = [
-        { label: 'Ouvrir DreamScan', url: 'https://dreamscan.cc' },
-        { label: 'Rejoindre Discord', url: DISCORD_INVITE },
-      ]
-    }
   }
 
   presence.setActivity(presenceData)
