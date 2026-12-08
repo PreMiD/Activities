@@ -19,7 +19,6 @@ type Strings = Record<
 >
 
 let strings: Strings | null = null
-let oldLang: string | null = null
 
 const STRING_KEYS = {
   dispatch: 'leitstellenspiel.dispatch',
@@ -94,8 +93,7 @@ function activeDocument(): { doc: Document, path: string } {
 let userId: number | null = null
 
 presence.on('UpdateData', async () => {
-  const [lang, privacy, showMission, showAddress, showNames, showStats, showButtons, showTimestamp, showSlideshow, statusDisplay] = await Promise.all([
-    presence.getSetting<string>('lang').catch(() => 'en'),
+  const [privacy, showMission, showAddress, showNames, showStats, showButtons, showTimestamp, showSlideshow, statusDisplay] = await Promise.all([
     presence.getSetting<boolean>('privacy'),
     presence.getSetting<boolean>('showMission'),
     presence.getSetting<boolean>('showAddress'),
@@ -107,10 +105,7 @@ presence.on('UpdateData', async () => {
     presence.getSetting<number>('statusDisplay'),
   ])
 
-  if (!strings || oldLang !== lang) {
-    oldLang = lang
-    strings = await getStrings()
-  }
+  strings = await getStrings()
   const t = strings
 
   userId ??= await presence.getPageVariable<{ user_id?: number }>('user_id')
