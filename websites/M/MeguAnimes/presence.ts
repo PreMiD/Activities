@@ -22,6 +22,7 @@ interface Playback {
   ended: boolean
   readyState: number
   playbackRate: number
+  buffering?: boolean
 }
 
 interface FramePlayback extends Playback {
@@ -31,6 +32,15 @@ interface FramePlayback extends Playback {
 }
 
 let framePlayback: { data: FramePlayback, receivedAt: number, context: string } | null = null
+let bufferingVideo: HTMLVideoElement | null = null
+let bufferingAt = 0
+let lastPlaybackRefresh = 0
+let configuration: Awaited<ReturnType<typeof loadConfiguration>> | null = null
+let cachedLanguage: string | null = null
+let stringsPromise: ReturnType<typeof getStrings> | null = null
+let updateTask: Promise<void> | null = null
+let updateQueued = false
+let refreshQueued = false
 
 function text(selector: string): string {
   return document.querySelector(selector)?.textContent?.replace(/\s+/g, ' ').trim() ?? ''
@@ -55,7 +65,9 @@ function episodeNumber(): string {
 
 function frameUrl(): string {
   const frame = document.querySelector<HTMLIFrameElement>('#playerFrameTV')
-  return frame && frame.style.display !== 'none' ? frame.src : ''
+  return frame && frame.style.display !== 'none'
+    ? frame.src
+    : ''
 }
 
 function contextKey(): string {
@@ -91,15 +103,17 @@ function isPlayback(value: unknown): value is FramePlayback {
     && typeof data.duration === 'number' && Number.isFinite(data.duration) && data.duration >= 0
     && typeof data.readyState === 'number' && Number.isInteger(data.readyState) && data.readyState >= 0 && data.readyState <= 4
     && typeof data.playbackRate === 'number' && Number.isFinite(data.playbackRate) && data.playbackRate > 0
+    && (data.buffering === undefined || typeof data.buffering === 'boolean')
 }
 
-presence.on('iFrameData', (data: unknown) => {
+presence.on('iFrameData', async (data: unknown) => {
   if (isPlayback(data) && sameFrame(data.url)) {
     framePlayback = {
       data,
       receivedAt: Date.now(),
       context: contextKey(),
     }
+    await requestUpdate()
   }
 })
 
@@ -109,12 +123,17 @@ function playback(): Playback | null {
   // Scope this to the main player, excluding trailers and thumbnail videos.
   if (video && mount?.style.display !== 'none') {
     return {
-      currentTime: Number.isFinite(video.currentTime) ? Math.max(0, video.currentTime) : 0,
-      duration: Number.isFinite(video.duration) ? Math.max(0, video.duration) : 0,
+      currentTime: Number.isFinite(video.currentTime)
+        ? Math.max(0, video.currentTime)
+        : 0,
+      duration: Number.isFinite(video.duration)
+        ? Math.max(0, video.duration)
+        : 0,
       paused: video.paused,
       ended: video.ended,
       readyState: video.readyState,
       playbackRate: video.playbackRate,
+      buffering: bufferingVideo === video || video.seeking,
     }
   }
   if (framePlayback
@@ -126,7 +145,7 @@ function playback(): Playback | null {
     const data = framePlayback.data
     return {
       ...data,
-      currentTime: !data.paused && !data.ended && data.readyState >= 3
+      currentTime: !data.paused && !data.ended && !data.buffering && data.readyState >= 3
         ? Math.min(data.duration, data.currentTime + age * data.playbackRate)
         : data.currentTime,
     }
@@ -168,15 +187,26 @@ function getStrings() {
   })
 }
 
-presence.on('UpdateData', async () => {
-  const pathname = location.pathname
-  const route = location.pathname.split('/').filter(Boolean)
-  const [strings, showBrowsing, showCover, showButtons] = await Promise.all([
-    getStrings(),
+async function loadConfiguration() {
+  const language = await presence.getSetting<string>('lang').catch(() => 'en')
+  if (!stringsPromise || cachedLanguage !== language) {
+    cachedLanguage = language
+    stringsPromise = getStrings()
+  }
+  return Promise.all([
+    stringsPromise,
     presence.getSetting<boolean>('browsing').catch(() => true),
     presence.getSetting<boolean>('cover').catch(() => true),
     presence.getSetting<boolean>('buttons').catch(() => true),
   ])
+}
+
+async function updatePresence(refreshConfiguration: boolean) {
+  const pathname = location.pathname
+  const route = location.pathname.split('/').filter(Boolean)
+  if (!configuration || refreshConfiguration)
+    configuration = await loadConfiguration()
+  const [strings, showBrowsing, showCover, showButtons] = configuration
   if (location.pathname !== pathname)
     return
   const data: PresenceData = {
@@ -184,44 +214,65 @@ presence.on('UpdateData', async () => {
     largeImageKey: logo,
     largeImageText: 'MeguAnimes',
   }
-  const animeId = /^\d+$/.test(route[1] ?? '') ? route[1] : ''
+  const animeId = /^\d+$/.test(route[1] ?? '')
+    ? route[1]
+    : ''
   const watching = route[0] === 'anime' && Boolean(animeId)
 
   if (watching) {
     const title = text('.watch-tv-info h2')
+    // The SPA briefly retains the old document title while loading another show.
     if (!title) {
       data.details = strings.loading
-      presence.setActivity(data)
+      await presence.setActivity(data)
       return
     }
     const episode = episodeNumber()
     const episodeTitle = text('#wcNowTitle')
     const audio = text('#audTriggerLabel')
-    const movie = [...document.querySelectorAll('.watch-tv-info .info-badge')]
+    const movie = [
+      ...document.querySelectorAll('.watch-tv-info .info-badge'),
+    ]
       .some(badge => badge.textContent?.trim().toLowerCase() === 'movie')
     const media = playback()
-    const status = !media || media.readyState < 2 || (!media.paused && !media.ended && media.readyState < 3)
+    const status = !media || media.readyState < 2 || (!media.paused && !media.ended && (media.readyState < 3 || media.buffering))
       ? strings.loading
       : media.ended
         ? strings.finished
         : media.paused ? strings.paused : strings.playing
     data.details = title.slice(0, 128)
-    const episodeLabel = movie ? strings.watchingMovie : episode ? `${strings.episode} ${episode}` : ''
-    
-    const progress = media && media.duration > 0
+    const episodeLabel = movie
+      ? strings.watchingMovie
+      : episode
+        ? `${strings.episode} ${episode}`
+        : ''
+    // Playing progress belongs in Discord's ticking bar; a text clock would become stale.
+    const progress = media && media.duration > 0 && (media.paused || media.ended || media.buffering || media.readyState < 3)
       ? `${formatTime(Math.min(media.currentTime, media.duration))} / ${formatTime(media.duration)}`
       : ''
-    data.state = [episodeLabel, audio, status, progress, movie ? '' : episodeTitle].filter(Boolean).join(' • ').slice(0, 128)
-    data.smallImageKey = media?.ended ? Assets.Stop : media?.paused && media.readyState >= 2 ? Assets.Pause : media && media.readyState >= 3 ? Assets.Play : Assets.Question
+    data.state = [
+      episodeLabel,
+      audio,
+      status,
+      progress,
+      movie ? '' : episodeTitle,
+    ].filter(Boolean).join(' • ').slice(0, 128)
+    data.smallImageKey = media?.ended
+      ? Assets.Stop
+      : media?.paused && media.readyState >= 2
+        ? Assets.Pause
+        : media && media.readyState >= 3 && !media.buffering
+          ? Assets.Play
+          : Assets.Question
     data.smallImageText = [status, progress].filter(Boolean).join(' • ')
     const cover = document.querySelector<HTMLImageElement>('.watch-tv-poster img')?.src
     if (showCover && cover)
       data.largeImageKey = cover
-    if (media && !media.paused && !media.ended && media.readyState >= 3
+    if (media && !media.paused && !media.ended && !media.buffering && media.readyState >= 3
       && media.duration > media.currentTime && media.playbackRate > 0) {
       [data.startTimestamp, data.endTimestamp] = getTimestamps(
-        media.currentTime / media.playbackRate,
-        media.duration / media.playbackRate,
+        Math.floor(media.currentTime) / media.playbackRate,
+        Math.floor(media.duration) / media.playbackRate,
       )
     }
     if (showButtons) {
@@ -229,7 +280,10 @@ presence.on('UpdateData', async () => {
       if (episode)
         url.searchParams.set('ep', episode)
       data.buttons = [
-        { label: movie ? strings.watchMovie : strings.watchEpisode, url: url.href },
+        {
+          label: movie ? strings.watchMovie : strings.watchEpisode,
+          url: url.href,
+        },
         { label: strings.viewDetails, url: `${location.origin}/details/${animeId}` },
       ]
     }
@@ -249,45 +303,116 @@ presence.on('UpdateData', async () => {
       const cover = document.querySelector<HTMLImageElement>('.dt2-poster img')?.src
       if (showCover && cover)
         data.largeImageKey = cover
-      if (showButtons)
-        data.buttons = [{ label: strings.watchEpisode, url: `${location.origin}/anime/${animeId}` }]
+      if (showButtons) {
+        data.buttons = [
+          { label: strings.watchEpisode, url: `${location.origin}/anime/${animeId}` },
+        ]
+      }
     }
     else {
       const pages: Record<string, string> = {
-        home: strings.home,
-        recent2: strings.home,
-        recent: strings.recent,
-        ongoing: strings.ongoing,
-        top: strings.top,
-        schedule: strings.schedule,
-        search: strings.search,
-        genres: strings.genres,
-        genre: strings.genres,
-        studio: strings.search,
-        filter: strings.search,
-        discover: strings.discover,
+        'home': strings.home,
+        'recent2': strings.home,
+        'recent': strings.recent,
+        'ongoing': strings.ongoing,
+        'top': strings.top,
+        'schedule': strings.schedule,
+        'search': strings.search,
+        'genres': strings.genres,
+        'genre': strings.genres,
+        'studio': strings.search,
+        'filter': strings.search,
+        'discover': strings.discover,
         'for-you': strings.discover,
-        watchlist: strings.watchlist,
-        history: strings.history,
-        lists: strings.lists,
-        list: strings.lists,
-        social: strings.social,
-        feed: strings.social,
-        post: strings.social,
-        friends: strings.social,
-        chat: strings.social,
-        messages: strings.social,
-        profile: strings.profile,
-        u: strings.profile,
-        settings: strings.settings,
-        notifications: strings.notifications,
-        w2g: strings.together,
-        rooms: strings.together,
-        themes: strings.themes,
+        'watchlist': strings.watchlist,
+        'history': strings.history,
+        'lists': strings.lists,
+        'list': strings.lists,
+        'social': strings.social,
+        'feed': strings.social,
+        'post': strings.social,
+        'friends': strings.social,
+        'chat': strings.social,
+        'messages': strings.social,
+        'profile': strings.profile,
+        'u': strings.profile,
+        'settings': strings.settings,
+        'notifications': strings.notifications,
+        'w2g': strings.together,
+        'rooms': strings.together,
+        'themes': strings.themes,
       }
       // Do not expose searches, profile names, messages, room IDs, or account data.
       data.details = pages[route[0] || 'home'] ?? strings.page
     }
   }
-  presence.setActivity(data)
-})
+  await presence.setActivity(data)
+}
+
+function requestUpdate(refreshConfiguration = false): Promise<void> {
+  updateQueued = true
+  refreshQueued ||= refreshConfiguration
+  if (updateTask)
+    return updateTask
+  updateTask = (async () => {
+    try {
+      // Coalesce events while a publish is pending, then sample the newest player state.
+      while (updateQueued) {
+        updateQueued = false
+        const refresh = refreshQueued
+        refreshQueued = false
+        await updatePresence(refresh)
+      }
+    }
+    finally {
+      updateTask = null
+    }
+  })()
+  return updateTask
+}
+
+function onMediaEvent(event: Event) {
+  const video = document.querySelector<HTMLVideoElement>('#meguMount.megu-player > video')
+  if (!video || event.target !== video)
+    return
+  const wasBuffering = bufferingVideo === video
+  if (event.type === 'waiting' || event.type === 'seeking') {
+    bufferingVideo = video
+    bufferingAt = video.currentTime
+  }
+  else if ([
+    'playing',
+    'seeked',
+    'pause',
+    'ended',
+    'emptied',
+  ].includes(event.type)) {
+    bufferingVideo = null
+  }
+  else if (event.type === 'timeupdate' && wasBuffering && video.readyState >= 3 && !video.seeking && video.currentTime !== bufferingAt) {
+    bufferingVideo = null
+  }
+  if (event.type === 'timeupdate' && wasBuffering === (bufferingVideo === video) && Date.now() - lastPlaybackRefresh < 5000)
+    return
+  lastPlaybackRefresh = Date.now()
+  void requestUpdate().catch(error => console.error('[MeguAnimes]', error))
+}
+
+// Capture also catches non-bubbling events from player elements created by SPA navigation.
+for (const event of [
+  'play',
+  'playing',
+  'pause',
+  'waiting',
+  'seeking',
+  'seeked',
+  'ended',
+  'ratechange',
+  'loadedmetadata',
+  'durationchange',
+  'emptied',
+  'timeupdate',
+])
+  document.addEventListener(event, onMediaEvent, true)
+
+presence.on('UpdateData', () => requestUpdate(true))
