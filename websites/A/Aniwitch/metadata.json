@@ -20,7 +20,5 @@
     "anime",
     "streaming",
     "community"
-  ],
-  "iframe": true,
-  "iFrameRegExp": ".*"
+  ]
 }
