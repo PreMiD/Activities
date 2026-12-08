@@ -84,7 +84,8 @@ function activeDocument(): { doc: Document, path: string } {
     try {
       const doc = frame.contentDocument
       const path = frame.contentWindow?.location.pathname
-      if (doc && path && path !== 'blank' && path !== '/')
+      // closed lightboxes keep their iframe in the DOM – only use frames that are actually visible
+      if (doc && path && path !== 'blank' && path !== '/' && frame.offsetParent !== null && frame.getClientRects().length > 0)
         return { doc, path }
     }
     catch {}
