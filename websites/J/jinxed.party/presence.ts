@@ -45,7 +45,7 @@ presence.on('UpdateData', async () => {
   const brewersMatch = pageText.match(/BREWERS\s+(\d+\/\d+)/i)
   const playersCount = brewersMatch?.[1] ?? null
 
-  const deckMatch = pageText.match(/GAME SETUP\s+([A-Z0-9 &'-]+)\s+CHANGE/i)
+  const deckMatch = pageText.match(/GAME SETUP[\r\n ]+([^\r\n]+)[\r\n ]+CHANGE/i)
   const deckName = deckMatch?.[1]
     ? formatTitleCase(deckMatch[1].trim())
     : null
