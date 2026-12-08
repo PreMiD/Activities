@@ -23,7 +23,7 @@ presence.on('UpdateData', async () => {
     prevUrl = document.location.href
   }
 
-  const rpc = await presence.getPageVariable<RpcData>('__RHYTHMAX_RPC')
+  const { __RHYTHMAX_RPC: rpc } = await presence.getPageVariable<{ __RHYTHMAX_RPC?: RpcData }>('__RHYTHMAX_RPC')
 
   if (!rpc || !rpc.title) {
     presence.clearActivity()
