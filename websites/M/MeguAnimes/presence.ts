@@ -11,7 +11,7 @@ const presence = new Presence({
   clientId: '1579971717844181026',
 })
 
-const logo = 'https://meguanime.com/favicon.png'
+const logo = 'https://i.imgur.com/GY3kDQ0.png'
 const browsingStarted = Math.floor(Date.now() / 1000)
 const frameLifetime = 15_000
 
