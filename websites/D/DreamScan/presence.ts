@@ -162,17 +162,27 @@ presence.on('UpdateData', async () => {
     presenceData.largeImageText = `${title} · ${domState.format || 'Scan HD'}`
 
     if (showButtons) {
-      const readerUrl = currentUrl.includes('/read/') ? currentUrl : ''
-      const mangaUrl = (domState.mangaUrl && domState.mangaUrl.includes('/manga/')) ? domState.mangaUrl : ''
+      let readerUrl = ''
+      if (currentUrl.includes('/read/'))
+        readerUrl = currentUrl
+      let mangaUrl = ''
+      if (domState.mangaUrl && domState.mangaUrl.includes('/manga/'))
+        mangaUrl = domState.mangaUrl
+
       if (readerUrl && mangaUrl && mangaUrl !== readerUrl) {
         presenceData.buttons = [
           { label: 'Lire ce chapitre', url: readerUrl },
           { label: 'Voir la fiche', url: mangaUrl },
         ]
       }
-      else if (readerUrl || mangaUrl) {
+      else if (readerUrl) {
         presenceData.buttons = [
-          { label: readerUrl ? 'Lire ce chapitre' : 'Voir la fiche', url: readerUrl || mangaUrl },
+          { label: 'Lire ce chapitre', url: readerUrl },
+        ]
+      }
+      else if (mangaUrl) {
+        presenceData.buttons = [
+          { label: 'Voir la fiche', url: mangaUrl },
         ]
       }
     }
@@ -187,9 +197,12 @@ presence.on('UpdateData', async () => {
     presenceData.largeImageText = `Fiche ${title} sur DreamScan`
 
     if (showButtons) {
-      const mangaUrl = (domState.mangaUrl && domState.mangaUrl.includes('/manga/'))
-        ? domState.mangaUrl
-        : (currentUrl.includes('/manga/') ? currentUrl : '')
+      let mangaUrl = ''
+      if (domState.mangaUrl && domState.mangaUrl.includes('/manga/'))
+        mangaUrl = domState.mangaUrl
+      else if (currentUrl.includes('/manga/'))
+        mangaUrl = currentUrl
+
       if (mangaUrl) {
         presenceData.buttons = [
           { label: 'Voir la fiche', url: mangaUrl },
