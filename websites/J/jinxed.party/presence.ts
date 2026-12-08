@@ -7,7 +7,7 @@ const presence = new Presence({
 const browsingTimestamp = Math.floor(Date.now() / 1000)
 
 enum ActivityAssets {
-  Logo = 'https://i.imgur.com/VVkkC8Z.png', // <--- WKLEJ SWÓJ LINK .PNG Z IMGURA
+  Logo = 'https://i.imgur.com/VVkkC8Z.png',
 }
 
 const AVAILABLE_MODES = [
@@ -29,7 +29,9 @@ function formatTitleCase(text: string): string {
 
 presence.on('UpdateData', async () => {
   const { hash, href } = document.location
-  const pageText = document.body.textContent || ''
+  // eslint-disable-next-line unicorn/prefer-dom-node-text-content
+  const pageText = document.body.innerText || ''
+  const lowerText = pageText.toLowerCase()
 
   const presenceData: PresenceData = {
     type: ActivityType.Playing,
@@ -43,13 +45,13 @@ presence.on('UpdateData', async () => {
   const brewersMatch = pageText.match(/BREWERS\s+(\d+\/\d+)/i)
   const playersCount = brewersMatch?.[1] ?? null
 
-  const deckMatch = pageText.match(/GAME SETUP\s*([A-Z0-9&'-]+)\s*CHANGE/i)
+  const deckMatch = pageText.match(/GAME SETUP\s+([A-Z0-9 &'-]+)\s+CHANGE/i)
   const deckName = deckMatch?.[1]
     ? formatTitleCase(deckMatch[1].trim())
     : null
 
   let gameMode: string | null = null
-  const modeSectionMatch = pageText.match(/Mode(?:NEW)?\s*([A-Z ]+)/i)
+  const modeSectionMatch = pageText.match(/Mode(?:NEW)?\s+([A-Z ]+)/i)
   if (modeSectionMatch?.[1]) {
     const firstLine = modeSectionMatch[1].trim().split('\n')[0] ?? ''
     const candidate = firstLine.trim().toUpperCase()
@@ -63,7 +65,8 @@ presence.on('UpdateData', async () => {
     ? `Round ${roundMatch[1]}/${roundMatch[2]}`
     : null
 
-  if (pageText.includes('START BREWING') || pageText.includes('GAME SETUP')) {
+  if (lowerText.includes('start brewing') || lowerText.includes('game setup')) {
+    // 1. Poczekalnia (Lobby)
     presenceData.details = roomCode
       ? `In lobby • Room ${roomCode}`
       : 'In a game lobby'
@@ -83,7 +86,8 @@ presence.on('UpdateData', async () => {
       { label: 'Join Room', url: href },
     ]
   }
-  else if (pageText.includes('FINAL STANDINGS') || pageText.includes('GAME OVER') || pageText.includes('BREW OF THE GAME')) {
+  else if (lowerText.includes('final standings') || lowerText.includes('game over') || lowerText.includes('brew of the game')) {
+    // 2. Ekran końca gry
     presenceData.details = roomCode
       ? `Game over • Room ${roomCode}`
       : 'Game over'
@@ -100,7 +104,8 @@ presence.on('UpdateData', async () => {
       ]
     }
   }
-  else if (pageText.includes('BEST BREWS') || pageText.includes('LEADERBOARD')) {
+  else if (lowerText.includes('best brews') || lowerText.includes('leaderboard') || lowerText.includes('next round')) {
+    // 3. Ekran wyników po pojedynczej rundzie
     const headerParts: string[] = []
     if (roundText)
       headerParts.push(roundText)
@@ -118,7 +123,8 @@ presence.on('UpdateData', async () => {
       ]
     }
   }
-  else if (roundText || pageText.includes('Type an answer and hit Brew')) {
+  else if (roundText || lowerText.includes('type an answer') || lowerText.includes('hit brew')) {
+    // 4. Aktywna runda — wpisywanie odpowiedzi
     const headerParts: string[] = []
     if (roundText)
       headerParts.push(roundText)
@@ -137,21 +143,30 @@ presence.on('UpdateData', async () => {
     }
   }
   else if (
-    pageText.includes('DAILY BREW')
-    && !pageText.includes('CREATE ROOM')
-    && !pageText.includes('JOIN ROOM')
-    && !pageText.includes('PLAY')
+    lowerText.includes('daily brew')
+    && !lowerText.includes('create room')
+    && !lowerText.includes('join room')
+    && !lowerText.includes('play')
   ) {
+    // 5. Tryb solo Daily Brew
     presenceData.details = 'Playing Daily Brew'
     presenceData.state = 'Daily solo challenge'
   }
-  else if (roomCode || pageText.includes('LEAVE')) {
+  else if (roomCode || lowerText.includes('leave')) {
+    // 6. Pozostałe ekrany w pokoju
     presenceData.details = roomCode
       ? `In room ${roomCode}`
       : 'In a game room'
     presenceData.state = 'Playing Jinxed.party'
+
+    if (roomCode) {
+      presenceData.buttons = [
+        { label: 'Join Room', url: href },
+      ]
+    }
   }
   else {
+    // 7. Menu główne
     presenceData.details = 'Browsing the main menu'
     presenceData.state = 'Jinxed.party'
   }
