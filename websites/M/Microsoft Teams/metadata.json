@@ -19,7 +19,7 @@
     "teams.microsoft.com",
     "teams.cloud.microsoft"
   ],
-  "regExp": "^https?://teams\\.(?:live\\.com|microsoft\\.com|cloud\\.microsoft)/",
+  "regExp": "^https?[:][/][/]teams[.](?:live[.]com|microsoft[.]com|cloud[.]microsoft)[/]",
   "version": "1.3.0",
   "logo": "https://raw.githubusercontent.com/OI1ver/Activities/737c2679ac229e46cdf39c56c5fc28529f45230a/teams-logo.png",
   "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/M/Microsoft%20Teams/assets/thumbnail.png",
