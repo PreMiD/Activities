@@ -12,9 +12,9 @@
   },
   "url": "bunbongonvl.online",
   "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*bunbongonvl[.]online[/]",
-  "version": "1.0.0",
-  "logo": "https://files.catbox.moe/p5rvgo.png",
-  "thumbnail": "https://files.catbox.moe/854obg.png",
+  "version": "1.0.1",
+  "logo": "https://cdn.rcd.gg/PreMiD/websites/A/AnimeVault/assets/logo.png",
+  "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/A/AnimeVault/assets/thumbnail.png",
   "color": "#060810",
   "category": "anime",
   "tags": [

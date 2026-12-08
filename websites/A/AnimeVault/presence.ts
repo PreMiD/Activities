@@ -5,7 +5,7 @@ const presence = new Presence({
 })
 
 enum ActivityAssets {
-  Logo = 'https://files.catbox.moe/p5rvgo.png',
+  Logo = 'https://cdn.rcd.gg/PreMiD/websites/A/AnimeVault/assets/logo.png',
 }
 
 const browsingTimestamp = Math.floor(Date.now() / 1000)
@@ -145,7 +145,9 @@ function getMovieCover(candidate: ThumbCandidate | null): Blob | string {
 
         const rawBlob = await res.blob()
         const finalBlob = (await toSquareCoverBlob(rawBlob))
-          || (rawBlob.type.startsWith('image/') ? rawBlob : null)
+          || (rawBlob.type.startsWith('image/')
+            ? rawBlob
+            : null)
 
         if (finalBlob) {
           cacheCoverBlob(url, finalBlob)
@@ -216,7 +218,9 @@ function cleanDiscordString(text: string | null | undefined, fallback: string): 
   const trimmed = text.trim()
   if (trimmed.length < 2)
     return fallback
-  return trimmed.length > 128 ? `${trimmed.slice(0, 125)}...` : trimmed
+  return trimmed.length > 128
+    ? `${trimmed.slice(0, 125)}...`
+    : trimmed
 }
 
 function parseMovieHeading(heading: string, defaultTitle: string): { movieName: string, episodeStr: string } {
@@ -262,7 +266,9 @@ presence.on('UpdateData', async () => {
     presenceData.startTimestamp = browsingTimestamp
   }
 
-  const pageFirstTitle = document.title ? (document.title.split('-')[0]?.trim() ?? '') : ''
+  const pageFirstTitle = document.title
+    ? (document.title.split('-')[0]?.trim() ?? '')
+    : ''
 
   switch (true) {
     case pathname.startsWith('/xem/'): {
