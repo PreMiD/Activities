@@ -1,4 +1,4 @@
-import { ActivityType } from 'premid'
+import { ActivityType, getTimestamps } from 'premid'
 
 const presence = new Presence({
   clientId: '1579961463437656188',
@@ -9,18 +9,7 @@ const browsingTimestamp = Math.floor(Date.now() / 1000)
 enum ActivityAssets {
   Logo = 'https://i.imgur.com/OuuQuRL.png',
   Play = 'https://i.imgur.com/OuuQuRL.png',
-  Pause = '',
 }
-
-let video = {
-  duration: 0,
-  currentTime: 0,
-  paused: true,
-}
-
-presence.on('iFrameData', (data: { duration: number; currentTime: number; paused: boolean }) => {
-  video = data
-})
 
 presence.on('UpdateData', async () => {
   const { hash, href } = document.location
@@ -31,40 +20,44 @@ presence.on('UpdateData', async () => {
     startTimestamp: browsingTimestamp,
   }
 
-  // Clean up browser tab title (e.g., "Solo Leveling Episode 1 - AniWitch" -> "Solo Leveling")
-  const cleanTabTitle = document.title
+  const rawTitle = document.title
     .replace(/^Watch\s+/i, '')
-    .replace(/\s*Episode\s*\d+.*$/i, '')
-    .replace(/\s*[-|•]\s*AniWitch.*$/i, '')
-    .trim()
+    .split(/\s*[-|•]\s*AniWitch/i)[0]
+    ?.trim() ?? ''
+  const cleanTabTitle = rawTitle.replace(/\s+Episode\s+\d.*$/i, '').trim()
 
-  // 1. Watching an Anime Episode (e.g., #/native/195539/1)
   if (hash.startsWith('#/native/')) {
-    const parts = hash.split('/') // ["#", "native", "195539", "1"]
+    const parts = hash.split('/')
     const episodeNum = parts[3]
 
     const headingTitle = document.querySelector('#np-title')?.textContent?.trim()
-    const animeTitle = (headingTitle && headingTitle !== 'AniWitch')
-      ? headingTitle
-      : (cleanTabTitle && cleanTabTitle !== 'AniWitch — anime streaming, tracking and your own list' ? cleanTabTitle : 'Watching Anime')
+    let animeTitle = 'Watching Anime'
+    if (headingTitle && headingTitle !== 'AniWitch') {
+      animeTitle = headingTitle
+    }
+    else if (
+      cleanTabTitle
+      && cleanTabTitle !== 'AniWitch — anime streaming, tracking and your own list'
+    ) {
+      animeTitle = cleanTabTitle
+    }
 
     presenceData.details = animeTitle
-    presenceData.state = episodeNum ? `Episode ${episodeNum}` : 'Watching an episode'
+    presenceData.state = episodeNum
+      ? `Episode ${episodeNum}`
+      : 'Watching an episode'
 
-    // Check if video is playing directly on page or inside an iframe
     const directVideo = document.querySelector<HTMLVideoElement>('video')
-    const currentVideo = directVideo && !Number.isNaN(directVideo.duration)
-      ? { duration: directVideo.duration, currentTime: directVideo.currentTime, paused: directVideo.paused }
-      : video
+    if (directVideo && !Number.isNaN(directVideo.duration) && directVideo.duration > 0) {
+      presenceData.smallImageText = directVideo.paused
+        ? 'Paused'
+        : 'Playing'
 
-    if (currentVideo.duration > 0) {
-      presenceData.smallImageKey = currentVideo.paused ? ActivityAssets.Pause : ActivityAssets.Play
-      presenceData.smallImageText = currentVideo.paused ? 'Paused' : 'Playing'
-
-      if (!currentVideo.paused) {
-        ;[presenceData.startTimestamp, presenceData.endTimestamp] = presence.getTimestamps(
-          Math.floor(currentVideo.currentTime),
-          Math.floor(currentVideo.duration),
+      if (!directVideo.paused) {
+        presenceData.smallImageKey = ActivityAssets.Play
+        ;[presenceData.startTimestamp, presenceData.endTimestamp] = getTimestamps(
+          Math.floor(directVideo.currentTime),
+          Math.floor(directVideo.duration),
         )
       }
       else {
@@ -80,20 +73,23 @@ presence.on('UpdateData', async () => {
       },
     ]
   }
-  // 2. Community (e.g., #/community)
   else if (hash.startsWith('#/community')) {
     presenceData.details = 'Browsing Community'
     presenceData.state = 'Reading posts & discussions'
   }
-  // 3. Watch Together (e.g., #/watch-together or #/watch2gether)
   else if (hash.startsWith('#/watch-together') || hash.startsWith('#/watch2gether')) {
     presenceData.details = 'In a Watch Together room'
     presenceData.state = 'Watching with friends'
   }
-  // 4. User Profile (e.g., #/profile/me or #/profile/username)
   else if (hash.startsWith('#/profile/')) {
-    const parts = hash.split('/') // ["#", "profile", "me"]
-    const slug = decodeURIComponent(parts[2] || '').trim()
+    const parts = hash.split('/')
+    const rawSlug = parts[2] || ''
+    let slug = rawSlug.trim()
+    try {
+      slug = decodeURIComponent(rawSlug).trim()
+    }
+    catch {}
+
     const profileHeading = document.querySelector('h1, h2')?.textContent?.trim()
 
     if (slug.toLowerCase() === 'me') {
@@ -102,8 +98,12 @@ presence.on('UpdateData', async () => {
         presenceData.state = profileHeading
     }
     else {
-      const displayName = (profileHeading && profileHeading !== 'AniWitch') ? profileHeading : slug
-      presenceData.details = displayName ? `Viewing ${displayName}'s profile` : 'Viewing a profile'
+      const displayName = profileHeading && profileHeading !== 'AniWitch'
+        ? profileHeading
+        : slug
+      presenceData.details = displayName
+        ? `Viewing ${displayName}'s profile`
+        : 'Viewing a profile'
       presenceData.buttons = [
         {
           label: 'View Profile',
@@ -112,7 +112,6 @@ presence.on('UpdateData', async () => {
       ]
     }
   }
-  // 5. Default Home / Browsing
   else {
     presenceData.details = 'Browsing AniWitch'
   }
