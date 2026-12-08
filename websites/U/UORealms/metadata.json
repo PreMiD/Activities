@@ -1,0 +1,71 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "id": "195696024763760640",
+    "name": "_chernabog"
+  },
+  "service": "UORealms",
+  "description": {
+    "en": "Classic PC games, BBS door games, Commodore and console games you play right in your browser, our own Ultima Online servers and a gaming community."
+  },
+  "url": [
+    "uorealms.com",
+    "account.uorealms.com"
+  ],
+  "regExp": "^https?[:][/][/](account[.])?uorealms[.]com[/]",
+  "version": "1.0.0",
+  "logo": "https://i.imgur.com/onRW0Xh.png",
+  "thumbnail": "https://i.imgur.com/Mkfah5k.png",
+  "color": "#E3C56A",
+  "category": "games",
+  "tags": [
+    "retro",
+    "dos",
+    "door",
+    "bbs",
+    "ultima-online",
+    "ultima",
+    "browser-games",
+    "game-servers",
+    "dnd"
+  ],
+  "settings": [
+    {
+      "id": "privacy",
+      "title": "Privacy Mode",
+      "icon": "fad fa-user-secret",
+      "value": false,
+      "description": "Do not show which game you are playing or which page you are on."
+    },
+    {
+      "id": "gameAsName",
+      "if": {
+        "privacy": false
+      },
+      "title": "Show Game as Activity Name",
+      "icon": "fad fa-user-edit",
+      "value": true,
+      "description": "Show \"Playing <game>\" instead of \"Playing UORealms\" (on by default)."
+    },
+    {
+      "id": "buttons",
+      "if": {
+        "privacy": false
+      },
+      "title": "Show Buttons",
+      "icon": "fas fa-compress-arrows-alt",
+      "value": true
+    },
+    {
+      "id": "radio",
+      "if": {
+        "privacy": false
+      },
+      "title": "Show UORadio",
+      "icon": "fas fa-radio",
+      "value": true,
+      "description": "Show the song you are listening to on UORadio when you are not playing a game."
+    }
+  ]
+}
