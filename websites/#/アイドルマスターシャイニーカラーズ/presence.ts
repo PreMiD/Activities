@@ -22,7 +22,7 @@ presence.on('iFrameData', (data: unknown) => {
 
 presence.on('UpdateData', async () => {
   if (!logo && !logoRequest) {
-    logoRequest = fetch('https://i.imgur.com/FZIYZxz.png')
+    logoRequest = fetch('https://cdn.rcd.gg/PreMiD/websites/%23/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E3%83%9E%E3%82%B9%E3%82%BF%E3%83%BC%E3%82%B7%E3%83%A3%E3%82%A4%E3%83%8B%E3%83%BC%E3%82%AB%E3%83%A9%E3%83%BC%E3%82%BA/assets/logo.png')
       .then(async (response) => {
         if (!response.ok)
           throw new Error(`HTTP ${response.status}`)
