@@ -8,7 +8,7 @@ const browsingTimestamp = Math.floor(Date.now() / 1000)
 
 enum ActivityAssets {
   Logo = 'https://i.imgur.com/jRFhcEe.png',
-  Play = 'https://i.imgur.com/jRFhcEe.png',
+  Play = '',
 }
 
 presence.on('UpdateData', async () => {
