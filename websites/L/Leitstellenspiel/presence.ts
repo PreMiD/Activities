@@ -77,7 +77,9 @@ function text(sel: string, root: Document = document): string {
 
 /** Missions and stations open in the game's lightbox (same-origin iframe) – use the topmost one if present. */
 function activeDocument(): { doc: Document, path: string } {
-  const frames = [...document.querySelectorAll<HTMLIFrameElement>('#lightbox_box iframe, iframe[id^="lightbox_iframe"]')]
+  const frames = [
+    ...document.querySelectorAll<HTMLIFrameElement>('#lightbox_box iframe, iframe[id^="lightbox_iframe"]'),
+  ]
   for (const frame of frames.reverse()) {
     try {
       const doc = frame.contentDocument
@@ -109,7 +111,9 @@ presence.on('UpdateData', async () => {
   const t = strings
 
   userId ??= await presence.getPageVariable<{ user_id?: number }>('user_id')
-    .then(v => (typeof v?.user_id === 'number' ? v.user_id : null))
+    .then(v => (typeof v?.user_id === 'number'
+      ? v.user_id
+      : null))
     .catch(() => null)
 
   const presenceData: PresenceData = {
@@ -273,7 +277,9 @@ presence.on('UpdateData', async () => {
     delete presenceData.startTimestamp
 
   if (showButtons && !privacy) {
-    presenceData.buttons = [{ label: t.buttonViewGame, url: GAME }]
+    presenceData.buttons = [
+      { label: t.buttonViewGame, url: GAME },
+    ]
     if (userId)
       presenceData.buttons.push({ label: t.buttonViewProfile, url: `${GAME}/profile/${userId}` })
   }
@@ -281,13 +287,24 @@ presence.on('UpdateData', async () => {
   // Dispatch center: rotate open missions · alliance missions · credits
   if (dispatchPage && showSlideshow && showStats && !privacy && document.querySelector('#mission_list')) {
     const slides: [string, string][] = [
-      ['open', t.openMissions.replace('{0}', `${openMissions}`)],
-      ['alliance', t.allianceMissions.replace('{0}', `${allianceMissions}`)],
+      [
+        'open',
+        t.openMissions.replace('{0}', `${openMissions}`),
+      ],
+      [
+        'alliance',
+        t.allianceMissions.replace('{0}', `${allianceMissions}`),
+      ],
     ]
-    if (credits)
-      slides.push(['credits', t.credit.replace('{0}', credits)])
-    else
+    if (credits) {
+      slides.push([
+        'credits',
+        t.credit.replace('{0}', credits),
+      ])
+    }
+    else {
       slideshow.deleteSlide('credits')
+    }
     for (const [id, state] of slides)
       slideshow.addSlide(id, { ...presenceData, state }, 5000)
     presence.setActivity(slideshow)
