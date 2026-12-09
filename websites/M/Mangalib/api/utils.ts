@@ -57,3 +57,21 @@ export function assurePd(src: string | null | undefined, siteId: SiteId): string
     src += `${pdPrefix}${'a'.repeat(256 - src.length - pdPrefix.length + 1)}`
   return src
 }
+
+export async function webmToWebp(url: string) {
+  const video = document.createElement('video')
+  video.crossOrigin = 'anonymous'
+  video.src = url
+
+  await new Promise((resolve, reject) => Object.assign(video, {
+    onloadeddata: resolve,
+    onerror: reject,
+  }))
+  video.currentTime = 0.5
+  await new Promise(resolve => (video.onseeked = resolve))
+
+  const canvas = new OffscreenCanvas(video.videoWidth, video.videoHeight)
+  canvas.getContext('2d')?.drawImage(video, 0, 0)
+
+  return canvas.convertToBlob({ type: 'image/webp' })
+}
