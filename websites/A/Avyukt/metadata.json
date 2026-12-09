@@ -18,9 +18,9 @@
     "kino.vishaljadhav.me"
   ],
   "regExp": "^https?[:][/][/](([a-z0-9-]+[.])*vishaljadhav[.]me|vishy[.]dino[.]icu|kino[.]foo[.]ng)[/]",
-  "version": "1.1.0",
-  "logo": "https://i.postimg.cc/zGHptPYD/image.png",
-  "thumbnail": "https://i.postimg.cc/FKQbPrx3/image.png",
+  "version": "1.1.1",
+  "logo": "https://cdn.rcd.gg/PreMiD/websites/A/Avyukt/assets/logo.png",
+  "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/A/Avyukt/assets/thumbnail.png",
   "color": "#0d0069",
   "category": "other",
   "tags": [

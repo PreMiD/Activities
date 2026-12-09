@@ -8,16 +8,16 @@ const presence = new Presence({
 const browsingTimestamp = Math.floor(Date.now() / 1000)
 
 enum ActivityAssets {
-  Logo = 'https://i.postimg.cc/zGHptPYD/image.png',
+  Logo = 'https://cdn.rcd.gg/PreMiD/websites/A/Avyukt/assets/logo.png',
 }
 
 // Each surface gets its own icon instead of sharing the music app's logo.
 const siteLogos: Record<string, string> = {
-  'vishaljadhav.me': 'https://files.catbox.moe/wa4nvo.png',
-  'vishy.dino.icu': 'https://files.catbox.moe/wa4nvo.png',
-  'toolbox.vishaljadhav.me': 'https://files.catbox.moe/bhox8u.png',
-  'kino.foo.ng': 'https://files.catbox.moe/vmwoqb.png',
-  'kino.vishaljadhav.me': 'https://files.catbox.moe/vmwoqb.png',
+  'vishaljadhav.me': 'https://cdn.rcd.gg/PreMiD/websites/A/Avyukt/assets/0.png',
+  'vishy.dino.icu': 'https://cdn.rcd.gg/PreMiD/websites/A/Avyukt/assets/0.png',
+  'toolbox.vishaljadhav.me': 'https://cdn.rcd.gg/PreMiD/websites/A/Avyukt/assets/1.png',
+  'kino.foo.ng': 'https://cdn.rcd.gg/PreMiD/websites/A/Avyukt/assets/2.png',
+  'kino.vishaljadhav.me': 'https://cdn.rcd.gg/PreMiD/websites/A/Avyukt/assets/2.png',
 }
 
 function logoFor(host: string): string {
