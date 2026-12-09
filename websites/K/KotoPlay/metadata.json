@@ -1,0 +1,66 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "name": "adamtsumagami",
+    "id": "621267673749389322"
+  },
+  "service": "KotoPlay",
+  "altnames": [
+    "Anikoto"
+  ],
+  "description": {
+    "en": "Watch anime online for free in HD. Stream subbed and dubbed anime, follow airing schedules, and watch with friends."
+  },
+  "url": [
+    "kotoplay.to",
+    "kotoplay.tv"
+  ],
+  "regExp": "^https?[:][/][/](www[.])?kotoplay[.](to|tv)[/]",
+  "version": "1.0.0",
+  "logo": "https://i.imgur.com/v30279A.png",
+  "thumbnail": "https://i.imgur.com/kKVQqJl.jpeg",
+  "color": "#0f0f0f",
+  "category": "anime",
+  "tags": [
+    "anime",
+    "streaming",
+    "video",
+    "media"
+  ],
+  "iframe": true,
+  "iFrameRegExp": "^https?[:][/][/]([^/]+[.])?(megaplay[.]buzz|megacloud[.][^/]+|vidwish[.]live|vidstream[.][^/]+)[/]",
+  "settings": [
+    {
+      "id": "lang",
+      "multiLanguage": true
+    },
+    {
+      "id": "privacy",
+      "title": "Privacy Mode",
+      "description": "Hide anime titles, episode details, and buttons.",
+      "icon": "fad fa-user-secret",
+      "value": false
+    },
+    {
+      "id": "showButtons",
+      "title": "Show Buttons",
+      "description": "Display Watch Episode and MAL/AniList buttons.",
+      "icon": "fad fa-link",
+      "value": true,
+      "if": {
+        "privacy": false
+      }
+    },
+    {
+      "id": "showTimer",
+      "title": "Show Timer",
+      "description": "Show elapsed browsing time or playback progress.",
+      "icon": "fad fa-stopwatch",
+      "value": true,
+      "if": {
+        "privacy": false
+      }
+    }
+  ]
+}
