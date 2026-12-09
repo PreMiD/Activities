@@ -1,4 +1,5 @@
 import { franc } from 'franc-min'
+import { Assets } from 'premid'
 
 const presence = new Presence({
   clientId: '1326893434073776181',
@@ -9,6 +10,7 @@ async function getStrings() {
       talkingWithAI: 'claude.talkingWithAI',
       aiResponding: 'claude.aiResponding',
       conversationStats: 'claude.conversationStats',
+      search: 'general.search',
       startNewConversation: 'claude.startNewConversation',
       thinkingOfPrompt: 'claude.thinkingOfPrompt',
     },
@@ -40,27 +42,34 @@ presence.on('UpdateData', async () => {
     largeImageKey: ActivityAssets.Logo,
     startTimestamp: browsingTimestamp,
   }
-  const messageElements = Array.from(
-    document.querySelectorAll(
-      'div[class*="font-user-message"],div[class*="font-claude-response"]',
-    ),
+  const userMessages = document.querySelectorAll('[data-testid="user-message"]')
+  const isTalking = document.querySelector(
+    '[data-testid="assistant-message"][data-is-streaming="true"]',
   )
-  const isTalking = messageElements
-    .at(-1)
-    ?.parentElement
-    ?.getAttribute('data-is-streaming') === 'true'
+  const isTyping = document.querySelector(
+    '[data-testid="chat-input"]:not([data-doc-empty="true"])',
+  )
 
   let wordCount = 0
-  for (const element of messageElements) {
+  for (const element of userMessages) {
     const text = element.textContent
       ?.replace(/\n/g, ' ')
       ?.trim()
+    if (!text)
+      continue
     wordCount += Array.from(
-      new Intl.Segmenter(franc(text), { granularity: 'word' }).segment(text!),
+      new Intl.Segmenter(franc(text), { granularity: 'word' }).segment(text),
     ).filter(segment => segment.isWordLike).length
   }
 
-  if (pathname.split('/')[1] === 'chat') {
+  if (document.querySelector(
+    '[role="dialog"][data-command-palette][data-open] textarea[role="combobox"]',
+  )) {
+    presenceData.details = strings.search
+    presenceData.smallImageKey = Assets.Search
+    presenceData.smallImageText = strings.search
+  }
+  else if (pathname.split('/')[1] === 'chat') {
     // check if the document title is the default title. If so, get the chat title from the UI. Otherwise, get it from the document title
     if (document.title === 'Claude' && showTitle) {
       presenceData.details = document.querySelector(
@@ -72,18 +81,19 @@ presence.on('UpdateData', async () => {
         ? document.title.replace(' - Claude', '')?.trim()
         : strings.talkingWithAI
     }
-    presenceData.state = isTalking
-      ? strings.aiResponding
-      : strings.conversationStats
-          .replace(
-            '{0}',
-            `${Number(
-              document.querySelectorAll('div[class*="font-user-message"]')
-                .length,
-            )}`,
-          )
-          .replace('{1}', `${wordCount}`)
-    presenceData.smallImageKey = isTalking ? ActivityAssets.Talking : null
+    if (isTalking) {
+      presenceData.state = strings.aiResponding
+      presenceData.smallImageKey = ActivityAssets.Talking
+    }
+    else if (isTyping) {
+      presenceData.state = strings.thinkingOfPrompt
+      presenceData.smallImageKey = Assets.Writing
+    }
+    else {
+      presenceData.state = strings.conversationStats
+        .replace('{0}', `${userMessages.length}`)
+        .replace('{1}', `${wordCount}`)
+    }
   }
   else {
     presenceData.details = strings.startNewConversation

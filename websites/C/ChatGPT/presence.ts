@@ -50,11 +50,32 @@ const browsingTimestamp = Math.floor(Date.now() / 1000)
 function isTypingPrompt(): boolean {
   const editors = document.querySelectorAll('#prompt-textarea, div.ProseMirror[contenteditable]')
   for (const editor of editors) {
-    const text = editor instanceof HTMLTextAreaElement ? editor.value : (editor.textContent ?? '')
+    const text = editor instanceof HTMLTextAreaElement
+      ? editor.value
+      : (editor.textContent ?? '')
     if (text.replace(/\u200B/g, '').trim().length > 0)
       return true
   }
   return false
+}
+
+// The model switcher can show only the response mode (e.g. "Instant" or "即時")
+// instead of a model name, so only labels that look like a model name are used.
+// Anything else falls back to the generic "AI" string.
+function toModelName(label: string | null | undefined): string | undefined {
+  const name = label?.replace(/\s+/g, ' ').trim()
+  return name && /^(?:ChatGPT|GPT[-‑ ]?\d|o\d)/i.test(name)
+    ? name
+    : undefined
+}
+
+function countWords(text: string | null | undefined): number {
+  const trimmed = text?.trim()
+  return trimmed
+    ? Array.from(
+      new Intl.Segmenter(undefined, { granularity: 'word' }).segment(trimmed),
+    ).filter(segment => segment.isWordLike).length
+    : 0
 }
 
 enum ActivityAssets {
@@ -80,39 +101,45 @@ presence.on('UpdateData', async () => {
   const isTalking = document.querySelector(
     'button[data-testid=stop-button], button[aria-label="Stop responding"], button[aria-label="Stop"], button[aria-label="停止"]',
   )
-  const searchDialog = [...document.querySelectorAll('[role=dialog]')].find((dialog) => {
+  const searchDialog = [
+    ...document.querySelectorAll('[role=dialog]'),
+  ].find((dialog) => {
     const heading = dialog.querySelector('h1, h2, h3')?.textContent?.trim()
     const placeholder = dialog.querySelector('input')?.placeholder
     return (heading === 'グローバル検索' || heading === 'Global search')
       && (placeholder === '検索...' || placeholder === '検索…' || placeholder === 'Search...' || placeholder === 'Search…')
   })
-  let gptName = document.querySelector('button[data-testid=model-switcher-dropdown-button]')?.textContent?.trim()
-    ?? [...document.querySelectorAll('span')]
-      .find(span => span.children.length === 0 && /^GPT-[\w.]+(?: [\w.]+)?/.test(span.textContent?.trim() ?? ''))
-      ?.textContent
-      ?.trim()
-      .match(/^GPT-[\w.]+(?: [\w.]+)?/)?.[0]
+  let gptName = toModelName(document.querySelector('button[data-testid=model-switcher-dropdown-button]')?.textContent)
   const setChatSmallImage = () => {
     if (isTalking) {
       presenceData.smallImageKey = ActivityAssets.Talking
-      presenceData.smallImageText = showGPTName ? strings.aiResponding.replace('{0}', gptName ?? strings.ai) : strings.aiResponding.replace('{0}', strings.ai)
+      presenceData.smallImageText = showGPTName
+        ? strings.aiResponding.replace('{0}', gptName ?? strings.ai)
+        : strings.aiResponding.replace('{0}', strings.ai)
     }
     else if (isTypingPrompt()) {
       presenceData.smallImageKey = Assets.Writing
       presenceData.smallImageText = strings.thinkingOfPrompt
     }
   }
-  let wordCount = 0
-  for (const element of document.querySelectorAll(
-    '[data-conversation-role="user"],[data-conversation-role="assistant"]',
-  )) {
-    const text = (element.closest('div.group')?.textContent ?? element.textContent)
-      ?.replace(/, |,\n|,|\. |\./g, ' ')
-      // eslint-disable-next-line regexp/no-dupe-disjunctions
-      .replace(/\d*|[/', ]/g, '')
-    if (text) {
-      wordCount += text.split(' ').slice(2, text.split(' ').length).length
+  const userMessages = document.querySelectorAll(
+    '[data-conversation-role="user"] + [class~="group/user-message"]',
+  )
+  const wordCount = Array.from(userMessages).reduce(
+    (count, message) => count + countWords(message.textContent),
+    0,
+  )
+  const chatState = () => {
+    if (isTalking) {
+      return showGPTName
+        ? strings.aiResponding.replace('{0}', gptName ?? strings.ai)
+        : strings.aiResponding.replace('{0}', strings.ai)
     }
+    if (isTypingPrompt())
+      return strings.thinkingOfPrompt
+    return strings.conversationStats
+      .replace('{0}', `${userMessages.length}`)
+      .replace('{1}', `${wordCount}`)
   }
 
   if (searchDialog) {
@@ -129,7 +156,9 @@ presence.on('UpdateData', async () => {
   }
   else if (pathname.split('/')[1] === 'settings') {
     presenceData.details = strings.settings
-    presenceData.state = [...document.querySelectorAll('h1')].find(h1 => !h1.closest('nav'))?.textContent?.trim()
+    presenceData.state = [
+      ...document.querySelectorAll('h1'),
+    ].find(h1 => !h1.closest('nav'))?.textContent?.trim()
   }
   else if (pathname.split('/')[1] === 'c' || pathname.split('/')[1] === 'uc') {
     const chatPrivacy = new PrivacyUI(pathname.split('/')[2]!)
@@ -147,23 +176,11 @@ presence.on('UpdateData', async () => {
             : strings.talkingWithAI.replace('{0}', strings.ai))
     }
 
-    presenceData.state = isTalking
-      ? (showGPTName
-          ? strings.aiResponding.replace('{0}', gptName ?? strings.ai)
-          : strings.aiResponding.replace('{0}', strings.ai))
-      : strings.conversationStats
-          .replace(
-            '{0}',
-            `${Number(
-              document.querySelectorAll('[data-conversation-role="user"]')
-                .length,
-            )}`,
-          )
-          .replace('{1}', `${wordCount}`)
+    presenceData.state = chatState()
     setChatSmallImage()
   }
   else if (pathname.split('/')[1] === 'g') {
-    gptName = document.querySelector('div[data-testid=undefined-button]')?.textContent?.trim()
+    gptName = document.querySelector('div[data-testid=undefined-button]')?.textContent?.trim() || undefined
     presenceData.details = strings.startNewConversation
     presenceData.state = strings.thinkingOfPrompt
 
@@ -180,19 +197,7 @@ presence.on('UpdateData', async () => {
           : strings.talkingWithAI.replace('{0}', strings.ai)
       }
 
-      presenceData.state = isTalking
-        ? (showGPTName
-            ? strings.aiResponding.replace('{0}', gptName ?? strings.ai)
-            : strings.aiResponding.replace('{0}', strings.ai))
-        : strings.conversationStats
-            .replace(
-              '{0}',
-              `${Number(
-                document.querySelectorAll('[data-conversation-role="user"]')
-                  .length,
-              )}`,
-            )
-            .replace('{1}', `${wordCount}`)
+      presenceData.state = chatState()
       setChatSmallImage()
     }
   }
@@ -210,7 +215,7 @@ presence.on('UpdateData', async () => {
         : null
     }
   }
-  else if (document.location.search.includes('?temporary-chat=true')) {
+  else if (new URLSearchParams(document.location.search).get('temporary-chat') === 'true') {
     if (document.querySelector('h1[data-testid=temporary-chat-label]')) {
       presenceData.details = strings.startNewConversationInTemporaryChat
       presenceData.state = strings.thinkingOfPrompt
@@ -219,19 +224,7 @@ presence.on('UpdateData', async () => {
       presenceData.details = (showGPTName
         ? strings.talkingWithAIInTemporaryChat.replace('{0}', gptName ?? strings.ai)
         : strings.talkingWithAIInTemporaryChat.replace('{0}', strings.ai))
-      presenceData.state = isTalking
-        ? (showGPTName
-            ? strings.aiResponding.replace('{0}', gptName ?? strings.ai)
-            : strings.aiResponding.replace('{0}', strings.ai))
-        : strings.conversationStats
-            .replace(
-              '{0}',
-              `${Number(
-                document.querySelectorAll('[data-conversation-role="user"]')
-                  .length,
-              )}`,
-            )
-            .replace('{1}', `${wordCount}`)
+      presenceData.state = chatState()
       setChatSmallImage()
     }
   }
@@ -241,30 +234,26 @@ presence.on('UpdateData', async () => {
       : (showGPTName
           ? strings.talkingWithAIInSharedChat.replace('{0}', gptName ?? strings.ai)
           : strings.talkingWithAIInSharedChat.replace('{0}', strings.ai))
-    presenceData.state = strings.conversationStats
-      .replace(
-        '{0}',
-        `${Number(
-          document.querySelectorAll('[data-conversation-role="user"]')
-            .length,
-        )}`,
-      )
-      .replace('{1}', `${wordCount}`)
+    presenceData.state = chatState()
     setChatSmallImage()
   }
   else if (pathname.split('/')[1] === 'library') {
     const titleBar = document.querySelector('div[data-testid="modal-image-gen-lightbox"]')
-    presenceData.details = titleBar
-      ? strings.viewingImage.replace('{0}', document.querySelector('div[data-testid="modal-image-gen-lightbox"] h2.text-token-text-primary')!.textContent!)
-      : strings.viewingLibrary
-    presenceData.state = titleBar
-      ? document.querySelector('div[data-testid="modal-image-gen-lightbox"] span.text-token-text-secondary')?.textContent
-      : ''
+    const imageName = titleBar?.querySelector('h2.text-token-text-primary')?.textContent?.trim()
+    if (titleBar && showTitle && imageName) {
+      presenceData.details = strings.viewingImage.replace('{0}', imageName)
+      presenceData.state = titleBar.querySelector('span.text-token-text-secondary')?.textContent
+    }
+    else {
+      presenceData.details = strings.viewingLibrary
+    }
   }
   else if (pathname.split('/')[1] === 'plugins') {
     if (pathname.startsWith('/plugins/plugin_connector_')) {
       presenceData.details = strings.viewingPlugin
-      presenceData.state = [...document.querySelectorAll('h1')].find(h1 => !h1.closest('nav'))?.textContent?.trim()
+      presenceData.state = [
+        ...document.querySelectorAll('h1'),
+      ].find(h1 => !h1.closest('nav'))?.textContent?.trim()
     }
     else {
       presenceData.details = strings.viewingPlugins
@@ -307,7 +296,7 @@ presence.on('UpdateData', async () => {
   }
   else if (pathname.split('/')[1] === 'u') {
     presenceData.details = strings.viewingProfile
-    if (document.title.includes(' | '))
+    if (showTitle && document.title.includes(' | '))
       presenceData.state = document.title.split(' | ')[0]
   }
   else {
