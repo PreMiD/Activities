@@ -23,6 +23,8 @@ interface StoredVideo {
 }
 
 const MAX_DATA_AGE_MS = 5000
+const REQUEST_TIMEOUT_MS = 10000
+const RETRY_DELAY_MS = 30000
 const browsingTimestamp = Math.floor(Date.now() / 1000)
 
 let video: StoredVideo | null = null
@@ -116,15 +118,22 @@ canvas.height = 512
 const ctx = canvas.getContext('2d')
 
 const squareImageCache = new Map<string, string>()
-const squareImagePending = new Map<string, Promise<string | undefined>>()
-const squareImageFailed = new Set<string>()
+const squareImagePending = new Map<string, Promise<void>>()
+const squareImageRetryAt = new Map<string, number>()
 
 function loadImage(url: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const image = document.createElement('img')
+    const timer = setTimeout(() => reject(new Error('Image load timed out')), REQUEST_TIMEOUT_MS)
     image.crossOrigin = 'anonymous'
-    image.addEventListener('load', () => resolve(image))
-    image.addEventListener('error', () => reject(new Error('Failed to load image')))
+    image.addEventListener('load', () => {
+      clearTimeout(timer)
+      resolve(image)
+    })
+    image.addEventListener('error', () => {
+      clearTimeout(timer)
+      reject(new Error('Failed to load image'))
+    })
     image.src = url
   })
 }
@@ -148,58 +157,64 @@ async function createSquareImage(url: string): Promise<string> {
   const width = image.naturalWidth * scale
   const height = image.naturalHeight * scale
 
+  // Draw and take the blob without awaiting in between, since the canvas is shared
   ctx.clearRect(0, 0, canvas.width, canvas.height)
   ctx.drawImage(image, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height)
 
   const formData = new FormData()
   formData.append('file', await getCanvasBlob(), 'file')
 
-  const resultURL = await fetch('https://pd.premid.app/create/image', {
-    method: 'POST',
-    body: formData,
-  }).then(r => r.text())
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
+  try {
+    const resultURL = await fetch('https://pd.premid.app/create/image', {
+      method: 'POST',
+      body: formData,
+      signal: controller.signal,
+    }).then(r => r.text())
 
-  if (!resultURL.startsWith('http'))
-    throw new Error('Invalid upload response')
-  return resultURL
+    if (!resultURL.startsWith('http'))
+      throw new Error('Invalid upload response')
+    return resultURL
+  }
+  finally {
+    clearTimeout(timer)
+  }
 }
 
-function squareImage(url: string): Promise<string | undefined> {
+function squareImage(url: string): string | undefined {
   const cached = squareImageCache.get(url)
   if (cached)
-    return Promise.resolve(cached)
-  if (squareImageFailed.has(url))
-    return Promise.resolve(undefined)
+    return cached
 
-  let pending = squareImagePending.get(url)
-  if (!pending) {
-    pending = createSquareImage(url)
-      .then((result) => {
-        squareImageCache.set(url, result)
-        return result
-      })
-      .catch(() => {
-        squareImageFailed.add(url)
-        return undefined
-      })
-      .finally(() => squareImagePending.delete(url))
-    squareImagePending.set(url, pending)
-  }
-  return pending
+  if (squareImagePending.has(url) || Date.now() < (squareImageRetryAt.get(url) ?? 0))
+    return undefined
+
+  const conversion = createSquareImage(url)
+    .then((result) => {
+      squareImageCache.set(url, result)
+      squareImageRetryAt.delete(url)
+    })
+    .catch(() => {
+      squareImageRetryAt.set(url, Date.now() + RETRY_DELAY_MS)
+    })
+    .finally(() => squareImagePending.delete(url))
+  squareImagePending.set(url, conversion)
+  return undefined
 }
 
-function getBackdrop(): Promise<string | undefined> {
+function getBackdrop(): string | undefined {
   const og = document.querySelector<HTMLMetaElement>('meta[property="og:image"]')?.content
   return og?.startsWith('http')
     ? squareImage(og)
-    : Promise.resolve(undefined)
+    : undefined
 }
 
-function getPoster(): Promise<string | undefined> {
+function getPoster(): string | undefined {
   const src = document.querySelector<HTMLImageElement>('.watch-sidebar-poster img')?.src
-  if (!src?.startsWith('http'))
-    return Promise.resolve(undefined)
-  return squareImage(src.replace('/w300/', '/w500/'))
+  return src?.startsWith('http')
+    ? squareImage(src.replace('/w300/', '/w500/'))
+    : undefined
 }
 
 presence.on('UpdateData', async () => {
@@ -250,9 +265,9 @@ presence.on('UpdateData', async () => {
 
   if (!privacy) {
     if (largeImage === 0)
-      presenceData.largeImageKey = (await getPoster()) ?? logoImage
+      presenceData.largeImageKey = getPoster() ?? logoImage
     else if (largeImage === 1)
-      presenceData.largeImageKey = (await getBackdrop()) ?? logoImage
+      presenceData.largeImageKey = getBackdrop() ?? logoImage
   }
 
   const fresh = video && Date.now() - video.receivedAt < MAX_DATA_AGE_MS
