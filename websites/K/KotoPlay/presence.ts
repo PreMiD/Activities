@@ -57,7 +57,7 @@ const DEFAULT_STRINGS = {
 
 const ALLOWED_PLAYER_ORIGIN_RE = /^https?:\/\/(?:[^/]+\.)?(?:megaplay\.buzz|megacloud\.[^/]+|vidwish\.live|vidstream\.[^/]+)$/i
 
-async function getStrings(): Promise<{ strings: typeof DEFAULT_STRINGS, loaded: boolean }> {
+async function getStrings(): Promise<typeof DEFAULT_STRINGS> {
   try {
     const fetched = await Promise.race([
       presence.getStrings({
@@ -90,22 +90,16 @@ async function getStrings(): Promise<{ strings: typeof DEFAULT_STRINGS, loaded: 
     ])
 
     const merged = { ...DEFAULT_STRINGS }
-    let loaded = false
     if (fetched) {
       for (const [key, value] of Object.entries(fetched)) {
-        if (typeof value === 'string' && value.trim()) {
+        if (typeof value === 'string' && value.trim())
           merged[key as keyof typeof DEFAULT_STRINGS] = value
-          loaded = true
-        }
       }
     }
-    return { strings: merged, loaded }
+    return merged
   }
   catch {
-    return {
-      strings: { ...DEFAULT_STRINGS },
-      loaded: false,
-    }
+    return { ...DEFAULT_STRINGS }
   }
 }
 
@@ -138,8 +132,6 @@ async function getSetting<T extends string | number | boolean>(
   }
 }
 
-let strings: typeof DEFAULT_STRINGS = { ...DEFAULT_STRINGS }
-let oldLang: string | null = null
 let browsingTimestamp = Math.floor(Date.now() / 1000)
 let lastRouteKey = `${document.location.pathname}${document.location.search}`
 let iframeVideo: VideoState = {}
@@ -456,6 +448,7 @@ function applyPlaybackState(
   presenceData: PresenceData,
   video: VideoState | undefined,
   showTimer: boolean,
+  strings: typeof DEFAULT_STRINGS,
 ): void {
   const paused = video?.paused ?? false
 
@@ -500,19 +493,12 @@ presence.on('UpdateData', async () => {
     messagePaused = undefined
   }
 
-  const [newLang, privacy, showButtons, showTimer] = await Promise.all([
-    getSetting<string>('lang', 'en'),
+  const [strings, privacy, showButtons, showTimer] = await Promise.all([
+    getStrings(),
     getSetting<boolean>('privacy', true, false),
     getSetting<boolean>('showButtons', true),
     getSetting<boolean>('showTimer', true),
   ])
-
-  if (oldLang !== newLang) {
-    const result = await getStrings()
-    strings = result.strings
-    if (result.loaded)
-      oldLang = newLang
-  }
 
   const path = pathname.split('/').filter(Boolean)
   const params = new URLSearchParams(search)
@@ -591,7 +577,7 @@ presence.on('UpdateData', async () => {
       }
 
       presenceData.largeImageKey = info.poster || ActivityAssets.Logo
-      applyPlaybackState(presenceData, video, showTimer)
+      applyPlaybackState(presenceData, video, showTimer, strings)
 
       if (showButtons) {
         const buttons: NonNullable<PresenceData['buttons']> = [
@@ -698,7 +684,7 @@ presence.on('UpdateData', async () => {
         presenceData.state = roomName
           ? truncate(`${strings.watch2gether} — ${roomName}`)
           : strings.watch2gether
-        applyPlaybackState(presenceData, video, showTimer)
+        applyPlaybackState(presenceData, video, showTimer, strings)
 
         if (showButtons) {
           presenceData.buttons = [
