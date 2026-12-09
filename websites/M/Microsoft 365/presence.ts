@@ -36,7 +36,29 @@ presence.on('UpdateData', async () => {
     largeImageKey: ActivityAssets.Microsoft,
     startTimestamp: browsingTimestamp,
   }
-  const { pathname, hostname } = document.location
+  const { hostname, pathname, search } = document.location
+
+  // Team sites can contain private files. Only publish a generic activity.
+  const isSharePoint = hostname === 'sharepoint.com' || hostname.endsWith('.sharepoint.com')
+  if (isSharePoint && !hostname.endsWith('-my.sharepoint.com')) {
+    const params = new URLSearchParams(search)
+    const fileExtension = /\.(?:docx?|pptx?|xlsx?|pdf|one)$/i
+    const libraryItem = /\/forms\/allitems\.aspx$/i.test(pathname)
+      ? params.get('id')
+      : null
+    const isFile = /^\/:[bfpu-x]:\//i.test(pathname)
+      || /\/_layouts\/15\/(?:doc2?|wopiframe|viewer)\.aspx$/i.test(pathname)
+      || fileExtension.test(pathname)
+      || params.has('sourcedoc')
+      || (libraryItem?.startsWith('/') && !libraryItem.startsWith('//') && fileExtension.test(libraryItem))
+
+    presence.setActivity({
+      ...presenceData,
+      details: isFile ? 'Viewing a file in SharePoint' : 'Browsing SharePoint',
+    })
+    return
+  }
+
   const privacy = await presence.getSetting<boolean>('privacy')
   const appIcon = document.querySelector('link[rel~="icon"]')?.getAttribute('href')
   if (hostname === 'www.office.com') {
