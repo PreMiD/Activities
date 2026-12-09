@@ -60,8 +60,6 @@ async function getStrings() {
 
 type Strings = Awaited<ReturnType<typeof getStrings>>
 
-let oldLang: string | null = null
-let strings: Strings
 let browsingTimestamp: number | null = null
 let lastBrowsingKey = ''
 
@@ -628,7 +626,6 @@ function getPageActivity(
 
 presence.on('UpdateData', async () => {
   const [
-    lang,
     privacy,
     usePresenceName,
     showBrowsing,
@@ -637,7 +634,6 @@ presence.on('UpdateData', async () => {
     showButtons,
     hideWhenPaused,
   ] = await Promise.all([
-    presence.getSetting<string>('lang').catch(() => 'fr'),
     presence.getSetting<boolean>('privacy').catch(() => false),
     presence.getSetting<boolean>('usePresenceName').catch(() => true),
     presence.getSetting<boolean>('showBrowsing').catch(() => true),
@@ -647,10 +643,7 @@ presence.on('UpdateData', async () => {
     presence.getSetting<boolean>('hideWhenPaused').catch(() => false),
   ])
 
-  if (oldLang !== lang || !strings) {
-    strings = await getStrings()
-    oldLang = lang
-  }
+  const strings = await getStrings()
 
   const settings: PlaybackSettings = {
     privacy,
