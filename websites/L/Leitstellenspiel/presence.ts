@@ -14,7 +14,7 @@ type Strings = Record<
   | 'dispatch' | 'mission' | 'building' | 'vehicle' | 'build' | 'alliance' | 'allianceForum' | 'allianceChat'
   | 'schooling' | 'missions' | 'toplist' | 'overview' | 'credits' | 'coins' | 'messages' | 'tasks'
   | 'aao' | 'settings' | 'openMissions' | 'allianceMissions' | 'credit'
-  | 'browsing' | 'viewProfile' | 'buttonViewGame' | 'buttonViewProfile' | 'readingThread' | 'readingDm',
+  | 'browsing' | 'viewProfile' | 'buttonViewProfile' | 'readingThread' | 'readingDm',
   string
 >
 
@@ -44,7 +44,6 @@ const STRING_KEYS = {
   credit: 'leitstellenspiel.credit',
   browsing: 'general.browsing',
   viewProfile: 'general.viewAProfile',
-  buttonViewGame: 'general.buttonViewGame',
   buttonViewProfile: 'general.buttonViewProfile',
   readingThread: 'general.readingAThread',
   readingDm: 'general.readingADM',
@@ -53,7 +52,6 @@ const STRING_KEYS = {
 const FALLBACK: Record<string, string> = {
   'general.browsing': 'Browsing...',
   'general.viewAProfile': 'Viewing a profile',
-  'general.buttonViewGame': 'View Game',
   'general.buttonViewProfile': 'View Profile',
   'general.readingAThread': 'Reading a thread',
   'general.readingADM': 'Reading a DM',
@@ -277,12 +275,11 @@ presence.on('UpdateData', async () => {
   if (!showTimestamp)
     delete presenceData.startTimestamp
 
-  if (showButtons && !privacy) {
+  // Only a button with a page of its own: the game's home page is not allowed as one
+  if (showButtons && !privacy && userId) {
     presenceData.buttons = [
-      { label: t.buttonViewGame, url: GAME },
+      { label: t.buttonViewProfile, url: `${GAME}/profile/${userId}` },
     ]
-    if (userId)
-      presenceData.buttons.push({ label: t.buttonViewProfile, url: `${GAME}/profile/${userId}` })
   }
 
   // Dispatch center: rotate open missions · alliance missions · credits
