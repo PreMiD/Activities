@@ -44,6 +44,11 @@ export function getChannelTimestamp(): number {
   return channel.start
 }
 
+/** Forgets the live channel, so the next live visit starts a new timer. */
+export function resetChannelTimestamp(): void {
+  channel = undefined
+}
+
 /** Forgets when browsing began, so the next browsing page starts a fresh timer after watching. */
 export function resetBrowsingTimestamp(): void {
   start = undefined

@@ -10,7 +10,7 @@ import { applyOptions } from './util/activity.js'
 import { safely } from './util/dom.js'
 import { fetchCover, fetchTeacherPhoto, fetchTitleCover } from './util/images.js'
 import { setIframePlayback } from './util/playback.js'
-import { resetBrowsingTimestamp } from './util/session.js'
+import { resetBrowsingTimestamp, resetChannelTimestamp } from './util/session.js'
 
 const presence = new Presence({
   clientId: '1233213267053248633',
@@ -56,7 +56,7 @@ async function pickActivity(covers: boolean): Promise<{ build: (privacy: boolean
         room.image = await fetchCover(room.titleHref)
       }
 
-      return { build: privacy => buildRoomActivity(room, privacy), watching: false }
+      return { build: privacy => buildRoomActivity(room, privacy), watching: true }
     }
   }
 
@@ -84,14 +84,19 @@ async function pickActivity(covers: boolean): Promise<{ build: (privacy: boolean
       section.image = await fetchTeacherPhoto(section.teacher)
     }
 
-    return { build: privacy => buildSectionActivity(section, privacy), watching: false }
+    return { build: privacy => buildSectionActivity(section, privacy), watching: true }
   }
 
   const watch = safely(isWatchPage) ? safely(getWatchState) : undefined
 
   if (watch) {
-    if (covers && document.location.pathname.startsWith('/tvsto/')) {
-      watch.image = await getChannelLogo() ?? watch.image
+    if (document.location.pathname.startsWith('/tvsto/')) {
+      if (covers) {
+        watch.image = await getChannelLogo() ?? watch.image
+      }
+    }
+    else {
+      resetChannelTimestamp()
     }
 
     if (covers) {

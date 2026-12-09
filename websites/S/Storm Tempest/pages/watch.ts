@@ -282,9 +282,7 @@ export function isWatchPage(): boolean {
   const params = new URLSearchParams(document.location.search)
 
   if (
-    /\/watch\b/.test(path)
-    || /\/episode\b/.test(path)
-    || /\/play\b/.test(path)
+    /^\/(?!u\/)(?:[^/]+\/)?(?:watch|episode|play)(?:\/|$)/.test(path)
     || params.has('episode')
     || params.has('ep')
   ) {
@@ -333,10 +331,20 @@ export function getTotalEpisodes(): string | undefined {
 function drawToCanvas(src: string): Promise<string | undefined> {
   return new Promise((resolve) => {
     const img = new Image()
+    const timer = setTimeout(() => {
+      img.onload = null
+      img.onerror = null
+      resolve(undefined)
+    }, 10_000)
 
     img.crossOrigin = 'anonymous'
-    img.onerror = () => resolve(undefined)
+    img.onerror = () => {
+      clearTimeout(timer)
+      resolve(undefined)
+    }
     img.onload = () => {
+      clearTimeout(timer)
+
       try {
         const size = 512
         const canvas = document.createElement('canvas')

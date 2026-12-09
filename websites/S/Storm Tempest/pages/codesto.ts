@@ -52,7 +52,18 @@ export function fileNameIn(element: Element): string | undefined {
 
   const match = textOf(element)?.match(pattern)?.[0]
 
-  return match ? stripBadge(match) : undefined
+  if (!match) {
+    return undefined
+  }
+
+  const stripped = stripBadge(match)
+  const badge = match.slice(0, match.length - stripped.length)
+
+  // Only drop a badge that the page renders as its own element.
+  const separate = badge && Array.from(element.querySelectorAll('*'))
+    .some(child => child.children.length === 0 && textOf(child)?.toUpperCase() === badge.toUpperCase())
+
+  return separate ? stripped : match
 }
 
 /** Finds the file name of the active editor tab. */
