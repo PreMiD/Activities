@@ -56,7 +56,7 @@ function normalize(text: string): string {
   return text.toLowerCase().replace(/[^a-z0-9]/g, '')
 }
 
-// Slugs end in 5-character ID e.g. "blade-runner-2049-zjjzp"
+// Slugs end in a 5-character ID, e.g. "blade-runner-2049-zjjzp"
 function titleFromSlug(rawSlug: string): string {
   let slug = rawSlug
   try {
@@ -110,20 +110,94 @@ function getInfo() {
   }
 }
 
-function toSquare(url: string): string {
-  return `https://wsrv.nl/?url=${encodeURIComponent(url)}&w=512&h=512&fit=contain&cbg=0000&output=png`
+const canvas = document.createElement('canvas')
+canvas.width = 512
+canvas.height = 512
+const ctx = canvas.getContext('2d')
+
+const squareImageCache = new Map<string, string>()
+const squareImagePending = new Map<string, Promise<string | undefined>>()
+const squareImageFailed = new Set<string>()
+
+function loadImage(url: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const image = document.createElement('img')
+    image.crossOrigin = 'anonymous'
+    image.addEventListener('load', () => resolve(image))
+    image.addEventListener('error', () => reject(new Error('Failed to load image')))
+    image.src = url
+  })
 }
 
-function getBackdrop(): string | undefined {
+function getCanvasBlob(): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (!blob)
+        return reject(new Error('Failed to create blob'))
+      resolve(blob)
+    }, 'image/png')
+  })
+}
+
+async function createSquareImage(url: string): Promise<string> {
+  if (!ctx)
+    throw new Error('Canvas is not supported')
+
+  const image = await loadImage(url)
+  const scale = Math.min(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight)
+  const width = image.naturalWidth * scale
+  const height = image.naturalHeight * scale
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height)
+  ctx.drawImage(image, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height)
+
+  const formData = new FormData()
+  formData.append('file', await getCanvasBlob(), 'file')
+
+  const resultURL = await fetch('https://pd.premid.app/create/image', {
+    method: 'POST',
+    body: formData,
+  }).then(r => r.text())
+
+  if (!resultURL.startsWith('http'))
+    throw new Error('Invalid upload response')
+  return resultURL
+}
+
+function squareImage(url: string): Promise<string | undefined> {
+  const cached = squareImageCache.get(url)
+  if (cached)
+    return Promise.resolve(cached)
+  if (squareImageFailed.has(url))
+    return Promise.resolve(undefined)
+
+  let pending = squareImagePending.get(url)
+  if (!pending) {
+    pending = createSquareImage(url)
+      .then((result) => {
+        squareImageCache.set(url, result)
+        return result
+      })
+      .catch(() => {
+        squareImageFailed.add(url)
+        return undefined
+      })
+      .finally(() => squareImagePending.delete(url))
+    squareImagePending.set(url, pending)
+  }
+  return pending
+}
+
+function getBackdrop(): Promise<string | undefined> {
   const og = document.querySelector<HTMLMetaElement>('meta[property="og:image"]')?.content
-  return og?.startsWith('http') ? toSquare(og) : undefined
+  return og?.startsWith('http') ? squareImage(og) : Promise.resolve(undefined)
 }
 
-function getPoster(): string | undefined {
+function getPoster(): Promise<string | undefined> {
   const src = document.querySelector<HTMLImageElement>('.watch-sidebar-poster img')?.src
   if (!src?.startsWith('http'))
-    return undefined
-  return toSquare(src.replace('/w300/', '/w500/'))
+    return Promise.resolve(undefined)
+  return squareImage(src.replace('/w300/', '/w500/'))
 }
 
 presence.on('UpdateData', async () => {
@@ -168,9 +242,9 @@ presence.on('UpdateData', async () => {
 
   if (!privacy) {
     if (largeImage === 0)
-      presenceData.largeImageKey = getPoster() ?? logoImage
+      presenceData.largeImageKey = (await getPoster()) ?? logoImage
     else if (largeImage === 1)
-      presenceData.largeImageKey = getBackdrop() ?? logoImage
+      presenceData.largeImageKey = (await getBackdrop()) ?? logoImage
   }
 
   const fresh = video && Date.now() - video.receivedAt < MAX_DATA_AGE_MS ? video : null
