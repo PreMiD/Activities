@@ -4,7 +4,7 @@ const presence = new Presence({
   clientId: '1571280418056183980',
 })
 
-const LOGO = 'https://i.imgur.com/ldFA4Ah.png'
+const LOGO = 'https://cdn.rcd.gg/PreMiD/websites/D/denpa/assets/logo.png'
 const browsingTimestamp = Math.floor(Date.now() / 1000)
 
 // UpdateData の世代。非同期処理中に新しい呼び出しが来たら、古い側は公開しない

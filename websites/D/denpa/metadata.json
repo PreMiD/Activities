@@ -12,9 +12,9 @@
   },
   "url": "127.0.0.1",
   "regExp": "^https?[:][/][/]127[.]0[.]0[.]1([/:]|$)",
-  "version": "1.0.0",
-  "logo": "https://i.imgur.com/ldFA4Ah.png",
-  "thumbnail": "https://i.imgur.com/6xCOFVK.png",
+  "version": "1.0.1",
+  "logo": "https://cdn.rcd.gg/PreMiD/websites/D/denpa/assets/logo.png",
+  "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/D/denpa/assets/thumbnail.png",
   "color": "#0B0C0F",
   "category": "videos",
   "tags": [
