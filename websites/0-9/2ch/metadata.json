@@ -20,7 +20,7 @@
     "2ch.su"
   ],
   "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*2ch[.](org|hk|su)[/]",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "logo": "https://cdn.rcd.gg/PreMiD/websites/0-9/2ch/assets/logo.png",
   "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/0-9/2ch/assets/thumbnail.png",
   "color": "#FF6600",
