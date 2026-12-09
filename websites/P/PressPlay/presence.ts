@@ -190,7 +190,9 @@ function squareImage(url: string): Promise<string | undefined> {
 
 function getBackdrop(): Promise<string | undefined> {
   const og = document.querySelector<HTMLMetaElement>('meta[property="og:image"]')?.content
-  return og?.startsWith('http') ? squareImage(og) : Promise.resolve(undefined)
+  return og?.startsWith('http')
+    ? squareImage(og)
+    : Promise.resolve(undefined)
 }
 
 function getPoster(): Promise<string | undefined> {
@@ -219,13 +221,19 @@ presence.on('UpdateData', async () => {
   wasProgressOn = showProgress
 
   const info = getInfo()
-  const mediaWord = info?.isSeries ? 'series' : 'movie'
+  const mediaWord = info?.isSeries
+    ? 'series'
+    : 'movie'
 
-  const logoImage = privacy && hideWebsite ? HIDDEN_LOGO : LOGO
+  const logoImage = privacy && hideWebsite
+    ? HIDDEN_LOGO
+    : LOGO
 
   const presenceData: PresenceData = {
     type: ActivityType.Watching,
-    name: hideWebsite ? `a ${mediaWord}` : 'PressPlay',
+    name: hideWebsite
+      ? `a ${mediaWord}`
+      : 'PressPlay',
     statusDisplayType: StatusDisplayType.Details,
     largeImageKey: logoImage,
   }
@@ -247,9 +255,13 @@ presence.on('UpdateData', async () => {
       presenceData.largeImageKey = (await getBackdrop()) ?? logoImage
   }
 
-  const fresh = video && Date.now() - video.receivedAt < MAX_DATA_AGE_MS ? video : null
+  const fresh = video && Date.now() - video.receivedAt < MAX_DATA_AGE_MS
+    ? video
+    : null
 
-  presenceData.details = privacy ? `Watching a ${mediaWord}` : info.title
+  presenceData.details = privacy
+    ? `Watching a ${mediaWord}`
+    : info.title
 
   if (fresh) {
     if (fresh.paused) {
