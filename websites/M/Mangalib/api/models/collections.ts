@@ -4,6 +4,6 @@ export interface CollectionData {
   id: number
   name: string
   user: Author
-  type: 'titles' | 'character' | 'people'
+  type: 'titles' | 'character' | 'people' | 'cards'
   adult: boolean
 }
