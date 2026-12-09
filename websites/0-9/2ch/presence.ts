@@ -5,7 +5,7 @@ const presence = new Presence({
 })
 
 enum ActivityAssets {
-  Logo = 'https://i.imgur.com/UJuGTkh.png',
+  Logo = 'https://cdn.rcd.gg/PreMiD/websites/0-9/2ch/assets/logo.png',
 }
 
 const nsfwBoards = new Set([
