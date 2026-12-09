@@ -16,11 +16,12 @@
   },
   "url": [
     "teams.live.com",
-    "teams.microsoft.com"
+    "teams.microsoft.com",
+    "teams.cloud.microsoft"
   ],
-  "regExp": "^https?[:][/][/]((teams)[.]live[.]com|(teams)[.]microsoft[.]com)[/]",
-  "version": "1.2.4",
-  "logo": "https://cdn.rcd.gg/PreMiD/websites/M/Microsoft%20Teams/assets/logo.png",
+  "regExp": "^https?[:][/][/]teams[.](?:live[.]com|microsoft[.]com|cloud[.]microsoft)[/]",
+  "version": "1.3.0",
+  "logo": "https://raw.githubusercontent.com/OI1ver/Activities/737c2679ac229e46cdf39c56c5fc28529f45230a/teams-logo.png",
   "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/M/Microsoft%20Teams/assets/thumbnail.png",
   "color": "#4A51BA",
   "category": "other",
@@ -31,6 +32,12 @@
     "school"
   ],
   "settings": [
+    {
+      "id": "education",
+      "title": "Education",
+      "icon": "fas fa-graduation-cap",
+      "value": true
+    },
     {
       "id": "homepageMessage",
       "title": "Main page",
@@ -71,28 +78,50 @@
       "title": "Assignments",
       "icon": "fas fa-book-open",
       "value": "Viewing their assignments",
-      "placeholder": "Viewing their assignments"
+      "placeholder": "Viewing their assignments",
+      "if": {
+        "education": true
+      }
     },
     {
       "id": "teamHomeworkMessage",
       "title": "Team's Assignments",
       "icon": "fas fa-book-open",
       "value": "Viewing team's assignments",
-      "placeholder": "Viewing team's assignments"
+      "placeholder": "Viewing team's assignments",
+      "if": {
+        "education": true
+      }
+    },
+    {
+      "id": "classworkMessage",
+      "title": "Classwork",
+      "icon": "fas fa-book-open",
+      "value": "Viewing their classwork",
+      "placeholder": "Viewing their classwork",
+      "if": {
+        "education": true
+      }
     },
     {
       "id": "notebookMessage",
       "title": "Class Notebook",
       "icon": "fas fa-book",
       "value": "Viewing class notebook",
-      "placeholder": "Viewing class notebook"
+      "placeholder": "Viewing class notebook",
+      "if": {
+        "education": true
+      }
     },
     {
       "id": "gradesMessage",
       "title": "Grades",
       "icon": "fas fa-star",
       "value": "Viewing their grades",
-      "placeholder": "Viewing their grades"
+      "placeholder": "Viewing their grades",
+      "if": {
+        "education": true
+      }
     },
     {
       "id": "notesMessage",
@@ -106,11 +135,14 @@
       "title": "Test",
       "icon": "fas fa-file-alt",
       "value": "Doing a test",
-      "placeholder": "Doing a test"
+      "placeholder": "Doing a test",
+      "if": {
+        "education": true
+      }
     },
     {
       "id": "manageMessage",
-      "title": "Team Managment",
+      "title": "Team Management",
       "icon": "fas fa-cog",
       "value": "Managing their teams",
       "placeholder": "Managing their teams"
@@ -156,6 +188,34 @@
       "icon": "fas fa-question-circle",
       "value": "Viewing something",
       "placeholder": "Viewing something"
+    },
+    {
+      "id": "activityMessage",
+      "title": "Activity feed",
+      "icon": "fas fa-bell",
+      "value": "Viewing their activity feed",
+      "placeholder": "Viewing their activity feed"
+    },
+    {
+      "id": "chatMessage",
+      "title": "Chat",
+      "icon": "fas fa-comments",
+      "value": "Viewing their chats",
+      "placeholder": "Viewing their chats"
+    },
+    {
+      "id": "callsMessage",
+      "title": "Calls",
+      "icon": "fas fa-phone",
+      "value": "Viewing their calls",
+      "placeholder": "Viewing their calls"
+    },
+    {
+      "id": "copilotMessage",
+      "title": "Copilot",
+      "icon": "fas fa-robot",
+      "value": "Using Copilot",
+      "placeholder": "Using Copilot"
     }
   ]
 }
