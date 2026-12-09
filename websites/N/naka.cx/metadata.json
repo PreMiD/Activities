@@ -13,8 +13,8 @@
   "url": "naka.cx",
   "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*naka[.]cx[/]",
   "version": "1.0.0",
-  "logo": "https://naka.cx/pwa-512.png",
-  "thumbnail": "https://naka.cx/pwa-512.png",
+  "logo": "https://i.imgur.com/tARjW9W.png",
+  "thumbnail": "https://i.imgur.com/U5Cy5Tr.png",
   "color": "#100E0B",
   "category": "videos",
   "tags": [

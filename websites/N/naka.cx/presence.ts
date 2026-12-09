@@ -10,7 +10,7 @@ const presence = new Presence({
 })
 
 enum ActivityAssets {
-  Logo = 'https://naka.cx/pwa-512.png',
+  Logo = 'https://i.imgur.com/tARjW9W.png',
 }
 
 const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p/w500'
