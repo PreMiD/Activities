@@ -258,7 +258,7 @@ presence.on("UpdateData", async () => {
     type: 0,
     details: "Programando en BASIC",
     state: "ZX Spectrum · UsuArcade",
-    largeImageKey: "https://www.usuarcade.com/static/assets/optimized/mono-arcade-pixel-granate-320.webp?v=43f0bafee5"
+    largeImageKey: "https://raw.githubusercontent.com/PokeMetalero/Activities/main/websites/U/UsuArcade/assets/usu-logo.png"
   })
   return
 }
@@ -268,7 +268,7 @@ presence.on("UpdateData", async () => {
       type: 0,
       details: `Jugando a ${iframePetaco}`,
       state: "Petacos · UsuArcade",
-      largeImageKey: "https://www.usuarcade.com/static/assets/optimized/mono-arcade-pixel-granate-320.webp?v=43f0bafee5"
+      largeImageKey: "https://raw.githubusercontent.com/PokeMetalero/Activities/main/websites/U/UsuArcade/assets/usu-logo.png"
     })
     return
   }
@@ -287,7 +287,7 @@ if (!gameCode) {
     type: 0,
     details: "Explorando UsuArcade",
     state: "Buscando un juego",
-    largeImageKey: "https://www.usuarcade.com/static/assets/optimized/mono-arcade-pixel-granate-320.webp?v=43f0bafee5"
+    largeImageKey: "https://raw.githubusercontent.com/PokeMetalero/Activities/main/websites/U/UsuArcade/assets/usu-logo.png"
   })
   return
 }
@@ -302,6 +302,6 @@ presence.setActivity({
   type: 0,
   details: `Jugando a ${gameName}`,
   state: `${gameCategory} · UsuArcade`,
-  largeImageKey: "https://www.usuarcade.com/static/assets/optimized/mono-arcade-pixel-granate-320.webp?v=43f0bafee5"
+  largeImageKey: "https://raw.githubusercontent.com/PokeMetalero/Activities/main/websites/U/UsuArcade/assets/usu-logo.png"
 })
 })
