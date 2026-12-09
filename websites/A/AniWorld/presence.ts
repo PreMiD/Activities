@@ -309,9 +309,15 @@ function getAccountAvatar(): HTMLImageElement | undefined {
     accountAvatar.src = url.href
   }
 
-  return accountAvatar.complete && accountAvatar.naturalWidth > 0
-    ? accountAvatar
-    : undefined
+  if (accountAvatar.complete && accountAvatar.naturalWidth > 0)
+    return accountAvatar
+
+  //* Drop a failed request so the next update retries it, and fall back to a
+  //* navbar thumbnail that already loaded.
+  if (accountAvatar.complete)
+    accountAvatar = undefined
+
+  return getLoadedImage('nav img[src*="/media/images/profile/"]')
 }
 
 function getAccount(): AccountInfo | undefined {
@@ -605,8 +611,8 @@ presence.on('UpdateData', async () => {
     }
 
   await setActivity({
-    largeImageKey: ActivityAssets.Logo,
     ...pageInfo,
+    largeImageKey: pageInfo.largeImageKey ?? ActivityAssets.Logo,
     startTimestamp: getBrowsingTimestamp(),
   })
 })
