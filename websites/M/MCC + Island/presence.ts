@@ -5,7 +5,7 @@ import { ActivityAssets, StaticImageUrls } from './image-assets.js'
 import { getMccLiveData, isLiveMccView, mccLiveSelection } from './mcc-live.js'
 import { applyWikiImageFallback, getWikiData, wikiCanPublish, wikiSelection } from './mcc-wiki.js'
 import { getReafyData, reafySelection } from './reafy-stats.js'
-import { getTriumphsData, isTriumphsHost, triumphsSelection } from './triumphs.js'
+import { applyTriumphsPrivacy, getTriumphsData, isTriumphsHost, triumphsSelection } from './triumphs.js'
 
 const presence = new Presence({
   clientId: '1515363968359731331',
@@ -484,7 +484,9 @@ presence.on('UpdateData', async () => {
   const selectedReafyPage = reafy
     ? reafySelection(privacy)
     : undefined
-  const selectedTriumphsPage = triumphs ? triumphsSelection(privacy) : undefined
+  const selectedTriumphsPage = triumphs
+    ? triumphsSelection(privacy)
+    : undefined
   const path = normalizedPath()
   const island = getBrand() === 'island'
   const forum = isForumPage(path) || isThreadPage(path)
@@ -818,6 +820,13 @@ presence.on('UpdateData', async () => {
 
   if (sequence !== updateSequence)
     return
+
+  if (triumphs) {
+    const currentPrivacy = await presence.getSetting<boolean>('privacy').catch(() => true)
+    if (sequence !== updateSequence || document.location.href !== pageUrl)
+      return
+    applyTriumphsPrivacy(presenceData, currentPrivacy !== false)
+  }
 
   publishingActivity = true
   try {
