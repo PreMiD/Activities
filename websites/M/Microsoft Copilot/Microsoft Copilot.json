@@ -43,6 +43,22 @@
     "description": "Displayed when the user is viewing their library.",
     "message": "Viewing their library"
   },
+  "microsoftcopilot.viewingNotebooks": {
+    "description": "Displayed when the user is viewing their notebooks.",
+    "message": "Viewing notebooks"
+  },
+  "microsoftcopilot.viewingProjects": {
+    "description": "Displayed when the user is viewing a legacy project.",
+    "message": "Viewing projects"
+  },
+  "microsoftcopilot.shopping": {
+    "description": "Displayed when the user is shopping with Microsoft Copilot.",
+    "message": "Shopping with Copilot"
+  },
+  "microsoftcopilot.learning": {
+    "description": "Displayed when the user is using Microsoft Copilot Learn.",
+    "message": "Learning with Copilot"
+  },
   "microsoftcopilot.viewAGeneratedImage": {
     "description": "Displayed when the user is viewing a generated image in their library.",
     "message": "Viewing a generated image"
@@ -50,14 +66,6 @@
   "microsoftcopilot.viewResearchReport": {
     "description": "Displayed when the user is viewing a specific research report.",
     "message": "Viewing research report:"
-  },
-  "microsoftcopilot.checkingWeather": {
-    "description": "Displayed when the user is checking the weather using Microsoft Copilot.",
-    "message": "Checking the weather in {0}"
-  },
-  "microsoftcopilot.checkingTheWeather": {
-    "description": "Displayed when the user is checking the weather using Microsoft Copilot and the place name is hidden.",
-    "message": "Checking the weather"
   },
   "microsoftcopilot.watchingVideoArticle": {
     "description": "Displayed when the user is watching a video article.",
