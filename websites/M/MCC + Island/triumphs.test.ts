@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { getTriumphsData, isTriumphsHost, triumphsSelection } from './triumphs.js'
+import { applyTriumphsPrivacy, getTriumphsData, isTriumphsHost, triumphsSelection } from './triumphs.js'
 
 function mockPage({
   path = '/4CVIT',
@@ -13,13 +13,17 @@ function mockPage({
   const url = new URL(path, 'https://triumphs.mcc.live')
   const counterNode = {
     textContent: counter,
-    getClientRects: () => counter ? [{}] : [],
+    getClientRects: () => counter
+      ? [{}]
+      : [],
   }
   const page = {
     title,
     location: url,
     querySelector: () => null,
-    querySelectorAll: (selector: string) => selector === 'p' ? [counterNode] : [],
+    querySelectorAll: (selector: string) => selector === 'p'
+      ? [counterNode]
+      : [],
   }
   vi.stubGlobal('document', page as unknown as Document)
 }
@@ -36,7 +40,9 @@ describe('mcc triumphs activity state', () => {
       state: '4CVIT · Card 3/26',
       smallImageKey: 'https://mc-heads.net/avatar/4CVIT/512.png',
       smallImageText: '4CVIT',
-      buttons: [{ label: 'View Player Triumphs', url: 'https://triumphs.mcc.live/4CVIT' }],
+      buttons: [
+        { label: 'View Player Triumphs', url: 'https://triumphs.mcc.live/4CVIT' },
+      ],
       largeImageUrl: 'https://triumphs.mcc.live/4CVIT',
       smallImageUrl: 'https://triumphs.mcc.live/4CVIT',
     })
@@ -62,6 +68,23 @@ describe('mcc triumphs activity state', () => {
     expect(getTriumphsData(true, true).state).toBeUndefined()
     expect(getTriumphsData(true, true).buttons).toBeUndefined()
     expect(getTriumphsData(true, true).smallImageUrl).toBeUndefined()
+  })
+
+  it('scrubs an in-flight public payload when Privacy Mode turns on', () => {
+    mockPage()
+    const data = getTriumphsData(false, true)
+
+    applyTriumphsPrivacy(data, true)
+
+    expect(data).toMatchObject({
+      details: 'Browsing MCC Triumphs',
+      smallImageText: 'MCC Triumphs',
+    })
+    expect(data.state).toBeUndefined()
+    expect(data.buttons).toBeUndefined()
+    expect(data.largeImageUrl).toBeUndefined()
+    expect(data.smallImageUrl).toBeUndefined()
+    expect(data.smallImageKey).not.toContain('mc-heads.net')
   })
 
   it('uses the verified profile name for the head image', () => {
