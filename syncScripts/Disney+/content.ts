@@ -11,7 +11,12 @@ SyncScript.register({
     function claim() {
       // The extension forgets the page info of a page that is claimed again.
       lastPageInfoKey = ''
-      ctx.features({ cursor: false, scroll: false, video: true, fallback: false })
+      ctx.features({
+        cursor: false,
+        scroll: false,
+        video: true,
+        fallback: false,
+      })
     }
     let claimedPath = ''
     function claimPlayPage() {

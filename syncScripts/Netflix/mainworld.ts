@@ -5,7 +5,9 @@ SyncMainworldScript.register({
       const videoPlayer = (window as any).netflix?.appContext?.state?.playerApp?.getAPI?.()?.videoPlayer
       // Previews and billboards run in other sessions; an episode change starts a new watch- session.
       const sessionId = videoPlayer?.getAllPlayerSessionIds?.()?.find((id: string) => id.startsWith('watch-'))
-      return sessionId ? videoPlayer.getVideoPlayerBySessionId(sessionId) : null
+      return sessionId
+        ? videoPlayer.getVideoPlayerBySessionId(sessionId)
+        : null
     }
 
     function isInAd(player: any) {
@@ -83,7 +85,9 @@ SyncMainworldScript.register({
     function failed(error: unknown) {
       if (++failures === 3) {
         broken = true
-        ctx.content.send('broken', { reason: String(error) })
+        ctx.content.send('broken', {
+          reason: String(error),
+        })
       }
     }
 

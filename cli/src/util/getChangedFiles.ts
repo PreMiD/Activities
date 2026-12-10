@@ -45,7 +45,9 @@ export async function getChangedFilesCi(): Promise<ChangedFile[]> {
 
   const files = gitDiffParser.parse(await response.text())
   return files.map(file => ({
-    path: file.type === 'delete' ? file.oldPath : file.newPath,
+    path: file.type === 'delete'
+      ? file.oldPath
+      : file.newPath,
     deleted: file.type === 'delete',
   }))
 }
@@ -87,14 +89,18 @@ export function getBaseSha(): string | undefined {
       case 'merge_group':
         return context.payload.merge_group?.base_sha
       case 'push':
-        return /^0+$/.test(context.payload.before ?? '') ? undefined : context.payload.before
+        return /^0+$/.test(context.payload.before ?? '')
+          ? undefined
+          : context.payload.before
       default:
         return undefined
     }
   }
 
   try {
-    return execFileSync('git', ['merge-base', 'main', 'HEAD'], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() || undefined
+    return execFileSync('git', ['merge-base', 'main', 'HEAD'], {
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).toString().trim() || undefined
   }
   catch {
     return undefined
@@ -104,7 +110,16 @@ export function getBaseSha(): string | undefined {
 /** Files that differ between `base` and the working tree, or undefined when `base` is not available locally. */
 export function getChangedPathsSince(base: string, path: string): string[] | undefined {
   try {
-    return execFileSync('git', ['diff', '--name-only', '--no-renames', base, '--', path], { stdio: ['ignore', 'pipe', 'ignore'] })
+    return execFileSync('git', [
+      'diff',
+      '--name-only',
+      '--no-renames',
+      base,
+      '--',
+      path,
+    ], {
+      stdio: ['ignore', 'pipe', 'ignore'],
+    })
       .toString()
       .split('\n')
       .filter(line => line.length > 0)
@@ -116,7 +131,9 @@ export function getChangedPathsSince(base: string, path: string): string[] | und
 
 export function readFileAtRef(ref: string, path: string): string | undefined {
   try {
-    return execFileSync('git', ['show', `${ref}:${path}`], { stdio: ['ignore', 'pipe', 'ignore'] }).toString()
+    return execFileSync('git', ['show', `${ref}:${path}`], {
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).toString()
   }
   catch {
     return undefined
@@ -125,7 +142,16 @@ export function readFileAtRef(ref: string, path: string): string | undefined {
 
 export function listFilesAtRef(ref: string, path: string): string[] | undefined {
   try {
-    return execFileSync('git', ['ls-tree', '-r', '--name-only', ref, '--', path], { stdio: ['ignore', 'pipe', 'ignore'] })
+    return execFileSync('git', [
+      'ls-tree',
+      '-r',
+      '--name-only',
+      ref,
+      '--',
+      path,
+    ], {
+      stdio: ['ignore', 'pipe', 'ignore'],
+    })
       .toString()
       .split('\n')
       .filter(line => line.length > 0)

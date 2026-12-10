@@ -1,7 +1,18 @@
+import { Assets } from 'premid'
+
 const presence = new Presence({
   clientId: '1450225438709387477',
 })
 const browsingTimestamp = Math.floor(Date.now() / 1000)
+
+function countWords(text: string | null | undefined): number {
+  const trimmed = text?.trim()
+  return trimmed
+    ? Array.from(
+      new Intl.Segmenter(undefined, { granularity: 'word' }).segment(trimmed),
+    ).filter(segment => segment.isWordLike).length
+    : 0
+}
 
 enum ActivityAssets {
   Talking = 'https://cdn.rcd.gg/PreMiD/websites/M/Microsoft%20Copilot/assets/0.png',
@@ -18,6 +29,7 @@ presence.on('UpdateData', async () => {
 
   const strings = await presence.getStrings({
     aiResponding: 'microsoftcopilot.aiResponding',
+    search: 'general.search',
     startNewConversation: 'microsoftcopilot.startNewConversation',
     conversationStats: 'microsoftcopilot.conversationStats',
     talkingWithAI: 'microsoftcopilot.talkingWithAI',
@@ -31,7 +43,6 @@ presence.on('UpdateData', async () => {
     viewAGeneratedImage: 'microsoftcopilot.viewAGeneratedImage',
     viewResearchReport: 'microsoftcopilot.viewResearchReport',
     readingArticle: 'general.readingArticle',
-    checkingWeather: 'microsoftcopilot.checkingWeather',
     watchingVideoArticle: 'microsoftcopilot.watchingVideoArticle',
     discoverNews: 'microsoftcopilot.discoverNews',
     discoverExperimentalFeatures: 'microsoftcopilot.discoverExperimentalFeatures',
@@ -39,76 +50,84 @@ presence.on('UpdateData', async () => {
     viewPublic3DGenerations: 'microsoftcopilot.viewPublic3DGenerations',
     viewTheir3DGenerations: 'microsoftcopilot.viewTheir3DGenerations',
     playingWithAiGeneration: 'microsoftcopilot.playingWithAiGeneration',
+    viewingNotebooks: 'microsoftcopilot.viewingNotebooks',
+    viewingProjects: 'microsoftcopilot.viewingProjects',
+    shopping: 'microsoftcopilot.shopping',
+    learning: 'microsoftcopilot.learning',
   })
 
   const isTalking = document.querySelector(
-    'button[data-testid=stop-button]',
+    'button[data-testid=stop-button], button[type=submit][aria-label="生成を停止する"]',
+  )
+  const isTyping = document.querySelector(
+    '#m365-chat-editor-target-element',
+  )?.textContent?.trim()
+
+  // Count only the user's own words, as the ChatGPT and DeepSeek activities do
+  const userMessages = document.querySelectorAll('[data-testid="chatQuestion"]')
+  const wordCount = Array.from(userMessages).reduce(
+    (count, message) => count
+      + countWords(
+        message.querySelector('[id^="user-message-"]:not([id$="-title"])')?.textContent,
+      ),
+    0,
   )
 
-  let wordCount = 0
-  for (const element of document.querySelectorAll(
-    '[data-content="user-message"],[data-content="ai-message"]',
-  )) {
-    const text = element.textContent
-      ?.replace(/, |,\n|,|\. |\./g, ' ')
-      // eslint-disable-next-line regexp/no-dupe-disjunctions
-      .replace(/\d*|[/', ]/g, '')
-    if (text) {
-      wordCount += text.split(' ').slice(2, text.split(' ').length).length
-    }
-  }
-
-  if (pathname.split('/')[1] === 'chats') {
-    const sidebarButtonToggle = document.querySelector('div[data-testid="sidebar-container"] button[role="link"]')
-    const isSidebarOpen = sidebarButtonToggle?.parentElement?.className.includes('hidden') === false
-    if (showTitle && isSidebarOpen) {
-      presenceData.details = document.querySelector(
-        'div[role="listbox"] > div[role="option"][aria-selected="true"]',
-      )?.textContent
+  if (pathname.split('/')[1] === 'chat' && (userMessages.length || isTalking || isTyping)) {
+    const activeConversation = document.querySelector(
+      'a[href^="/chat/conversation/"][aria-current="page"]',
+    )
+    if (showTitle && activeConversation) {
+      presenceData.details = activeConversation.textContent
     }
     else {
       presenceData.details = strings.talkingWithAI
     }
 
-    presenceData.state = isTalking
-      ? strings.aiResponding
-      : strings.conversationStats
-          .replace(
-            '{0}',
-            `${Number(
-              document.querySelectorAll('[data-content="user-message"]')
-                .length,
-            )}`,
-          )
-          .replace('{1}', `${wordCount}`)
-    presenceData.smallImageKey = isTalking ? ActivityAssets.Talking : null
+    if (isTalking) {
+      presenceData.state = strings.aiResponding
+      presenceData.smallImageKey = ActivityAssets.Talking
+    }
+    else if (isTyping) {
+      presenceData.state = strings.thinkingOfPrompt
+      presenceData.smallImageKey = Assets.Writing
+    }
+    else {
+      presenceData.state = strings.conversationStats
+        .replace('{0}', `${userMessages.length}`)
+        .replace('{1}', `${wordCount}`)
+    }
+  }
+  else if (pathname.split('/')[1] === 'search') {
+    presenceData.details = strings.search
+    presenceData.smallImageKey = Assets.Search
+    presenceData.smallImageText = strings.search
   }
   else if (pathname.split('/')[1] === 'pages') {
     const pageTitle = document.querySelector('h1[role="button"]')
     const pageTitleInput = document.querySelector<HTMLInputElement>('input[type="text"]')
     presenceData.details = strings.writingPage
-    presenceData.state = pageTitle?.textContent?.trim() || pageTitleInput?.value?.trim() || strings.unknown
+    if (showTitle)
+      presenceData.state = pageTitle?.textContent?.trim() || pageTitleInput?.value?.trim() || strings.unknown
   }
   else if (pathname.split('/')[1] === 'research') {
     presenceData.details = strings.viewResearchReport
-    presenceData.state = document.querySelector('.text-base')?.nextElementSibling?.textContent?.trim() ?? strings.unknown
+    if (showTitle)
+      presenceData.state = document.querySelector('.text-base')?.nextElementSibling?.textContent?.trim() ?? strings.unknown
   }
   else if (pathname.split('/')[1] === 'discover') {
     if (pathname.split('/')[2] === 'news-article') {
       presenceData.details = strings.readingArticle
-      presenceData.state = document.querySelector('.content-title')?.textContent?.trim() ?? strings.unknown
+      if (showTitle)
+        presenceData.state = document.querySelector('.content-title')?.textContent?.trim() ?? strings.unknown
     }
     else if (pathname.split('/')[2] === 'news-video') {
       presenceData.details = strings.watchingVideoArticle
     }
     else if (pathname.split('/')[2] === 'news-gem') {
       presenceData.details = strings.readingArticle
-      presenceData.state = document.querySelector('.gem-header-title')?.textContent?.trim() ?? strings.unknown
-    }
-    else if (pathname.split('/')[2] === 'weather') {
-      const data = document.querySelectorAll('div[data-testid="discover-weather-card"] span')
-      presenceData.details = strings.checkingWeather.replace('{0}', data[0]?.textContent ?? strings.unknown)
-      presenceData.state = `${data[1]?.textContent || ''} - ${data[2]?.textContent || ''} (${data[3]?.textContent || ''} / ${data[4]?.textContent || ''})`
+      if (showTitle)
+        presenceData.state = document.querySelector('.gem-header-title')?.textContent?.trim() ?? strings.unknown
     }
     else {
       presenceData.details = strings.discoverNews
@@ -116,7 +135,7 @@ presence.on('UpdateData', async () => {
   }
   else if (pathname.split('/')[1] === 'imagine') {
     presenceData.details = strings.viewPublicImagesGenerated
-    if (pathname.split('/')[2]) {
+    if (showTitle && pathname.split('/')[2]) {
       presenceData.state = strings.prompt.replace('{0}', document.querySelector('button.text-start')?.textContent?.trim() ?? strings.unknown)
     }
   }
@@ -127,6 +146,17 @@ presence.on('UpdateData', async () => {
       presenceData.details = strings.viewAGeneratedImage
     }
   }
+  else if (pathname.split('/')[1] === 'projects') {
+    presenceData.details = document.querySelector('[data-testid="notebook-directory-sort-slot"]')
+      ? strings.viewingNotebooks
+      : strings.viewingProjects
+  }
+  else if (pathname.split('/')[1] === 'shopping') {
+    presenceData.details = strings.shopping
+  }
+  else if (pathname.split('/')[1] === 'learn') {
+    presenceData.details = strings.learning
+  }
   else if (pathname.split('/')[1] === 'labs') {
     if (pathname.split('/')[4] === 'my-creations') {
       presenceData.details = strings.viewTheir3DGenerations
@@ -136,7 +166,8 @@ presence.on('UpdateData', async () => {
     }
     else if (pathname.split('/')[2] === 'experiments') {
       presenceData.details = strings.discoverExperimentalFeatures
-      presenceData.state = document.querySelector('main header')?.textContent?.trim() ?? strings.unknown
+      if (showTitle)
+        presenceData.state = document.querySelector('main header')?.textContent?.trim() ?? strings.unknown
     }
     else if (pathname.split('/')[2] === 'audio-expression') {
       presenceData.details = strings.generateAudioExpression
@@ -150,7 +181,8 @@ presence.on('UpdateData', async () => {
     const activeChapter = Array.from(chapters).find(el => el.style.opacity === '1')
     const newsTitle = activeChapter?.querySelector('h1[data-testid="chapter-title"]')
     presenceData.details = strings.listeningDayNews
-    presenceData.state = newsTitle?.textContent?.trim() ?? strings.unknown
+    if (showTitle)
+      presenceData.state = newsTitle?.textContent?.trim() ?? strings.unknown
   }
   else if (pathname.split('/')[1] === 'gaming') {
     presenceData.details = strings.playingWithAiGeneration

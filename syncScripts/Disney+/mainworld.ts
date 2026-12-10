@@ -57,7 +57,9 @@ SyncMainworldScript.register({
     function failed(error: unknown) {
       if (++failures === 3) {
         broken = true
-        ctx.content.send('broken', { reason: String(error) })
+        ctx.content.send('broken', {
+          reason: String(error),
+        })
       }
     }
 
