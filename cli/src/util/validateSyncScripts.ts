@@ -37,7 +37,12 @@ export function validateSyncScriptMetadata(metadata: Partial<SyncScriptMetadata>
   const errors: string[] = []
 
   // These fields are joined with newlines into the signed message, so a newline inside one would make it ambiguous.
-  for (const field of ['service', 'regExp', 'version', 'minExtensionVersion'] as const) {
+  for (const field of [
+    'service',
+    'regExp',
+    'version',
+    'minExtensionVersion',
+  ] as const) {
     const value = metadata[field]
     if (typeof value === 'string' && /[\r\n]/.test(value))
       errors.push(`${field} must not contain a line break`)
@@ -72,7 +77,10 @@ export function validateSyncScripts(scripts: SyncScriptMetadataAndFolder[]): str
 
     if (typeof metadata.service === 'string') {
       const key = metadata.service.toLowerCase()
-      foldersByService.set(key, [...(foldersByService.get(key) ?? []), basename(folder)])
+      foldersByService.set(key, [
+        ...(foldersByService.get(key) ?? []),
+        basename(folder),
+      ])
     }
   }
 

@@ -35,7 +35,9 @@ describe.each<RuntimeFlavour>(['old', 'new'])('youTube sync script on the %s run
     let inAd = false
     const page = runSyncScript('YouTube', flavour, {
       hostname: 'www.youtube.com',
-      querySelector: selector => inAd && selector.includes('#movie_player.ad-showing') ? {} : null,
+      querySelector: selector => inAd && selector.includes('#movie_player.ad-showing')
+        ? {}
+        : null,
     })
     vi.advanceTimersByTime(500)
     expect(page.bridged.ad).toEqual([false])
@@ -62,7 +64,15 @@ describe.each<RuntimeFlavour>(['old', 'new'])('youTube sync script on the %s run
   it('sends page info only when it changes', () => {
     const page = runSyncScript('YouTube', flavour, {
       hostname: 'music.youtube.com',
-      mediaSession: { metadata: { title: 'Song', artist: 'Artist', artwork: [{ src: 'cover.jpg' }] } },
+      mediaSession: {
+        metadata: {
+          title: 'Song',
+          artist: 'Artist',
+          artwork: [
+            { src: 'cover.jpg' },
+          ],
+        },
+      },
     })
     vi.advanceTimersByTime(2000)
 

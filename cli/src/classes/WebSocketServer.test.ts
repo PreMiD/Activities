@@ -125,7 +125,9 @@ describe('webSocketServer test RPC', () => {
 
     client.terminate()
 
-    await vi.waitFor(() => expect(received).toEqual([{ type: 'disconnected' }]))
+    await vi.waitFor(() => expect(received).toEqual([
+      { type: 'disconnected' },
+    ]))
   })
 
   it('send recovers after a run without a dist folder', async () => {
@@ -163,13 +165,27 @@ describe('webSocketServer test RPC', () => {
     const unsubscribe = server.onMessage(message => heard.push(message))
 
     client.send('received')
-    client.send(JSON.stringify({ type: 'syncScriptLog', service: 'YouTube', tabId: 1, level: 'log', args: ['hi'] }))
+    client.send(JSON.stringify({
+      type: 'syncScriptLog',
+      service: 'YouTube',
+      tabId: 1,
+      level: 'log',
+      args: ['hi'],
+    }))
     await vi.waitFor(() => expect(heard).toHaveLength(1))
     unsubscribe()
     client.send(JSON.stringify({ type: 'syncScriptReport', kind: 'status' }))
     await new Promise(resolve => setTimeout(resolve, 20))
 
-    expect(heard).toEqual([{ type: 'syncScriptLog', service: 'YouTube', tabId: 1, level: 'log', args: ['hi'] }])
+    expect(heard).toEqual([
+      {
+        type: 'syncScriptLog',
+        service: 'YouTube',
+        tabId: 1,
+        level: 'log',
+        args: ['hi'],
+      },
+    ])
     expect(server.isConnected).toBe(true)
   })
 

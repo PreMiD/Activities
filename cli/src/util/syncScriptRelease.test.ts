@@ -7,7 +7,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { deleteSyncScript, releaseSyncScript } from './syncScriptRelease.js'
 import { computeSyncScriptSha256, generateSigningKeyPair, getSigningMessage } from './syncScriptSigning.js'
 
-vi.mock('node:fs/promises', async importOriginal => ({ ...await importOriginal<typeof import('node:fs/promises')>(), cp: vi.fn() }))
+vi.mock('node:fs/promises', async importOriginal => ({
+  ...await importOriginal<typeof import('node:fs/promises')>(),
+  cp: vi.fn(),
+}))
 vi.mock('../classes/SyncScriptCompiler.js', () => ({
   SyncScriptCompiler: class {
     compile = async () => true
@@ -15,7 +18,12 @@ vi.mock('../classes/SyncScriptCompiler.js', () => ({
 }))
 
 const target = { apiUrl: 'https://api.test/v6', apiKey: 'key' }
-const metadata = { service: 'Netflix', regExp: 'netflix', version: '1.2.0', minExtensionVersion: '2.15.0' }
+const metadata = {
+  service: 'Netflix',
+  regExp: 'netflix',
+  version: '1.2.0',
+  minExtensionVersion: '2.15.0',
+}
 
 describe('releaseSyncScript', () => {
   let folder: string
@@ -41,7 +49,14 @@ describe('releaseSyncScript', () => {
     await expect(releaseSyncScript({ metadata, folder }, target)).resolves.toBe(true)
 
     const body = JSON.parse(fetchMock.mock.calls[0]![1].body)
-    expect(body).toEqual({ service: 'Netflix', contentJs: 'content', mainworldJs: 'mainworld', regExp: 'netflix', version: '1.2.0', minExtensionVersion: '2.15.0' })
+    expect(body).toEqual({
+      service: 'Netflix',
+      contentJs: 'content',
+      mainworldJs: 'mainworld',
+      regExp: 'netflix',
+      version: '1.2.0',
+      minExtensionVersion: '2.15.0',
+    })
   })
 
   it('signs the uploaded bytes when a key is set', async () => {
@@ -51,8 +66,19 @@ describe('releaseSyncScript', () => {
     await releaseSyncScript({ metadata, folder }, target)
 
     const body = JSON.parse(fetchMock.mock.calls[0]![1].body)
-    const message = getSigningMessage({ ...metadata, apiVersion: 1, sha256: computeSyncScriptSha256('content', 'mainworld') })
-    const key = createPublicKey({ key: Buffer.concat([Buffer.from('302a300506032b6570032100', 'hex'), Buffer.from(publicKey, 'base64')]), format: 'der', type: 'spki' })
+    const message = getSigningMessage({
+      ...metadata,
+      apiVersion: 1,
+      sha256: computeSyncScriptSha256('content', 'mainworld'),
+    })
+    const key = createPublicKey({
+      key: Buffer.concat([
+        Buffer.from('302a300506032b6570032100', 'hex'),
+        Buffer.from(publicKey, 'base64'),
+      ]),
+      format: 'der',
+      type: 'spki',
+    })
     expect(verify(null, Buffer.from(message, 'utf8'), key, Buffer.from(body.signature, 'base64'))).toBe(true)
   })
 

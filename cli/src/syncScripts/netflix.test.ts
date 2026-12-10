@@ -12,7 +12,9 @@ function fakeNetflix(overrides: Record<string, any> = {}) {
     getPlaybackRate: vi.fn(() => 1),
     setPlaybackRate: vi.fn(),
     getElement: () => null,
-    getAdManager: () => ({ adPresenting: { _value: false } }),
+    getAdManager: () => ({
+      adPresenting: { _value: false },
+    }),
     play: vi.fn(),
     pause: vi.fn(),
     seek: vi.fn(),
@@ -20,9 +22,22 @@ function fakeNetflix(overrides: Record<string, any> = {}) {
   }
   const videoPlayer = {
     getAllPlayerSessionIds: () => ['preview-1', 'watch-1'],
-    getVideoPlayerBySessionId: (id: string) => id === 'watch-1' ? player : null,
+    getVideoPlayerBySessionId: (id: string) => id === 'watch-1'
+      ? player
+      : null,
   }
-  return { player, netflix: { appContext: { state: { playerApp: { getAPI: () => ({ videoPlayer }) } } } } }
+  return {
+    player,
+    netflix: {
+      appContext: {
+        state: {
+          playerApp: {
+            getAPI: () => ({ videoPlayer }),
+          },
+        },
+      },
+    },
+  }
 }
 
 describe.each<RuntimeFlavour>(['old', 'new'])('netflix sync script on the %s runtime', (flavour) => {
@@ -57,16 +72,31 @@ describe.each<RuntimeFlavour>(['old', 'new'])('netflix sync script on the %s run
   })
 
   it('reports the segment time, not the ad-inclusive player time', () => {
-    const page = runSyncScript('Netflix', flavour, { pathname: '/watch/1', window: { netflix: fakeNetflix().netflix } })
+    const page = runSyncScript('Netflix', flavour, {
+      pathname: '/watch/1',
+      window: { netflix: fakeNetflix().netflix },
+    })
     vi.advanceTimersByTime(250)
 
-    expect(page.handles[0]!.reportPlayback).toHaveBeenLastCalledWith({ playing: true, currentTime: 5, duration: 3600, playbackRate: 1 })
+    expect(page.handles[0]!.reportPlayback).toHaveBeenLastCalledWith({
+      playing: true,
+      currentTime: 5,
+      duration: 3600,
+      playbackRate: 1,
+    })
     page.stop()
   })
 
   it('maps the ad flag through', () => {
-    const { netflix } = fakeNetflix({ getAdManager: () => ({ adPresenting: { _value: true } }) })
-    const page = runSyncScript('Netflix', flavour, { pathname: '/watch/1', window: { netflix } })
+    const { netflix } = fakeNetflix({
+      getAdManager: () => ({
+        adPresenting: { _value: true },
+      }),
+    })
+    const page = runSyncScript('Netflix', flavour, {
+      pathname: '/watch/1',
+      window: { netflix },
+    })
     vi.advanceTimersByTime(250)
 
     expect(page.bridged.ad).toEqual([true])
@@ -76,8 +106,16 @@ describe.each<RuntimeFlavour>(['old', 'new'])('netflix sync script on the %s run
   it('lets an ad end reach the party while the player keeps playing', () => {
     let inAd = true
     let time = 0
-    const { netflix } = fakeNetflix({ getAdManager: () => ({ adPresenting: { _value: inAd } }), getSegmentTime: () => (time += 250) })
-    const page = runSyncScript('Netflix', flavour, { pathname: '/watch/1', window: { netflix } })
+    const { netflix } = fakeNetflix({
+      getAdManager: () => ({
+        adPresenting: { _value: inAd },
+      }),
+      getSegmentTime: () => (time += 250),
+    })
+    const page = runSyncScript('Netflix', flavour, {
+      pathname: '/watch/1',
+      window: { netflix },
+    })
     vi.advanceTimersByTime(500)
     expect(page.bridged.ad).toEqual([true])
 
@@ -89,8 +127,13 @@ describe.each<RuntimeFlavour>(['old', 'new'])('netflix sync script on the %s run
   })
 
   it('throttles a paused player to one post a second', () => {
-    const { netflix } = fakeNetflix({ isPaused: () => true })
-    const page = runSyncScript('Netflix', flavour, { pathname: '/watch/1', window: { netflix } })
+    const { netflix } = fakeNetflix({
+      isPaused: () => true,
+    })
+    const page = runSyncScript('Netflix', flavour, {
+      pathname: '/watch/1',
+      window: { netflix },
+    })
     vi.advanceTimersByTime(5000)
 
     expect(page.posted.filter(m => m.key === 'state').length).toBeLessThanOrEqual(6)
@@ -99,8 +142,13 @@ describe.each<RuntimeFlavour>(['old', 'new'])('netflix sync script on the %s run
 
   it('reports a playing player every tick, so the old runtime never acts on a stale position', () => {
     let time = 0
-    const { netflix } = fakeNetflix({ getSegmentTime: () => (time += 250) })
-    const page = runSyncScript('Netflix', flavour, { pathname: '/watch/1', window: { netflix } })
+    const { netflix } = fakeNetflix({
+      getSegmentTime: () => (time += 250),
+    })
+    const page = runSyncScript('Netflix', flavour, {
+      pathname: '/watch/1',
+      window: { netflix },
+    })
     vi.advanceTimersByTime(2000)
 
     expect(page.handles[0]!.reportPlayback).toHaveBeenCalledTimes(8)
@@ -116,7 +164,10 @@ describe.each<RuntimeFlavour>(['old', 'new'])('netflix sync script on the %s run
         return false
       },
     })
-    const page = runSyncScript('Netflix', flavour, { pathname: '/watch/1', window: { netflix } })
+    const page = runSyncScript('Netflix', flavour, {
+      pathname: '/watch/1',
+      window: { netflix },
+    })
     vi.advanceTimersByTime(2000)
 
     expect(page.posted.filter(m => m.key === 'broken')).toHaveLength(1)
@@ -131,8 +182,13 @@ describe.each<RuntimeFlavour>(['old', 'new'])('netflix sync script on the %s run
   })
 
   it('seeks to the party position before playing when more than a second off', () => {
-    const { netflix, player } = fakeNetflix({ isPaused: () => true })
-    const page = runSyncScript('Netflix', flavour, { pathname: '/watch/1', window: { netflix } })
+    const { netflix, player } = fakeNetflix({
+      isPaused: () => true,
+    })
+    const page = runSyncScript('Netflix', flavour, {
+      pathname: '/watch/1',
+      window: { netflix },
+    })
     vi.advanceTimersByTime(250)
 
     page.handles[0]!.options.onPlay(60)
@@ -150,7 +206,10 @@ describe.each<RuntimeFlavour>(['old', 'new'])('netflix sync script on the %s run
 
   it('only hands the runtime a rate setter on runtimes that expose ctx.runtime, and drops it if the player ignores it', () => {
     const { netflix, player } = fakeNetflix()
-    const page = runSyncScript('Netflix', flavour, { pathname: '/watch/1', window: { netflix } })
+    const page = runSyncScript('Netflix', flavour, {
+      pathname: '/watch/1',
+      window: { netflix },
+    })
     vi.advanceTimersByTime(250)
     const options = page.handles[0]!.options
 

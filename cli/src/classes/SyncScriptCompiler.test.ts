@@ -4,7 +4,9 @@ import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { SyncScriptCompiler } from './SyncScriptCompiler.js'
 
-const mocks = vi.hoisted(() => ({ build: vi.fn() }))
+const mocks = vi.hoisted(() => ({
+  build: vi.fn(),
+}))
 vi.mock('esbuild', () => ({ build: mocks.build }))
 
 describe('syncScriptCompiler', () => {

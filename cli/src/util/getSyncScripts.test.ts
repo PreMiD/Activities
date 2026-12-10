@@ -38,7 +38,9 @@ describe('getChangedSyncScripts', () => {
   })
 
   it('rebuilds a script when one of its files is deleted', async () => {
-    mocks.changedFiles = [{ path: 'syncScripts/Netflix/mainworld.ts', deleted: true }]
+    mocks.changedFiles = [
+      { path: 'syncScripts/Netflix/mainworld.ts', deleted: true },
+    ]
     const { getChangedSyncScripts } = await import('./getSyncScripts.js')
 
     const { changed, deleted } = await getChangedSyncScripts()
@@ -77,21 +79,35 @@ describe('getChangedSyncScripts', () => {
       'syncScripts/Disney Plus/metadata.json': JSON.stringify({ service: 'Disney+' }),
       'syncScripts/Disney Plus/content.ts': '',
     }
-    mocks.changedFiles = [{ path: 'syncScripts/Disney Plus/metadata.json', deleted: true }]
+    mocks.changedFiles = [
+      { path: 'syncScripts/Disney Plus/metadata.json', deleted: true },
+    ]
     const { getChangedSyncScripts } = await import('./getSyncScripts.js')
 
-    expect((await getChangedSyncScripts()).deleted).toEqual([{ metadata: { service: 'Disney+' } }])
+    expect((await getChangedSyncScripts()).deleted).toEqual([
+      {
+        metadata: { service: 'Disney+' },
+      },
+    ])
   })
 
   it('deletes the old service of a renamed script', async () => {
     mocks.base = 'base'
-    mocks.baseFiles = { 'syncScripts/Netflx/metadata.json': JSON.stringify({ service: 'Netflx' }) }
-    mocks.changedFiles = [{ path: 'syncScripts/Netflix/metadata.json', deleted: false }]
+    mocks.baseFiles = {
+      'syncScripts/Netflx/metadata.json': JSON.stringify({ service: 'Netflx' }),
+    }
+    mocks.changedFiles = [
+      { path: 'syncScripts/Netflix/metadata.json', deleted: false },
+    ]
     const { getChangedSyncScripts } = await import('./getSyncScripts.js')
 
     const { changed, deleted } = await getChangedSyncScripts()
 
     expect(changed.map(s => s.metadata.service)).toEqual(['Netflix'])
-    expect(deleted).toEqual([{ metadata: { service: 'Netflx' } }])
+    expect(deleted).toEqual([
+      {
+        metadata: { service: 'Netflx' },
+      },
+    ])
   })
 })

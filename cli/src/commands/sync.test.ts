@@ -48,8 +48,14 @@ describe('syncRelease', () => {
   })
 
   it('releases every script even when one fails, then fails with all failures', async () => {
-    mocks.scripts = [script('Alpha'), script('Beta'), script('Gamma')]
-    mocks.release.mockImplementation(async ({ metadata }) => metadata.service === 'Alpha' ? 'build failed' : true)
+    mocks.scripts = [
+      script('Alpha'),
+      script('Beta'),
+      script('Gamma'),
+    ]
+    mocks.release.mockImplementation(async ({ metadata }) => metadata.service === 'Alpha'
+      ? 'build failed'
+      : true)
     const { syncRelease } = await import('./sync.js')
 
     await expect(syncRelease(undefined, { all: true })).rejects.toThrow('exit: 1 sync scripts failed to release')
@@ -59,7 +65,16 @@ describe('syncRelease', () => {
   })
 
   it('does not upload a script with invalid metadata', async () => {
-    mocks.scripts = [script('Alpha'), { ...script('Beta'), metadata: { ...script('Beta').metadata, version: 'one' } }]
+    mocks.scripts = [
+      script('Alpha'),
+      {
+        ...script('Beta'),
+        metadata: {
+          ...script('Beta').metadata,
+          version: 'one',
+        },
+      },
+    ]
     mocks.release.mockResolvedValue(true)
     const { syncRelease } = await import('./sync.js')
 
@@ -69,8 +84,14 @@ describe('syncRelease', () => {
   })
 
   it('deletes removed scripts and uploads changed ones', async () => {
-    mocks.scripts = [script('Alpha')]
-    mocks.deleted = [{ metadata: { service: 'Old' } }]
+    mocks.scripts = [
+      script('Alpha'),
+    ]
+    mocks.deleted = [
+      {
+        metadata: { service: 'Old' },
+      },
+    ]
     mocks.release.mockResolvedValue(true)
     mocks.delete.mockResolvedValue(true)
     const { syncRelease } = await import('./sync.js')

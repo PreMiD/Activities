@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { parseSoloCommand, SyncScriptDevConsole } from './SyncScriptDevConsole.js'
 
 function report(kind: string, data?: unknown, tabId = 7) {
-  return { type: 'syncScriptReport', service: 'YouTube', tabId, kind, data }
+  return {
+    type: 'syncScriptReport',
+    service: 'YouTube',
+    tabId,
+    kind,
+    data,
+  }
 }
 
 describe('parseSoloCommand', () => {
@@ -22,8 +28,21 @@ describe('parseSoloCommand', () => {
   })
 
   it('rejects unknown commands and bad values', () => {
-    for (const line of ['jump', 'seek', 'seek abc', 'seek -3', 'rate 0', 'rate', 'follower 2', 'play 1 2', 'pause Infinity'])
-      expect(parseSoloCommand(line), line).toEqual({ error: expect.stringContaining('help') })
+    for (const line of [
+      'jump',
+      'seek',
+      'seek abc',
+      'seek -3',
+      'rate 0',
+      'rate',
+      'follower 2',
+      'play 1 2',
+      'pause Infinity',
+    ]) {
+      expect(parseSoloCommand(line), line).toEqual({
+        error: expect.stringContaining('help'),
+      })
+    }
   })
 })
 
@@ -31,9 +50,21 @@ describe('syncScriptDevConsole', () => {
   it('prints a dev script\'s logs and errors with the service and tab', () => {
     const devConsole = new SyncScriptDevConsole()
 
-    expect(devConsole.format({ type: 'syncScriptLog', service: 'YouTube', tabId: 7, level: 'log', args: ['player', '{"ready":true}'] }))
+    expect(devConsole.format({
+      type: 'syncScriptLog',
+      service: 'YouTube',
+      tabId: 7,
+      level: 'log',
+      args: ['player', '{"ready":true}'],
+    }))
       .toEqual({ level: 'info', text: '[YouTube tab 7] player {"ready":true}' })
-    expect(devConsole.format({ type: 'syncScriptLog', service: 'YouTube', tabId: 7, level: 'error', args: ['setup threw', 'TypeError: x'] }))
+    expect(devConsole.format({
+      type: 'syncScriptLog',
+      service: 'YouTube',
+      tabId: 7,
+      level: 'error',
+      args: ['setup threw', 'TypeError: x'],
+    }))
       .toEqual({ level: 'error', text: '[YouTube tab 7] setup threw TypeError: x' })
   })
 
@@ -77,7 +108,12 @@ describe('syncScriptDevConsole', () => {
     expect(status({ playing: false, currentTime: 2.5 }, 2500)).toBeUndefined()
     expect(status({ playing: false, currentTime: 2.5 }, 6600)).toBe('[YouTube tab 7] paused at 2.5s of 300.0s')
     expect(status({ playing: true, currentTime: 2.5, playbackRate: 2 }, 6700)).toBe('[YouTube tab 7] playing at 2.5s of 300.0s at 2x')
-    expect(status({ playing: true, currentTime: 3, playbackRate: 1.5, event: 'rate' }, 6800)).toBe('[YouTube tab 7] rate 1.5x at 3.0s of 300.0s')
+    expect(status({
+      playing: true,
+      currentTime: 3,
+      playbackRate: 1.5,
+      event: 'rate',
+    }, 6800)).toBe('[YouTube tab 7] rate 1.5x at 3.0s of 300.0s')
   })
 
   it('prints ads, buffering and the video handover only when they change', () => {

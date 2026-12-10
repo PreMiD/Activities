@@ -3,12 +3,30 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { runSyncScript } from './harness.js'
 
 function fakeDisney({ timeline = true, ad = false, paused = false } = {}) {
-  const ui = { latestUiState: { interstitials: { isInterstitialPlaying: ad } } }
+  const ui = {
+    latestUiState: {
+      interstitials: { isInterstitialPlaying: ad },
+    },
+  }
   const mediaElement = { playbackRate: 1 }
   const mediaPlayer: Record<string, any> = {
-    playbackStatus: { playing: !paused, paused, buffering: false, currentState: paused ? 'PAUSED' : 'PLAYING' },
-    timeline: timeline ? { info: { playheadPositionMs: 12_000, programDurationMs: 2_400_000 } } : undefined,
-    mediaPlaybackCriteria: { metadata: { title: { text: 'Andor' }, subtitle: { text: 'S1:E1' } } },
+    playbackStatus: {
+      playing: !paused,
+      paused,
+      buffering: false,
+      currentState: paused ? 'PAUSED' : 'PLAYING',
+    },
+    timeline: timeline
+      ? {
+          info: { playheadPositionMs: 12_000, programDurationMs: 2_400_000 },
+        }
+      : undefined,
+    mediaPlaybackCriteria: {
+      metadata: {
+        title: { text: 'Andor' },
+        subtitle: { text: 'S1:E1' },
+      },
+    },
     mediaElement,
     play: vi.fn(),
     pause: vi.fn(),
@@ -18,7 +36,12 @@ function fakeDisney({ timeline = true, ad = false, paused = false } = {}) {
     'disney-web-player': { mediaPlayer },
     'disney-web-player-ui': ui,
   }
-  return { mediaPlayer, mediaElement, ui, querySelector: (selector: string) => elements[selector] ?? null }
+  return {
+    mediaPlayer,
+    mediaElement,
+    ui,
+    querySelector: (selector: string) => elements[selector] ?? null,
+  }
 }
 
 describe.each<RuntimeFlavour>(['old', 'new'])('disney+ sync script on the %s runtime', (flavour) => {
@@ -55,7 +78,12 @@ describe.each<RuntimeFlavour>(['old', 'new'])('disney+ sync script on the %s run
     const page = runSyncScript('Disney+', flavour, { pathname: '/play/abc', querySelector })
     vi.advanceTimersByTime(250)
 
-    expect(page.handles[0]!.reportPlayback).toHaveBeenLastCalledWith({ playing: true, currentTime: 12, duration: 2400, playbackRate: 1 })
+    expect(page.handles[0]!.reportPlayback).toHaveBeenLastCalledWith({
+      playing: true,
+      currentTime: 12,
+      duration: 2400,
+      playbackRate: 1,
+    })
     expect(page.ctx.setPageInfo).toHaveBeenCalledWith({ title: 'Andor', subtitle: 'S1:E1' })
     page.stop()
   })
@@ -124,7 +152,12 @@ describe.each<RuntimeFlavour>(['old', 'new'])('disney+ sync script on the %s run
   it('releases control once the player has been gone for a second', () => {
     const { querySelector } = fakeDisney()
     let present = true
-    const page = runSyncScript('Disney+', flavour, { pathname: '/play/abc', querySelector: s => present ? querySelector(s) : null })
+    const page = runSyncScript('Disney+', flavour, {
+      pathname: '/play/abc',
+      querySelector: s => present
+        ? querySelector(s)
+        : null,
+    })
     vi.advanceTimersByTime(250)
     present = false
     vi.advanceTimersByTime(500)

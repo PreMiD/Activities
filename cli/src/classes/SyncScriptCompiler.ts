@@ -45,7 +45,11 @@ export class SyncScriptCompiler {
       await build({
         entryPoints: [
           resolve(this.cwd, 'content.ts'),
-          ...(hasMainworld ? [resolve(this.cwd, 'mainworld.ts')] : []),
+          ...(hasMainworld
+            ? [
+                resolve(this.cwd, 'mainworld.ts'),
+              ]
+            : []),
         ],
         outdir: resolve(this.cwd, 'dist'),
         bundle: true,
@@ -56,7 +60,9 @@ export class SyncScriptCompiler {
       })
     }
     catch (buildError) {
-      spinner.fail(prefix + chalk.red(` Failed to compile ${this.metadata.service}: ${buildError instanceof Error ? buildError.message : buildError}`))
+      spinner.fail(prefix + chalk.red(` Failed to compile ${this.metadata.service}: ${buildError instanceof Error
+        ? buildError.message
+        : buildError}`))
       if (kill)
         process.exit(1)
       return false
@@ -100,8 +106,11 @@ export class SyncScriptCompiler {
     const devConsole = new SyncScriptDevConsole()
     ws.onMessage((message) => {
       const line = devConsole.format(message)
-      if (line)
-        (line.level === 'error' ? error : info)(line.text)
+      if (line) {
+        (line.level === 'error'
+          ? error
+          : info)(line.text)
+      }
     })
 
     info('Type help for the solo mode commands.')
@@ -111,7 +120,9 @@ export class SyncScriptCompiler {
         return
       if ('help' in command)
         return console.log(SOLO_HELP)
-      const problem = 'error' in command ? command.error : devConsole.problemWith(command)
+      const problem = 'error' in command
+        ? command.error
+        : devConsole.problemWith(command)
       if (problem)
         return error(problem)
       ws.broadcast(command)
@@ -140,7 +151,14 @@ export class SyncScriptCompiler {
     }
 
     const host = ts.createWatchCompilerHost(
-      [resolve(this.cwd, 'content.ts'), ...(hasMainworld ? [resolve(this.cwd, 'mainworld.ts')] : [])],
+      [
+        resolve(this.cwd, 'content.ts'),
+        ...(hasMainworld
+          ? [
+              resolve(this.cwd, 'mainworld.ts'),
+            ]
+          : []),
+      ],
       {
         ...parsedConfig.options,
         noEmit: true,
@@ -225,7 +243,14 @@ export class SyncScriptCompiler {
     }
 
     const program = ts.createProgram({
-      rootNames: [resolve(this.cwd, 'content.ts'), ...(hasMainworld ? [resolve(this.cwd, 'mainworld.ts')] : [])],
+      rootNames: [
+        resolve(this.cwd, 'content.ts'),
+        ...(hasMainworld
+          ? [
+              resolve(this.cwd, 'mainworld.ts'),
+            ]
+          : []),
+      ],
       options: { ...parsedConfig.options, noEmit: true },
     })
 

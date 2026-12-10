@@ -18,7 +18,13 @@ describe('computeSyncScriptSha256', () => {
 })
 
 describe('signSyncScript', () => {
-  const fields = { service: 'Netflix', regExp: '^https?[:][/][/]netflix[.]com[/]', apiVersion: 1, version: '1.0.0', sha256: 'ab'.repeat(32) }
+  const fields = {
+    service: 'Netflix',
+    regExp: '^https?[:][/][/]netflix[.]com[/]',
+    apiVersion: 1,
+    version: '1.0.0',
+    sha256: 'ab'.repeat(32),
+  }
 
   it('builds the signed message with empty optional fields', () => {
     expect(getSigningMessage(fields)).toBe(`premid-sync-sig-v1\nNetflix\n${fields.regExp}\n1\n1.0.0\n\n${fields.sha256}`)
@@ -30,7 +36,10 @@ describe('signSyncScript', () => {
 
     const signature = signSyncScript(fields, privateKey)
 
-    const spki = Buffer.concat([Buffer.from('302a300506032b6570032100', 'hex'), Buffer.from(publicKey, 'base64')])
+    const spki = Buffer.concat([
+      Buffer.from('302a300506032b6570032100', 'hex'),
+      Buffer.from(publicKey, 'base64'),
+    ])
     const key = createPublicKey({ key: spki, format: 'der', type: 'spki' })
     const message = Buffer.from(getSigningMessage(fields), 'utf8')
     expect(verify(null, message, key, Buffer.from(signature, 'base64'))).toBe(true)

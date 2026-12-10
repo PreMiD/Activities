@@ -39,7 +39,9 @@ function getBaseServices(base: string): string[] | undefined {
     .flatMap((file) => {
       try {
         const service = JSON.parse(readFileAtRef(base, file) ?? '').service
-        return typeof service === 'string' ? [service] : []
+        return typeof service === 'string'
+          ? [service]
+          : []
       }
       catch {
         return []
@@ -51,7 +53,9 @@ export async function getChangedSyncScripts(): Promise<{
   changed: SyncScriptMetadataAndFolder[]
   deleted: { metadata: Pick<SyncScriptMetadata, 'service'> }[]
 }> {
-  const changedFiles = (isCI ? await getChangedFilesCi() : getChangedFilesLocal())
+  const changedFiles = (isCI
+    ? await getChangedFilesCi()
+    : getChangedFilesLocal())
     .map(file => ({
       ...file,
       path: resolve(process.cwd(), decodeUtf8Escapes(file.path)),
@@ -83,18 +87,26 @@ export async function getChangedSyncScripts(): Promise<{
 
   // Comparing services rather than folders also catches renamed folders and a changed service name.
   const base = getBaseSha()
-  const baseServices = base ? getBaseServices(base) : undefined
+  const baseServices = base
+    ? getBaseServices(base)
+    : undefined
   if (baseServices) {
     const currentServices = new Set((await getSyncScripts()).map(script => script.metadata.service))
     return {
       changed,
-      deleted: baseServices.filter(service => !currentServices.has(service)).map(service => ({ metadata: { service } })),
+      deleted: baseServices.filter(service => !currentServices.has(service)).map(service => ({
+        metadata: { service },
+      })),
     }
   }
 
   return {
     changed,
-    deleted: Array.from(deletedFolders, folder => ({ metadata: { service: basename(folder) } })),
+    deleted: Array.from(deletedFolders, folder => ({
+      metadata: {
+        service: basename(folder),
+      },
+    })),
   }
 }
 

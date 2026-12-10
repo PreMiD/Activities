@@ -66,7 +66,9 @@ export async function releaseSyncScript({ metadata, folder }: SyncScriptMetadata
     return true
   }
   catch (error) {
-    return `${error instanceof Error ? error.message : error}`
+    return `${error instanceof Error
+      ? error.message
+      : error}`
   }
 }
 
@@ -87,6 +89,8 @@ export async function deleteSyncScript(service: string, { apiUrl, apiKey }: Rele
     return true
   }
   catch (error) {
-    return `${error instanceof Error ? error.message : error}`
+    return `${error instanceof Error
+      ? error.message
+      : error}`
   }
 }

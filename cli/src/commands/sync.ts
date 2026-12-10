@@ -41,7 +41,9 @@ function getVersionBumpErrors(scripts: SyncScriptMetadataAndFolder[]): string[] 
   return checkVersionBumps(scripts, changedFolders, (folder) => {
     const content = readFileAtRef(base, `syncScripts/${folder}/metadata.json`)
     try {
-      return content ? JSON.parse(content) : undefined
+      return content
+        ? JSON.parse(content)
+        : undefined
     }
     catch {
       return undefined
@@ -109,7 +111,9 @@ export async function syncBuild(service?: string, { all = false, kill = true, zi
 
   const compiler = new SyncScriptCompiler(folder, metadata)
   const isSuccess = await compiler.compile({ kill, zip })
-  process.exit(isSuccess && valid ? 0 : 1)
+  process.exit(isSuccess && valid
+    ? 0
+    : 1)
 }
 
 export async function syncRelease(service?: string, { changed = false, all = false }: { changed?: boolean, all?: boolean } = {}) {

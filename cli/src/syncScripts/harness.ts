@@ -90,12 +90,19 @@ export function runSyncScript(folder: string, flavour: RuntimeFlavour, page: Pag
   const toMainworld = createChannel()
   const toContent = createChannel()
 
-  const document = { querySelector: vi.fn(page.querySelector ?? (() => null)) }
+  const document = {
+    querySelector: vi.fn(page.querySelector ?? (() => null)),
+  }
   const location = { pathname: page.pathname ?? '/', hostname: page.hostname ?? 'localhost' }
   const navigator = { mediaSession: page.mediaSession }
   const window = { ...page.window }
 
-  const bridged = { ad: [] as boolean[], buffering: [] as boolean[], blocked: [] as string[], unblocked: 0 }
+  const bridged = {
+    ad: [] as boolean[],
+    buffering: [] as boolean[],
+    blocked: [] as string[],
+    unblocked: 0,
+  }
   const reportAd = vi.fn(debouncedState(flavour, value => bridged.ad.push(value)))
   const reportBuffering = vi.fn(debouncedState(flavour, value => bridged.buffering.push(value)))
 
@@ -133,10 +140,18 @@ export function runSyncScript(folder: string, flavour: RuntimeFlavour, page: Pag
       onMessage: (key: string, handler: Handler) => toContent.on(key, handler),
       onRequest: vi.fn(() => () => {}),
     },
-    party: { role: 'follower', paused: false, active: true, isHost: false },
+    party: {
+      role: 'follower',
+      paused: false,
+      active: true,
+      isHost: false,
+    },
   }
   if (flavour === 'new') {
-    ctx.runtime = { version: '2.15.0', capabilities: [...newRuntimeCapabilities] }
+    ctx.runtime = {
+      version: '2.15.0',
+      capabilities: [...newRuntimeCapabilities],
+    }
     ctx.log = vi.fn()
     ctx.party.onHostChange = vi.fn((handler: (isHost: boolean) => void) => {
       hostChangeHandlers.add(handler)
@@ -164,14 +179,26 @@ export function runSyncScript(folder: string, flavour: RuntimeFlavour, page: Pag
       const cleanup = registered.setup(setupCtx)
       if (typeof cleanup === 'function')
         cleanups.push(cleanup)
-      return { destroy: () => {} }
+      return {
+        destroy: () => {},
+      }
     },
-    ...(runtime ? { runtime } : {}),
+    ...(runtime
+      ? { runtime }
+      : {}),
   })
 
-  const globals = { window, document, location, navigator }
+  const globals = {
+    window,
+    document,
+    location,
+    navigator,
+  }
   const run = (file: string, registration: Record<string, unknown>) => {
-    const names = [...Object.keys(globals), ...Object.keys(registration)]
+    const names = [
+      ...Object.keys(globals),
+      ...Object.keys(registration),
+    ]
     // eslint-disable-next-line no-new-func
     new Function(...names, compile(file))(...Object.values(globals), ...Object.values(registration))
   }
@@ -185,9 +212,14 @@ export function runSyncScript(folder: string, flavour: RuntimeFlavour, page: Pag
     hasMainworld = false
   }
 
-  run(resolve(syncScriptsDir, folder, 'content.ts'), { SyncScript: register(ctx, ctx.runtime) })
-  if (hasMainworld)
-    run(mainworldFile, { SyncMainworldScript: register(mainworldCtx) })
+  run(resolve(syncScriptsDir, folder, 'content.ts'), {
+    SyncScript: register(ctx, ctx.runtime),
+  })
+  if (hasMainworld) {
+    run(mainworldFile, {
+      SyncMainworldScript: register(mainworldCtx),
+    })
+  }
 
   return {
     ctx,

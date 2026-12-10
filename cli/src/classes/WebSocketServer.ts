@@ -34,7 +34,9 @@ export class WebSocketServer implements TestRpc {
     public cwd: string,
     private readonly messageType: string = 'localPresence',
   ) {
-    this.label = messageType === 'localSyncScript' ? 'sync script' : 'activity'
+    this.label = messageType === 'localSyncScript'
+      ? 'sync script'
+      : 'activity'
     this.server = new WSServer({ port: 3021 })
 
     this.server.on('connection', (socket) => {

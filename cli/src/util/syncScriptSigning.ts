@@ -9,7 +9,9 @@ function sha256Hex(text: string): string {
 
 /** The hash the API stores and the extension checks the fetched files against. */
 export function computeSyncScriptSha256(contentJs: string, mainworldJs?: string): string {
-  return sha256Hex(`premid-sync-v1\ncontent:${sha256Hex(contentJs)}\nmainworld:${mainworldJs === undefined ? 'none' : sha256Hex(mainworldJs)}`)
+  return sha256Hex(`premid-sync-v1\ncontent:${sha256Hex(contentJs)}\nmainworld:${mainworldJs === undefined
+    ? 'none'
+    : sha256Hex(mainworldJs)}`)
 }
 
 export interface SignedFields {
@@ -27,7 +29,11 @@ export function getSigningMessage({ service, regExp, apiVersion, version, minExt
 
 /** Signs with a base64 PKCS8 Ed25519 private key and returns the base64 signature. */
 export function signSyncScript(fields: SignedFields, privateKeyBase64: string): string {
-  const key = createPrivateKey({ key: Buffer.from(privateKeyBase64, 'base64'), format: 'der', type: 'pkcs8' })
+  const key = createPrivateKey({
+    key: Buffer.from(privateKeyBase64, 'base64'),
+    format: 'der',
+    type: 'pkcs8',
+  })
   if (key.asymmetricKeyType !== 'ed25519')
     throw new Error('SYNC_SCRIPT_SIGNING_KEY is not an Ed25519 key')
   return sign(null, Buffer.from(getSigningMessage(fields), 'utf8'), key).toString('base64')

@@ -2,7 +2,11 @@ import process from 'node:process'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({
-  context: { eventName: '', payload: {} as Record<string, any>, repo: { owner: 'PreMiD', repo: 'Activities' } },
+  context: {
+    eventName: '',
+    payload: {} as Record<string, any>,
+    repo: { owner: 'PreMiD', repo: 'Activities' },
+  },
 }))
 
 vi.mock('is-ci', () => ({ default: true }))
@@ -12,22 +16,40 @@ const { getBaseSha, getChangedFilesCi } = await import('./getChangedFiles.js')
 
 describe('getBaseSha', () => {
   it('uses the pull request base', () => {
-    Object.assign(mocks.context, { eventName: 'pull_request', payload: { pull_request: { base: { sha: 'base' } } } })
+    Object.assign(mocks.context, {
+      eventName: 'pull_request',
+      payload: {
+        pull_request: {
+          base: { sha: 'base' },
+        },
+      },
+    })
     expect(getBaseSha()).toBe('base')
   })
 
   it('uses the merge group base', () => {
-    Object.assign(mocks.context, { eventName: 'merge_group', payload: { merge_group: { base_sha: 'group' } } })
+    Object.assign(mocks.context, {
+      eventName: 'merge_group',
+      payload: {
+        merge_group: { base_sha: 'group' },
+      },
+    })
     expect(getBaseSha()).toBe('group')
   })
 
   it('uses the commit before a push', () => {
-    Object.assign(mocks.context, { eventName: 'push', payload: { before: 'before' } })
+    Object.assign(mocks.context, {
+      eventName: 'push',
+      payload: { before: 'before' },
+    })
     expect(getBaseSha()).toBe('before')
   })
 
   it('has no base for the first push of a branch', () => {
-    Object.assign(mocks.context, { eventName: 'push', payload: { before: '0000000000000000000000000000000000000000' } })
+    Object.assign(mocks.context, {
+      eventName: 'push',
+      payload: { before: '0000000000000000000000000000000000000000' },
+    })
     expect(getBaseSha()).toBeUndefined()
   })
 
@@ -40,7 +62,10 @@ describe('getBaseSha', () => {
 describe('getChangedFilesCi', () => {
   beforeEach(() => {
     vi.stubEnv('GITHUB_TOKEN', 'token')
-    Object.assign(mocks.context, { eventName: 'push', payload: { before: 'before', after: 'after' } })
+    Object.assign(mocks.context, {
+      eventName: 'push',
+      payload: { before: 'before', after: 'after' },
+    })
   })
 
   afterEach(() => {

@@ -31,28 +31,42 @@ export function parseSoloCommand(line: string): SoloCommand | { help: true } | {
     return { help: true }
 
   const invalid = { error: `Unknown command "${line.trim()}", type help for the list` }
-  const value = arg === undefined ? undefined : Number(arg)
+  const value = arg === undefined
+    ? undefined
+    : Number(arg)
   if (rest.length || (value !== undefined && !(Number.isFinite(value) && value >= 0)))
     return invalid
 
   switch (name) {
     case 'controller':
     case 'follower':
-      return value === undefined ? { type: 'syncScriptSolo', command: name } : invalid
+      return value === undefined
+        ? { type: 'syncScriptSolo', command: name }
+        : invalid
     case 'play':
     case 'pause':
-      return { type: 'syncScriptSolo', command: name, ...(value !== undefined && { value }) }
+      return {
+        type: 'syncScriptSolo',
+        command: name,
+        ...(value !== undefined && { value }),
+      }
     case 'seek':
-      return value === undefined ? invalid : { type: 'syncScriptSolo', command: name, value }
+      return value === undefined
+        ? invalid
+        : { type: 'syncScriptSolo', command: name, value }
     case 'rate':
-      return value ? { type: 'syncScriptSolo', command: name, value } : invalid
+      return value
+        ? { type: 'syncScriptSolo', command: name, value }
+        : invalid
     default:
       return invalid
   }
 }
 
 function seconds(value: unknown) {
-  return typeof value === 'number' ? `${value.toFixed(1)}s` : '?'
+  return typeof value === 'number'
+    ? `${value.toFixed(1)}s`
+    : '?'
 }
 
 /** Turns what the extension reports about a dev sync script into terminal lines, and checks commands against it. */
@@ -75,13 +89,26 @@ export class SyncScriptDevConsole {
     }
     const where = `[${service} tab ${tabId}]`
 
-    if (type === 'syncScriptLog' && Array.isArray(args))
-      return { level: level === 'error' ? 'error' : 'info', text: `${where} ${args.join(' ')}` }
+    if (type === 'syncScriptLog' && Array.isArray(args)) {
+      return {
+        level: level === 'error'
+          ? 'error'
+          : 'info',
+        text: `${where} ${args.join(' ')}`,
+      }
+    }
     if (type !== 'syncScriptReport' || typeof kind !== 'string')
       return undefined
 
     const text = this.describe(tabId, kind, data ?? {}, now)
-    return text === undefined ? undefined : { level: kind === 'error' ? 'error' : 'info', text: `${where} ${text}` }
+    return text === undefined
+      ? undefined
+      : {
+          level: kind === 'error'
+            ? 'error'
+            : 'info',
+          text: `${where} ${text}`,
+        }
   }
 
   problemWith(command: SoloCommand): string | undefined {
@@ -128,7 +155,9 @@ export class SyncScriptDevConsole {
     this.soloTabs.add(tabId)
     if (data.role === 'controller' || data.role === 'follower')
       this.role = data.role
-    return data.url ? `solo mode on as ${data.role}: ${data.url}` : `now the ${data.role}`
+    return data.url
+      ? `solo mode on as ${data.role}: ${data.url}`
+      : `now the ${data.role}`
   }
 
   // The runtime reports a state again when a page or script starts, which isn't a change worth a line.
@@ -141,15 +170,22 @@ export class SyncScriptDevConsole {
   }
 
   private status(tabId: number, data: Record<string, any>, now: number) {
-    const time = `${seconds(data.currentTime)}${data.duration ? ` of ${seconds(data.duration)}` : ''}`
+    const time = `${seconds(data.currentTime)}${data.duration
+      ? ` of ${seconds(data.duration)}`
+      : ''}`
     const previous = this.statuses.get(tabId)
     if (!data.event && previous && previous.playing === data.playing && previous.playbackRate === data.playbackRate && now - previous.at < STATUS_REPEAT_MS)
       return undefined
     this.statuses.set(tabId, { playing: data.playing, playbackRate: data.playbackRate, at: now })
 
-    if (data.event)
-      return data.event === 'rate' ? `rate ${data.playbackRate}x at ${time}` : `${data.event} at ${time}`
-    const rate = data.playbackRate !== undefined && data.playbackRate !== 1 ? ` at ${data.playbackRate}x` : ''
+    if (data.event) {
+      return data.event === 'rate'
+        ? `rate ${data.playbackRate}x at ${time}`
+        : `${data.event} at ${time}`
+    }
+    const rate = data.playbackRate !== undefined && data.playbackRate !== 1
+      ? ` at ${data.playbackRate}x`
+      : ''
     return `${data.playing ? 'playing' : 'paused'} at ${time}${rate}`
   }
 }
