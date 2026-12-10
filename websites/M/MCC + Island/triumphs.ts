@@ -33,8 +33,12 @@ function pageView(): TriumphsView {
   return {
     type: 'player',
     player: title,
-    currentCard: validCounter ? currentCard : undefined,
-    totalCards: validCounter ? totalCards : undefined,
+    currentCard: validCounter
+      ? currentCard
+      : undefined,
+    totalCards: validCounter
+      ? totalCards
+      : undefined,
     playerHead: `https://mc-heads.net/avatar/${encodeURIComponent(title)}/512.png`,
   }
 }
@@ -44,7 +48,12 @@ export function isTriumphsHost(host: string): boolean {
 }
 
 export function triumphsSelection(privacy: boolean): string {
-  return JSON.stringify([document.location.href, privacy ? 'private' : pageView()])
+  return JSON.stringify([
+    document.location.href,
+    privacy
+      ? 'private'
+      : pageView(),
+  ])
 }
 
 export function getTriumphsData(privacy: boolean, showButtons: boolean): Partial<PresenceData> {
@@ -65,7 +74,9 @@ export function getTriumphsData(privacy: boolean, showButtons: boolean): Partial
     data.details = 'Looking at player triumphs'
     data.state = [
       view.player,
-      view.currentCard && view.totalCards ? `Card ${view.currentCard}/${view.totalCards}` : undefined,
+      view.currentCard && view.totalCards
+        ? `Card ${view.currentCard}/${view.totalCards}`
+        : undefined,
     ].filter(Boolean).join(' · ').slice(0, 128)
 
     if (view.playerHead) {
@@ -74,11 +85,24 @@ export function getTriumphsData(privacy: boolean, showButtons: boolean): Partial
     }
     if (showButtons) {
       const url = new URL(`/${encodeURIComponent(view.player)}`, document.location.origin)
-      data.buttons = [{ label: 'View Player Triumphs', url: url.href }]
+      data.buttons = [
+        { label: 'View Player Triumphs', url: url.href },
+      ]
       data.largeImageUrl = url.href
       if (view.playerHead)
         data.smallImageUrl = url.href
     }
   }
   return data
+}
+
+export function applyTriumphsPrivacy(data: Partial<PresenceData>, privacy: boolean): void {
+  if (!privacy)
+    return
+
+  Object.assign(data, getTriumphsData(true, false))
+  delete data.state
+  delete data.buttons
+  delete data.largeImageUrl
+  delete data.smallImageUrl
 }
