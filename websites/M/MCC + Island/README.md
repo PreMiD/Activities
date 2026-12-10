@@ -2,7 +2,7 @@
 
 Supports Minecraft Championship, MCC Island, their forums, and
 event browsing on MCC Live, the MCC Island Wiki, Lighthouse (including its
-lighthouse.gay mirror), MCCI Hub, MCC Island Stats, ReafyStats, and Radar.
+lighthouse.gay mirror), MCCI Hub, MCC Island Stats, ReafyStats, and Radar. MCC Triumphs displays public MCC player triumphs and card progress.
 No bot, personal application, account identifier,
 or user-specific setup is required.
 
@@ -15,7 +15,8 @@ or user-specific setup is required.
   a public article, respecting Privacy Mode and the button setting. Inaccessible
   error pages use a stable generic browsing status without titles or buttons.
 - Privacy Mode hides public thread titles, profile names, author avatars,
-  category names, MCC Live selections, and all buttons.
+  category names, MCC Live selections, Triumphs player names and card counts,
+  and all buttons.
 - Conversations and account pages expose only their generic action. They never
   expose messages, people, email addresses, reactions, notifications, or bookmarks,
   and never include buttons, regardless of Privacy Mode.
@@ -150,8 +151,7 @@ Fixed service logos use verified hosted 512px PNGs and are passed directly to
 PreMiD without runtime fetching or uploading. All 39 context-selected crown,
 island and game icons retain the original website URLs. No local embedded-image
 substitution ships in the public build. Existing static assets retain the
-PreMiD CDN URLs assigned after the initial release. Dynamic image hosts are
-the actual head/crown sources, islandcdn.themysterys.com and reafystats.com.
+PreMiD CDN URLs assigned after the initial release. Dynamic image hosts include mc-heads.net, islandcdn.themysterys.com and reafystats.com.
 
 ## ReafyStats
 
@@ -177,3 +177,10 @@ do not claim to restore them; small game badges have no invented target.
 Privacy Mode publishes only generic statistics browsing with the site logo,
 without reading profile/filter fields. Hidden documents and navigation/selection
 changes discard stale updates. Show Buttons gates both buttons and image links.
+
+## MCC Triumphs
+
+The player picker stays generic. A player's public profile shows their name and
+card position; the player's Minecraft head is used as the small image. Privacy
+Mode hides the profile name, card count and links. Show Buttons only enables the
+exact public profile link; no homepage button is shown.
