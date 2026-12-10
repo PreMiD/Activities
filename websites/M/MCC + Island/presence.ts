@@ -5,6 +5,7 @@ import { ActivityAssets, StaticImageUrls } from './image-assets.js'
 import { getMccLiveData, isLiveMccView, mccLiveSelection } from './mcc-live.js'
 import { applyWikiImageFallback, getWikiData, wikiCanPublish, wikiSelection } from './mcc-wiki.js'
 import { getReafyData, reafySelection } from './reafy-stats.js'
+import { getTriumphsData, isTriumphsHost, triumphsSelection } from './triumphs.js'
 
 const presence = new Presence({
   clientId: '1515363968359731331',
@@ -470,7 +471,8 @@ presence.on('UpdateData', async () => {
     : undefined
   const community = communityHost(document.location.hostname)
   const reafy = /^(?:www\.)?reafystats\.com$/i.test(document.location.hostname)
-  if ((community || reafy) && document.visibilityState === 'hidden')
+  const triumphs = isTriumphsHost(document.location.hostname)
+  if ((community || reafy || triumphs) && document.visibilityState === 'hidden')
     return
   if (community)
     await waitForCommunityProfile(community, privacy)
@@ -482,6 +484,7 @@ presence.on('UpdateData', async () => {
   const selectedReafyPage = reafy
     ? reafySelection(privacy)
     : undefined
+  const selectedTriumphsPage = triumphs ? triumphsSelection(privacy) : undefined
   const path = normalizedPath()
   const island = getBrand() === 'island'
   const forum = isForumPage(path) || isThreadPage(path)
@@ -504,6 +507,10 @@ presence.on('UpdateData', async () => {
     presenceData.startTimestamp = browsingTimestamp
 
   switch (true) {
+    case triumphs: {
+      Object.assign(presenceData, getTriumphsData(privacy, showButtons))
+      break
+    }
     case reafy: {
       Object.assign(presenceData, getReafyData(privacy, showButtons))
       break
@@ -725,7 +732,7 @@ presence.on('UpdateData', async () => {
   if (!community && showButtons && !privacy && typeof publicTarget === 'string')
     presenceData.largeImageUrl = publicTarget
 
-  if (!community && !reafy && !presenceData.smallImageKey && (privacy || !isBugReportPage(path))) {
+  if (!community && !reafy && !triumphs && !presenceData.smallImageKey && (privacy || !isBugReportPage(path))) {
     presenceData.smallImageKey = ActivityAssets.MccInitialsColor
     presenceData.smallImageText = 'MCC + Island'
   }
@@ -766,13 +773,24 @@ presence.on('UpdateData', async () => {
 
   const smallImage = presenceData.smallImageKey
   if (smallImage instanceof Blob || typeof smallImage === 'string') {
-    const resolvedSmallImage = await resolveImage(smallImage, Boolean(community))
+    const resolvedSmallImage = await resolveImage(smallImage, Boolean(community || triumphs))
     if (resolvedSmallImage) {
       presenceData.smallImageKey = resolvedSmallImage
     }
     else {
       if (wiki) {
         applyWikiImageFallback(presenceData)
+      }
+      else if (triumphs) {
+        if (typeof smallImage === 'string' && /^https:\/\/mc-heads\.net\/avatar\/\w{1,16}\/512\.png$/i.test(smallImage)) {
+          // Keep the public player head URL when browser CORS prevents image processing.
+          presenceData.smallImageKey = smallImage
+        }
+        else {
+          presenceData.smallImageKey = ActivityAssets.MccInitialsColor
+          presenceData.smallImageText = 'MCC Triumphs'
+          delete presenceData.smallImageUrl
+        }
       }
       else if (!isForumOverview(path) && smallImage !== ActivityAssets.MccInitialsColor) {
         delete presenceData.smallImageKey
@@ -791,6 +809,8 @@ presence.on('UpdateData', async () => {
   if (community && (document.visibilityState === 'hidden' || communitySelection(community, privacy) !== selectedCommunityPage))
     return
   if (reafy && (document.visibilityState === 'hidden' || reafySelection(privacy) !== selectedReafyPage))
+    return
+  if (triumphs && (document.visibilityState === 'hidden' || triumphsSelection(privacy) !== selectedTriumphsPage))
     return
 
   if (wiki && (!wikiCanPublish() || wikiSelection() !== selectedWikiPage))
