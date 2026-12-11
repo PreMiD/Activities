@@ -18,7 +18,7 @@
   "devDependencies": {
     "@actions/core": "^3.0.1",
     "@actions/github": "^9.1.1",
-    "@inquirer/prompts": "^8.8.1",
+    "@inquirer/prompts": "^9.0.0",
     "@modelcontextprotocol/sdk": "1.32.2",
     "@types/adm-zip": "^0.6.0",
     "@types/discord-rpc": "^4.0.11",
