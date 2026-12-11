@@ -1,0 +1,26 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "name": "Belloccc",
+    "id": "664545079867736096"
+  },
+  "service": "Funkkunst",
+  "description": {
+    "de": "Funkkunst ist ein kostenloses Webradio mit handverlesenen Sendern, Live-Metadaten und über 50.000 Streams. Ohne Konto, Werbung oder Tracking.",
+    "en": "Funkkunst is a free web radio with hand-picked stations, live metadata and over 50,000 streams. No account, ads or tracking."
+  },
+  "url": "funkkunst.de",
+  "regExp": "^https?[:][/][/](www[.])?funkkunst[.]de[/]",
+  "version": "1.0.0",
+  "logo": "https://i.imgur.com/SxFPY6v.png",
+  "thumbnail": "https://i.imgur.com/vcOP5gJ.png",
+  "color": "#5EEAD4",
+  "category": "music",
+  "tags": [
+    "radio",
+    "music",
+    "webradio",
+    "streaming"
+  ]
+}
