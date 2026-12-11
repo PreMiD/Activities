@@ -475,10 +475,6 @@
     "description": "State shown on the private chat page",
     "message": "Chatting privately"
   },
-  "cripsum.chattingWith": {
-    "description": "Shown when a private chat is open. {{name}} is the name of the other user or of the group.",
-    "message": "💬 Chatting with {{name}}"
-  },
   "cripsum.inbox": {
     "description": "Shown on the inbox page",
     "message": "Inbox"
@@ -487,13 +483,13 @@
     "description": "State shown on the inbox page",
     "message": "Reading their notifications"
   },
-  "cripsum.readingMail": {
-    "description": "Shown when a message is open in the inbox. {{title}} is the subject of the message.",
-    "message": "📩 Reading: {{title}}"
+  "cripsum.readingMessage": {
+    "description": "Shown when a message is open in the inbox",
+    "message": "📩 Reading a message"
   },
-  "cripsum.inTicket": {
-    "description": "Shown when a support ticket is open in the inbox. {{title}} is the title of the ticket.",
-    "message": "🎫 Ticket: {{title}}"
+  "cripsum.viewingTicket": {
+    "description": "Shown when a support ticket is open in the inbox",
+    "message": "🎫 Viewing a support ticket"
   },
   "cripsum.ticketOpen": {
     "description": "Small image tooltip when the open support ticket is still open",

@@ -11,10 +11,13 @@ enum ActivityAssets {
 }
 
 // Keeps a stable start time while the same waiting state lasts (matchmaking, rooms waiting for players)
+// The key is cleared on every update that is not waiting, so a new wait always starts a fresh timer
 let timerKey = ''
 let timerStart = browsingTimestamp
+let timerUsed = false
 
 function timestampFor(key: string) {
+  timerUsed = true
   if (timerKey !== key) {
     timerKey = key
     timerStart = Math.floor(Date.now() / 1000)
@@ -126,11 +129,10 @@ async function getStrings() {
     managingFriends: 'cripsum.managingFriends',
     privateChat: 'cripsum.privateChat',
     chattingPrivately: 'cripsum.chattingPrivately',
-    chattingWith: 'cripsum.chattingWith',
     inbox: 'cripsum.inbox',
     readingNotifications: 'cripsum.readingNotifications',
-    readingMail: 'cripsum.readingMail',
-    inTicket: 'cripsum.inTicket',
+    readingMessage: 'cripsum.readingMessage',
+    viewingTicket: 'cripsum.viewingTicket',
     ticketOpen: 'cripsum.ticketOpen',
     ticketClosed: 'cripsum.ticketClosed',
     browsingTickets: 'cripsum.browsingTickets',
@@ -219,6 +221,7 @@ async function getStrings() {
 
 presence.on('UpdateData', async () => {
   const strings = await getStrings()
+  timerUsed = false
 
   const presenceData: PresenceData = {
     largeImageKey: ActivityAssets.Logo,
@@ -833,36 +836,25 @@ presence.on('UpdateData', async () => {
   else if (hasSegment('chat')) {
     presenceData.details = strings.privateChat
     presenceData.state = strings.chattingPrivately
-
-    // An open conversation shows the other user (or the group) in the header
-    if (isShown('#pcConversation')) {
-      const header = document.querySelector('#pcHeadName')
-      const chatName = (header?.firstElementChild ?? header)?.textContent?.replace(/\s+/g, ' ').trim()
-      const chatAvatar = document.querySelector<HTMLImageElement>('#pcHeadAvatar img')?.src
-
-      if (chatName)
-        presenceData.state = strings.chattingWith.replace('{{name}}', chatName)
-      if (chatAvatar)
-        presenceData.largeImageKey = chatAvatar
-    }
   }
 
   else if (hasSegment('inbox')) {
     presenceData.details = strings.inbox
     presenceData.state = strings.readingNotifications
 
-    const ticketTitle = getText('#ibReader:not([hidden]) .ib-ticket__title strong')
-    const mailTitle = getText('#ibReader:not([hidden]) .ib-reader__body h2')
+    // Only the kind of item is shown: mail and ticket subjects stay private
+    const ticketOpen = !!document.querySelector('#ibReader:not([hidden]) .ib-ticket__title')
+    const mailOpen = !!document.querySelector('#ibReader:not([hidden]) .ib-reader__body h2')
 
-    if (ticketTitle) {
-      presenceData.state = strings.inTicket.replace('{{title}}', ticketTitle)
+    if (ticketOpen) {
+      presenceData.state = strings.viewingTicket
       presenceData.smallImageKey = Assets.Writing
       presenceData.smallImageText = document.querySelector('#ibReader .ib-state.is-open')
         ? strings.ticketOpen
         : strings.ticketClosed
     }
-    else if (mailTitle) {
-      presenceData.state = strings.readingMail.replace('{{title}}', mailTitle)
+    else if (mailOpen) {
+      presenceData.state = strings.readingMessage
       presenceData.smallImageKey = Assets.Reading
     }
     else if (document.querySelector('.ib-section.is-active[data-section="tickets"]')) {
@@ -998,6 +990,9 @@ presence.on('UpdateData', async () => {
     presenceData.details = strings.exploringCripsum
     presenceData.state = strings.lookingForSecrets
   }
+
+  if (!timerUsed)
+    timerKey = ''
 
   presence.setActivity(presenceData)
 })
