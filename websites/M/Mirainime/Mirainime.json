@@ -1,8 +1,4 @@
 {
-  "mirainime.animePage": {
-    "description": "Button that opens the anime detail page",
-    "message": "Anime Page"
-  },
   "mirainime.badge": {
     "description": "Badge and tier page",
     "message": "Badge & Tier"
@@ -15,49 +11,21 @@
     "description": "Anime catalog / anime list page",
     "message": "Anime Catalog"
   },
-  "mirainime.browsing": {
-    "description": "Shown when browsing an unsupported page",
-    "message": "Browsing Mirainime"
-  },
   "mirainime.characters": {
     "description": "Characters page",
     "message": "Characters"
-  },
-  "mirainime.community": {
-    "description": "Community forum page",
-    "message": "Community"
   },
   "mirainime.complete": {
     "description": "Completed anime page",
     "message": "Completed Anime"
   },
-  "mirainime.detail": {
-    "description": "Viewing an anime detail page",
-    "message": "Anime Details"
-  },
   "mirainime.download": {
     "description": "Download page for an episode",
     "message": "Download Page"
   },
-  "mirainime.episode": {
-    "description": "Episode label, followed by the episode number",
-    "message": "Episode"
-  },
-  "mirainime.explore": {
-    "description": "Button that opens the anime catalog",
-    "message": "Explore Anime"
-  },
-  "mirainime.genreLabel": {
-    "description": "Prefix for a genre page, followed by the genre name",
-    "message": "Genre"
-  },
   "mirainime.history": {
     "description": "Watch history page",
     "message": "Watch History"
-  },
-  "mirainime.home": {
-    "description": "Homepage",
-    "message": "Home"
   },
   "mirainime.movie": {
     "description": "Label shown for anime movies (episode number 0)",
@@ -94,14 +62,6 @@
   "mirainime.schedule": {
     "description": "Airing schedule page",
     "message": "Airing Schedule"
-  },
-  "mirainime.search": {
-    "description": "Search page",
-    "message": "Searching Anime"
-  },
-  "mirainime.seasonLabel": {
-    "description": "Prefix for a season page, followed by the season name",
-    "message": "Season"
   },
   "mirainime.social": {
     "description": "Social feed page (/home)",

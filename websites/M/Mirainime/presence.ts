@@ -169,19 +169,19 @@ presence.on('UpdateData', async () => {
   const strings: TranslatedStrings = await presence.getStrings({
     playing: 'general.playing',
     paused: 'general.paused',
-    browsing: 'mirainime.browsing',
-    home: 'mirainime.home',
+    browsing: 'general.browsing',
+    home: 'general.viewHome',
     social: 'mirainime.social',
     ongoing: 'mirainime.ongoing',
     complete: 'mirainime.complete',
     upcoming: 'mirainime.upcoming',
     schedule: 'mirainime.schedule',
     browse: 'mirainime.browse',
-    search: 'mirainime.search',
+    search: 'general.search',
     characters: 'mirainime.characters',
     people: 'mirainime.people',
     ranking: 'mirainime.ranking',
-    community: 'mirainime.community',
+    community: 'general.forums',
     bookmarks: 'mirainime.bookmarks',
     history: 'mirainime.history',
     notifications: 'mirainime.notifications',
@@ -191,19 +191,19 @@ presence.on('UpdateData', async () => {
     playlist: 'mirainime.playlist',
     themes: 'mirainime.themes',
     reels: 'mirainime.reels',
-    detail: 'mirainime.detail',
-    episode: 'mirainime.episode',
+    detail: 'general.viewAnAnime',
+    episode: 'general.episode',
     movie: 'mirainime.movie',
     download: 'mirainime.download',
-    animePage: 'mirainime.animePage',
-    explore: 'mirainime.explore',
-    genreLabel: 'mirainime.genreLabel',
-    seasonLabel: 'mirainime.seasonLabel',
+    animePage: 'general.buttonViewAnime',
+    explore: 'general.buttonBrowse',
+    genre: 'general.genre',
+    season: 'general.season',
   })
 
   const playingText = t(strings, 'playing', 'Playing')
   const pausedText = t(strings, 'paused', 'Paused')
-  const browsingText = t(strings, 'browsing', 'Browsing Mirainime')
+  const browsingText = t(strings, 'browsing', 'Browsing...')
 
   const path = document.location.pathname
 
@@ -262,7 +262,7 @@ presence.on('UpdateData', async () => {
     if (showButtons) {
       data.buttons = [
         {
-          label: t(strings, 'animePage', 'Anime Page'),
+          label: t(strings, 'animePage', 'View Anime'),
           url: `${SITE_URL}/anime/${slug}`,
         },
       ]
@@ -278,7 +278,7 @@ presence.on('UpdateData', async () => {
     if (showButtons) {
       data.buttons = [
         {
-          label: t(strings, 'animePage', 'Anime Page'),
+          label: t(strings, 'animePage', 'View Anime'),
           url: `${SITE_URL}/anime/${slug}`,
         },
       ]
@@ -289,7 +289,7 @@ presence.on('UpdateData', async () => {
 
     data.type = ActivityType.Watching
     data.details = animeTitle(slug)
-    data.state = t(strings, 'detail', 'Anime Details')
+    data.state = t(strings, 'detail', 'Viewing an anime')
 
     if (showTimestamp)
       data.startTimestamp = browsingTimestamp
@@ -297,7 +297,7 @@ presence.on('UpdateData', async () => {
     if (showButtons) {
       data.buttons = [
         {
-          label: t(strings, 'explore', 'Explore Anime'),
+          label: t(strings, 'explore', 'Browse'),
           url: `${SITE_URL}/anime-list`,
         },
       ]
@@ -313,14 +313,14 @@ presence.on('UpdateData', async () => {
     if (showButtons) {
       data.buttons = [
         {
-          label: t(strings, 'animePage', 'Anime Page'),
+          label: t(strings, 'animePage', 'View Anime'),
           url: `${SITE_URL}/anime/${slug}`,
         },
       ]
     }
   }
   else if (genreMatch) {
-    data.details = `${t(strings, 'genreLabel', 'Genre')}: ${prettifySlug(genreMatch[1])}`
+    data.details = `${t(strings, 'genre', 'Genre')}: ${prettifySlug(genreMatch[1])}`
     data.state = browsingText
 
     if (showTimestamp)
@@ -329,14 +329,14 @@ presence.on('UpdateData', async () => {
     if (showButtons) {
       data.buttons = [
         {
-          label: t(strings, 'genreLabel', 'Genre'),
+          label: t(strings, 'genre', 'Genre'),
           url: `${SITE_URL}${path}`,
         },
       ]
     }
   }
   else if (seasonMatch) {
-    data.details = `${t(strings, 'seasonLabel', 'Season')}: ${prettifySlug(seasonMatch[1])}`
+    data.details = `${t(strings, 'season', 'Season')}: ${prettifySlug(seasonMatch[1])}`
     data.state = browsingText
 
     if (showTimestamp)
@@ -345,7 +345,7 @@ presence.on('UpdateData', async () => {
     if (showButtons) {
       data.buttons = [
         {
-          label: t(strings, 'seasonLabel', 'Season'),
+          label: t(strings, 'season', 'Season'),
           url: `${SITE_URL}${path}`,
         },
       ]
