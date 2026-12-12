@@ -29,10 +29,7 @@ function getEpisodeTitle(isEpisode: boolean): string | null {
 }
 
 presence.on('UpdateData', async () => {
-  const [showNovel, showEpisode] = await Promise.all([
-    presence.getSetting<boolean>('showNovel'),
-    presence.getSetting<boolean>('showEpisode'),
-  ])
+  const showTitle = await presence.getSetting<boolean>('showNovel')
 
   const { hostname, pathname } = document.location
 
@@ -54,8 +51,12 @@ presence.on('UpdateData', async () => {
   // /n1234ab/ が目次、/n1234ab/5/ のように末尾が数字だと各話。
   // 短編は話番号なしのURLのまま本文が表示されるため、本文要素の有無でも判定する
   const segments = pathname.split('/').filter(s => s !== '')
-  const ncode = segments[0] && /^n[a-z0-9]+$/.test(segments[0]) ? segments[0] : null
-  const episodeNum = segments[1] && /^\d+$/.test(segments[1]) ? segments[1] : undefined
+  const ncode = segments[0] && /^n[a-z0-9]+$/.test(segments[0])
+    ? segments[0]
+    : null
+  const episodeNum = segments[1] && /^\d+$/.test(segments[1])
+    ? segments[1]
+    : undefined
   if (hostname === 'ncode.syosetu.com' && ncode) {
     const isEpisode = !!episodeNum
     const isReading = isEpisode || !!document.querySelector('.p-novel__text')
@@ -69,10 +70,12 @@ presence.on('UpdateData', async () => {
       presenceData.smallImageKey = Assets.Reading
       presenceData.smallImageText = '読書中'
     }
-    if (showNovel) {
+    if (showTitle) {
       const title = getNovelTitle(ncode, isEpisode)
-      const episode = showEpisode ? getEpisodeTitle(isEpisode) : null
-      const state = title && episode ? `${title} - ${episode}` : (title ?? episode)
+      const episode = getEpisodeTitle(isEpisode)
+      const state = title && episode
+        ? `${title} - ${episode}`
+        : title ?? episode
       if (state)
         presenceData.state = state
     }
@@ -90,6 +93,10 @@ presence.on('UpdateData', async () => {
       : pathname.includes('search')
         ? '作品を探しています'
         : '小説を読もう！を見ています'
+    if (pathname.includes('search')) {
+      presenceData.smallImageKey = Assets.Search
+      presenceData.smallImageText = '検索中'
+    }
     presence.setActivity(presenceData)
     return
   }
@@ -100,6 +107,8 @@ presence.on('UpdateData', async () => {
   }
   else if (pathname.includes('search')) {
     presenceData.details = '作品を探しています'
+    presenceData.smallImageKey = Assets.Search
+    presenceData.smallImageText = '検索中'
   }
   else if (pathname === '/' || pathname === '/0/') {
     presenceData.details = 'トップページを見ています'
