@@ -23,7 +23,7 @@
     "www.viniliecaffe.it"
   ],
   "regExp": "^https?[:][/][/](www[.])?(vinili[.]xyz|viniliecaffe[.]it)[/]",
-  "version": "1.1.1",
+  "version": "1.1.0",
   "logo": "https://i.imgur.com/0yoqKet.png",
   "thumbnail": "https://i.imgur.com/1ax7XJd.jpeg",
   "color": "#E255FF",
