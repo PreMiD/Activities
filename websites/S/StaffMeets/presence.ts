@@ -70,6 +70,10 @@ async function getStrings() {
 
 type Strings = Awaited<ReturnType<typeof getStrings>>
 
+function formatString(template: string, ...values: string[]): string {
+  return template.replace(/\{(\d+)\}/g, (match, index) => values[Number(index)] ?? match)
+}
+
 function normalizeEmploymentType(raw: string | undefined, strings: Strings): string | undefined {
   if (!raw)
     return undefined
@@ -98,7 +102,9 @@ function getJobData(strings: Strings): JobData | null {
     try {
       const data = JSON.parse(script.textContent ?? '')
       if (data?.['@type'] === 'JobPosting') {
-        const title = typeof data.title === 'string' ? data.title.trim() : undefined
+        const title = typeof data.title === 'string'
+          ? data.title.trim()
+          : undefined
         const org = typeof data.hiringOrganization?.name === 'string'
           ? data.hiringOrganization.name.trim()
           : undefined
@@ -197,13 +203,13 @@ presence.on('UpdateData', async () => {
     }
     else {
       presenceData.details = job?.title
-        ? strings.viewingOffer.replace('{0}', job.title)
+        ? formatString(strings.viewingOffer, job.title)
         : strings.viewingJobOffer
       const typeDisplay = showRoleType ? job?.employmentType : undefined
       if (job?.org) {
         presenceData.state = typeDisplay
-          ? strings.forOrganizationWithType.replace('{0}', job.org).replace('{1}', typeDisplay)
-          : strings.forOrganization.replace('{0}', job.org)
+          ? formatString(strings.forOrganizationWithType, job.org, typeDisplay)
+          : formatString(strings.forOrganization, job.org)
       }
       else {
         presenceData.state = strings.recruitmentOffer
@@ -310,7 +316,9 @@ presence.on('UpdateData', async () => {
     presenceData.smallImageText = strings.support
   }
   else {
-    const heading = !privacy ? document.querySelector('h1')?.textContent?.trim() : undefined
+    const heading = !privacy
+      ? document.querySelector('h1')?.textContent?.trim()
+      : undefined
     presenceData.details = heading ? strings.viewPage : strings.browsing
     if (heading)
       presenceData.state = heading
