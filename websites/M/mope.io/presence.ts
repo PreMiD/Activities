@@ -50,13 +50,13 @@ presence.on("UpdateData", () => {
       for (const row of Array.from(leaderboard.children)) {
         if (row.querySelector(".leaderboardName")?.textContent?.trim() === username) {
           rank = row.querySelector(".leaderboardRank")?.textContent?.trim().slice(0, -1);
-          score = row.querySelector(".leaderboardScore")?.textContent?.trim().slice(0, -1);
+          score = row.querySelector(".leaderboardScore")?.textContent?.trim();
           break;
         }
       }
 
       presenceData.state = rank !== undefined || score !== undefined
-        ? `${rank ?? "?"}. ${username} | Score: ${score ?? "?"}`
+        ? `Rank: ${rank ?? "?"}ㅤ|ㅤScore: ${score ?? "?"}`
         : `Failed to fetch local player data for ${username}`;
     }
   }
