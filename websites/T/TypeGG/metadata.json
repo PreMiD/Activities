@@ -24,5 +24,13 @@
     "multiplayer",
     "competition",
     "keyboard"
+  ],
+  "settings": [
+    {
+      "id": "showBrowsing",
+      "title": "Show What I'm Browsing",
+      "icon": "fad fa-eye",
+      "value": true
+    }
   ]
 }

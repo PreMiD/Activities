@@ -19,8 +19,6 @@ let raceSource: string | undefined
 function getMode(path: string): string | null {
   if (path.startsWith('/solo'))
     return 'Solo'
-  if (path.startsWith('/daily'))
-    return 'Daily Quote'
   if (path === '/multi/quickplay')
     return 'Quickplay'
   if (/^\/multi\/(?!spectate\/)[^/]+$/.test(path))
@@ -160,6 +158,76 @@ function setPhaseTimestamp(phase: Phase): void {
   lastPhase = phase
 }
 
+function getHeading(): string | undefined {
+  return document.querySelector('main h1, main h2')?.textContent?.replace(/\s+/g, ' ').trim() || undefined
+}
+
+// The logged-in user's profile link sits in the navbar
+function getOwnUsername(): string | undefined {
+  return document
+    .querySelector<HTMLAnchorElement>('nav.navbar-v2 a[href^="/user/"]')
+    ?.getAttribute('href')
+    ?.split('/')[2]
+    ?.toLowerCase()
+}
+
+function getActiveTab(): string | undefined {
+  return document
+    .querySelector('main [data-tabs-trigger][data-state="active"]')
+    ?.textContent
+    ?.replace(/\s*\d+$/, '')
+    .trim() || undefined
+}
+
+function setBrowsing(presenceData: PresenceData, path: string): void {
+  if (path === '/') {
+    presenceData.details = 'Idling'
+  }
+  else if (path.startsWith('/multi/spectate/')) {
+    presenceData.details = 'Spectating a race'
+    presenceData.state = decodeURIComponent(path.split('/')[3] ?? '')
+  }
+  else if (path === '/multi') {
+    presenceData.details = 'Browsing multiplayer lobbies'
+  }
+  else if (path.startsWith('/quotes')) {
+    presenceData.details = 'Browsing quotes'
+  }
+  else if (path.startsWith('/leaderboard')) {
+    presenceData.details = 'Viewing leaderboards'
+    presenceData.state = getHeading()
+  }
+  else if (path.startsWith('/user/')) {
+    const username = decodeURIComponent(path.split('/')[2] ?? '')
+    presenceData.details = username.toLowerCase() === getOwnUsername()
+      ? 'Viewing their own profile'
+      : `Viewing ${username}'s profile`
+    presenceData.state = getActiveTab()
+  }
+  else if (path.startsWith('/news/')) {
+    presenceData.details = 'Reading news'
+    presenceData.state = getHeading()
+  }
+  else if (path === '/news') {
+    presenceData.details = 'Browsing news'
+  }
+  else if (path.startsWith('/championship')) {
+    presenceData.details = `Viewing the ${getHeading() ?? 'TypeGG Championship'}`
+  }
+  else if (path.startsWith('/plus')) {
+    presenceData.details = 'Viewing GG+'
+  }
+  else if (path === '/login') {
+    presenceData.details = 'Logging in'
+  }
+  else if (path === '/register') {
+    presenceData.details = 'Signing up'
+  }
+  else {
+    presenceData.details = 'Browsing TypeGG'
+  }
+}
+
 function setRace(presenceData: PresenceData, mode: string): void {
   const source = getSource()
   presenceData.details = source
@@ -172,13 +240,20 @@ function setRace(presenceData: PresenceData, mode: string): void {
 
   const lanes = getLanes()
   const quoteLength = getQuoteLength()
-  const placement = mode === 'Solo' || mode === 'Daily Quote'
+  const placement = mode === 'Solo'
     ? undefined
     : getPlacement(lanes, quoteLength)
 
   switch (phase) {
     case 'waiting': {
-      presenceData.state = mode === 'Solo' || mode === 'Daily Quote'
+      // The quote's leaderboards sit below the typing area
+      const typingArea = document.querySelector('#typegame-view')?.getBoundingClientRect()
+      if (mode === 'Solo' && typingArea && typingArea.bottom < window.innerHeight / 2) {
+        presenceData.details = 'Viewing a quote leaderboard'
+        presenceData.state = source
+        break
+      }
+      presenceData.state = mode === 'Solo'
         ? 'Getting ready...'
         : 'Waiting for players...'
       presenceData.startTimestamp = phaseTimestamp
@@ -225,7 +300,7 @@ function setRace(presenceData: PresenceData, mode: string): void {
   }
 }
 
-presence.on('UpdateData', () => {
+presence.on('UpdateData', async () => {
   const presenceData: PresenceData = {
     type: ActivityType.Playing,
     largeImageKey: LOGO,
@@ -242,48 +317,10 @@ presence.on('UpdateData', () => {
     raceSource = undefined
     finishOrder = []
 
-    if (path === '/') {
-      presenceData.details = 'Idling'
-    }
-    else if (path.startsWith('/multi/spectate/')) {
-      presenceData.details = 'Spectating a race'
-      presenceData.state = decodeURIComponent(path.split('/')[3] ?? '')
-    }
-    else if (path === '/multi') {
-      presenceData.details = 'Browsing multiplayer lobbies'
-    }
-    else if (path.startsWith('/quotes')) {
-      presenceData.details = 'Browsing quotes'
-    }
-    else if (path.startsWith('/leaderboard')) {
-      presenceData.details = 'Viewing leaderboards'
-    }
-    else if (path.startsWith('/user/')) {
-      presenceData.details = 'Viewing a profile'
-      presenceData.state = decodeURIComponent(path.split('/')[2] ?? '')
-    }
-    else if (path.startsWith('/news/')) {
-      presenceData.details = 'Reading news'
-      presenceData.state = document.querySelector('h1')?.textContent?.trim()
-    }
-    else if (path === '/news') {
-      presenceData.details = 'Reading news'
-    }
-    else if (path.startsWith('/championship')) {
-      presenceData.details = 'Viewing the TypeGG Championship'
-    }
-    else if (path.startsWith('/plus')) {
-      presenceData.details = 'Viewing GG+'
-    }
-    else if (path === '/login') {
-      presenceData.details = 'Logging in'
-    }
-    else if (path === '/register') {
-      presenceData.details = 'Signing up'
-    }
-    else {
+    if (await presence.getSetting<boolean>('showBrowsing'))
+      setBrowsing(presenceData, path)
+    else
       presenceData.details = 'Browsing TypeGG'
-    }
   }
 
   if (typeof presenceData.details === 'string' && presenceData.details.length > 128)
