@@ -23,9 +23,9 @@
     "www.viniliecaffe.it"
   ],
   "regExp": "^https?[:][/][/](www[.])?(vinili[.]xyz|viniliecaffe[.]it)[/]",
-  "version": "1.1.0",
-  "logo": "https://cdn.rcd.gg/PreMiD/websites/V/Vinili%20%26%20Caff%C3%A8/assets/logo.gif",
-  "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/V/Vinili%20%26%20Caff%C3%A8/assets/thumbnail.jpg",
+  "version": "1.1.1",
+  "logo": "https://i.imgur.com/0yoqKet.png",
+  "thumbnail": "https://i.imgur.com/1ax7XJd.jpeg",
   "color": "#E255FF",
   "category": "socials",
   "tags": [

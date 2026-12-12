@@ -5,8 +5,8 @@ const presence = new Presence({
 const browsingTimestamp = Math.floor(Date.now() / 1000)
 
 enum ActivityAssets {
-  // stesso logo GIF del metadata (CDN PreMiD, non toccato)
-  Logo = 'https://cdn.rcd.gg/PreMiD/websites/V/Vinili%20%26%20Caff%C3%A8/assets/logo.gif',
+  // stesso logo del metadata (brand attuale)
+  Logo = 'https://i.imgur.com/0yoqKet.png',
 }
 
 /** Stato scritto dal sito in <html data-vc-presence="…"> (Music Quiz, Serata film, …) */
