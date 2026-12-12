@@ -5,7 +5,7 @@ const presence = new Presence({
 const browsingTimestamp = Math.floor(Date.now() / 1000)
 
 enum ActivityAssets {
-  // stesso logo GIF del metadata
+  // stesso logo GIF del metadata (CDN PreMiD, non toccato)
   Logo = 'https://cdn.rcd.gg/PreMiD/websites/V/Vinili%20%26%20Caff%C3%A8/assets/logo.gif',
 }
 
@@ -144,7 +144,7 @@ function pageTitle(): string {
     return 'Home'
   const page = parts
     .map(part => part.trim())
-    .find(part => part && !part.startsWith('Vinili'))
+    .find(part => part && !part.startsWith('Vinili & Caffè') && part !== 'Vinili')
   return page || 'Home'
 }
 
@@ -165,17 +165,22 @@ function routeActivity(parts: string[]): { details: string, state?: string } {
       const deeper = joined.length > prefix.length
       return {
         details: label,
-        state: deeper || parts.length > 1 ? pageTitle() : undefined,
+        state: deeper || parts.length > 1
+          ? pageTitle()
+          : undefined,
       }
     }
   }
-  return { details: 'Sul sito', state: pageTitle() }
+  return {
+    details: 'Sul sito',
+    state: pageTitle(),
+  }
 }
 
 presence.on('UpdateData', async () => {
-  const [showButtons, showDetails] = await Promise.all([
+  const [showButtons, showQuiz] = await Promise.all([
     presence.getSetting<boolean>('showButtons'),
-    presence.getSetting<boolean>('showDetails'),
+    presence.getSetting<boolean>('showQuiz'),
   ])
 
   const presenceData: PresenceData = {
@@ -186,7 +191,9 @@ presence.on('UpdateData', async () => {
   const parts = pathParts()
   const section = parts[0] || ''
 
-  const site = showDetails ? readSitePresence() : null
+  const site = showQuiz
+    ? readSitePresence()
+    : null
   if (site) {
     presenceData.details = site.details
     if (site.state)

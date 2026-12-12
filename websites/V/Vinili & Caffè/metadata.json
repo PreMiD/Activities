@@ -46,11 +46,11 @@
       "description": "Mostra un pulsante per aprire la pagina in cui sei"
     },
     {
-      "id": "showDetails",
+      "id": "showQuiz",
       "title": "Mostra i dettagli dal sito",
       "icon": "fas fa-music",
       "value": true,
-      "description": "Music Quiz, Serata film e altri stati scritti dalla pagina (quiz, domanda, titoli…)"
+      "description": "Music Quiz, Serata film e altri stati scritti dalla pagina (quiz, domanda, titoli…). Id invariato per non perdere l’opt-out già salvato."
     }
   ]
 }
