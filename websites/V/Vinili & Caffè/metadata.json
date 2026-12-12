@@ -7,28 +7,34 @@
   },
   "service": "Vinili & Caffè",
   "altnames": [
+    "Vinili",
     "Vinili e Caffè",
-    "viniliecaffe"
+    "viniliecaffe",
+    "vinili.xyz"
   ],
   "description": {
-    "en": "Italian Discord community about music, games and good company.",
-    "it": "Community italiana su Discord di musica, giochi e chiacchiere."
+    "en": "Italian Discord community for music, games and chill. Shows what you are doing on the site: Music Quiz, daily quizzes, Wordle, Serata film, boards, staff tools and more.",
+    "it": "Community italiana su Discord di musica, giochi e chiacchiere. Mostra cosa stai facendo sul sito: Music Quiz, quiz del giorno, Wordle, Serata film, bacheca, tools staff e altro."
   },
   "url": [
+    "vinili.xyz",
+    "www.vinili.xyz",
     "viniliecaffe.it",
     "www.viniliecaffe.it"
   ],
-  "regExp": "^https?[:][/][/](www[.])?viniliecaffe[.]it[/]",
-  "version": "1.0.1",
+  "regExp": "^https?[:][/][/](www[.])?(vinili[.]xyz|viniliecaffe[.]it)[/]",
+  "version": "1.1.0",
   "logo": "https://cdn.rcd.gg/PreMiD/websites/V/Vinili%20%26%20Caff%C3%A8/assets/logo.gif",
   "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/V/Vinili%20%26%20Caff%C3%A8/assets/thumbnail.jpg",
-  "color": "#C8935E",
+  "color": "#E255FF",
   "category": "socials",
   "tags": [
     "community",
     "discord",
     "music",
     "quiz",
+    "wordle",
+    "film",
     "italian"
   ],
   "settings": [
@@ -40,11 +46,11 @@
       "description": "Mostra un pulsante per aprire la pagina in cui sei"
     },
     {
-      "id": "showQuiz",
-      "title": "Mostra i dettagli del Music Quiz",
+      "id": "showDetails",
+      "title": "Mostra i dettagli dal sito",
       "icon": "fas fa-music",
       "value": true,
-      "description": "Mostra quiz, domanda e punti mentre giochi"
+      "description": "Music Quiz, Serata film e altri stati scritti dalla pagina (quiz, domanda, titoli…)"
     }
   ]
 }
