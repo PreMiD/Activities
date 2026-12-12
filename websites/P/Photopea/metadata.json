@@ -8,13 +8,14 @@
   "service": "Photopea",
   "description": {
     "en": "Photopea online image editor is a free Photoshop clone with advanced tools",
+    "fr": "Photopea éditeur d'images en ligne est un clone gratuit de Photoshop avec des outils avancés",
     "nl": "Photopea online afbeeldingseditor is een gratis Photoshop-kloon met geavanceerde tools"
   },
   "url": "www.photopea.com",
   "regExp": "^https?[:][/][/](www[.])?photopea[.]com[/]",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "logo": "https://cdn.rcd.gg/PreMiD/websites/P/Photopea/assets/logo.png",
-  "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/P/Photopea/assets/thumbnail.jpg",
+  "thumbnail": "https://i.imgur.com/DFLXPkC.png",
   "color": "#42b3f5",
   "category": "other",
   "tags": [
