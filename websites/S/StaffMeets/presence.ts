@@ -16,180 +16,80 @@ interface JobData {
   employmentType?: string
 }
 
-const STRINGS = {
-  en: {
-    homeDetails: 'Exploring StaffMeets',
-    homeState: 'Recruitment platform',
-    homeHover: 'Homepage',
-    jobsDetails: 'Browsing job offers',
-    jobsState: 'Looking for talent & opportunities',
-    jobsHover: 'Job directory',
-    jobsSearchingDetails: 'Searching job offers',
-    jobsSearchingState: (q: string) => `Looking for "${q}"`,
-    jobsSearchingHover: 'Searching',
-    jobOfferDetails: (t: string) => `Viewing offer: ${t}`,
-    jobOfferPrivateDetails: 'Viewing a job offer',
-    jobOfferPrivateState: 'Recruitment opportunity',
-    jobOfferState: (org: string, type?: string) => type ? `for ${org} · ${type}` : `for ${org}`,
-    jobOfferDefaultState: 'Recruitment offer',
-    jobOfferHover: 'Viewing offer',
-    dashboardDetails: 'Viewing Dashboard',
-    dashboardState: 'Managing activities',
-    dashboardHover: 'Dashboard',
-    candidateDetails: 'Candidate Space',
-    candidateState: 'Managing applications',
-    candidateProfileDetails: 'Candidate Profile',
-    candidateProfileState: 'Editing candidate profile',
-    candidateAppsDetails: 'My Applications',
-    candidateAppsState: 'Tracking application status',
-    candidateHover: 'Candidate',
-    recruiterDetails: 'Recruiter Space',
-    recruiterState: 'Managing recruitment listings',
-    recruiterJobsDetails: 'Managing Job Postings',
-    recruiterJobsState: 'Published listings',
-    recruiterAppsDetails: 'Reviewing Applicants',
-    recruiterAppsState: 'Evaluating candidates',
-    recruiterCreateDetails: 'New Job Posting',
-    recruiterCreateState: 'Creating an announcement',
-    recruiterHover: 'Recruiter',
-    onboardingDetails: 'Getting Started',
-    onboardingState: 'Setting up account',
-    onboardingHover: 'Onboarding',
-    previewDetails: 'Previewing job offer',
-    previewState: 'Reviewing announcement',
-    previewHover: 'Preview',
-    loginDetails: 'Signing In',
-    loginState: 'Connecting with Discord',
-    loginHover: 'Login',
-    termsDetails: 'Reading Terms of Service',
-    termsState: 'Legal information',
-    termsHover: 'Terms',
-    privacyDetails: 'Reading Privacy Policy',
-    privacyState: 'Privacy information',
-    privacyHover: 'Privacy',
-    cookieDetails: 'Reading Cookie Policy',
-    cookieState: 'Cookie settings',
-    cookieHover: 'Cookies',
-    supportDetails: 'Help & Support',
-    supportState: 'Support center',
-    supportHover: 'Support',
-    buttonViewOffer: 'View Job Offer',
-    buttonBrowseJobs: 'Browse All Jobs',
-    fallbackDetails: 'Exploring StaffMeets',
-    fallbackState: 'Recruitment platform',
-    fallbackHover: 'Browsing',
-    types: {
-      volunteer: 'Volunteer',
-      fullTime: 'Full-time',
-      partTime: 'Part-time',
-      contract: 'Contract',
-      internship: 'Internship',
-    },
-  },
-  fr: {
-    homeDetails: 'Découvre StaffMeets',
-    homeState: 'Plateforme de recrutement',
-    homeHover: 'Accueil',
-    jobsDetails: 'Parcourt les offres',
-    jobsState: 'À la recherche d\'opportunités',
-    jobsHover: 'Catalogue des offres',
-    jobsSearchingDetails: 'Recherche d\'offres',
-    jobsSearchingState: (q: string) => `Recherche : "${q}"`,
-    jobsSearchingHover: 'Recherche',
-    jobOfferDetails: (t: string) => `Consulte : ${t}`,
-    jobOfferPrivateDetails: 'Consulte une offre',
-    jobOfferPrivateState: 'Opportunité de recrutement',
-    jobOfferState: (org: string, type?: string) => type ? `chez ${org} · ${type}` : `chez ${org}`,
-    jobOfferDefaultState: 'Offre de recrutement',
-    jobOfferHover: 'Consultation d\'offre',
-    dashboardDetails: 'Tableau de bord',
-    dashboardState: 'Gestion des activités',
-    dashboardHover: 'Dashboard',
-    candidateDetails: 'Espace Candidat',
-    candidateState: 'Gestion des candidatures',
-    candidateProfileDetails: 'Profil Candidat',
-    candidateProfileState: 'Édition du profil / CV',
-    candidateAppsDetails: 'Mes Candidatures',
-    candidateAppsState: 'Suivi des candidatures',
-    candidateHover: 'Candidat',
-    recruiterDetails: 'Espace Recruteur',
-    recruiterState: 'Gestion des recrutements',
-    recruiterJobsDetails: 'Gestion des Annonces',
-    recruiterJobsState: 'Offres publiées',
-    recruiterAppsDetails: 'Candidatures Reçues',
-    recruiterAppsState: 'Examen des profils',
-    recruiterCreateDetails: 'Nouvelle Annonce',
-    recruiterCreateState: 'Création d\'une offre',
-    recruiterHover: 'Recruteur',
-    onboardingDetails: 'Configuration du compte',
-    onboardingState: 'Bienvenue sur StaffMeets',
-    onboardingHover: 'Bienvenue',
-    previewDetails: 'Aperçu de l\'annonce',
-    previewState: 'Vérification de l\'offre',
-    previewHover: 'Aperçu',
-    loginDetails: 'Connexion',
-    loginState: 'Authentification Discord',
-    loginHover: 'Connexion',
-    termsDetails: 'Conditions d\'utilisation',
-    termsState: 'Informations légales',
-    termsHover: 'CGU',
-    privacyDetails: 'Politique de confidentialité',
-    privacyState: 'Protection des données',
-    privacyHover: 'Confidentialité',
-    cookieDetails: 'Politique des cookies',
-    cookieState: 'Gestion des cookies',
-    cookieHover: 'Cookies',
-    supportDetails: 'Centre d\'aide',
-    supportState: 'Support & FAQ',
-    supportHover: 'Support',
-    buttonViewOffer: 'Voir l\'offre',
-    buttonBrowseJobs: 'Toutes les offres',
-    fallbackDetails: 'Découvre StaffMeets',
-    fallbackState: 'Plateforme de recrutement',
-    fallbackHover: 'Navigation',
-    types: {
-      volunteer: 'Bénévolat',
-      fullTime: 'Temps plein',
-      partTime: 'Temps partiel',
-      contract: 'Rémunéré / Contrat',
-      internship: 'Stage',
-    },
-  },
+async function getStrings() {
+  return presence.getStrings({
+    browsing: 'general.browsing',
+    viewHome: 'general.viewHome',
+    viewPage: 'general.viewPage',
+    search: 'general.search',
+    searchFor: 'general.searchFor',
+    reading: 'general.reading',
+    writing: 'general.writing',
+    terms: 'general.terms',
+    privacy: 'general.privacy',
+    cookie: 'general.cookie',
+    support: 'general.support',
+    browsingJobs: 'staffmeets.browsingJobs',
+    exploringOpportunities: 'staffmeets.exploringOpportunities',
+    viewingJobOffer: 'staffmeets.viewingJobOffer',
+    viewingOffer: 'staffmeets.viewingOffer',
+    forOrganization: 'staffmeets.forOrganization',
+    forOrganizationWithType: 'staffmeets.forOrganizationWithType',
+    recruitmentOffer: 'staffmeets.recruitmentOffer',
+    dashboard: 'staffmeets.dashboard',
+    managingActivities: 'staffmeets.managingActivities',
+    candidateSpace: 'staffmeets.candidateSpace',
+    managingApplications: 'staffmeets.managingApplications',
+    candidateProfile: 'staffmeets.candidateProfile',
+    editingProfile: 'staffmeets.editingProfile',
+    myApplications: 'staffmeets.myApplications',
+    trackingApplications: 'staffmeets.trackingApplications',
+    recruiterSpace: 'staffmeets.recruiterSpace',
+    managingListings: 'staffmeets.managingListings',
+    managingJobPostings: 'staffmeets.managingJobPostings',
+    publishedListings: 'staffmeets.publishedListings',
+    reviewingApplicants: 'staffmeets.reviewingApplicants',
+    evaluatingCandidates: 'staffmeets.evaluatingCandidates',
+    newJobPosting: 'staffmeets.newJobPosting',
+    creatingAnnouncement: 'staffmeets.creatingAnnouncement',
+    gettingStarted: 'staffmeets.gettingStarted',
+    settingUpAccount: 'staffmeets.settingUpAccount',
+    previewingOffer: 'staffmeets.previewingOffer',
+    reviewingAnnouncement: 'staffmeets.reviewingAnnouncement',
+    signingIn: 'staffmeets.signingIn',
+    connectingDiscord: 'staffmeets.connectingDiscord',
+    buttonViewOffer: 'staffmeets.buttonViewOffer',
+    buttonBrowseJobs: 'staffmeets.buttonBrowseJobs',
+    typeVolunteer: 'staffmeets.typeVolunteer',
+    typeFullTime: 'staffmeets.typeFullTime',
+    typePartTime: 'staffmeets.typePartTime',
+    typeContract: 'staffmeets.typeContract',
+    typeInternship: 'staffmeets.typeInternship',
+  })
 }
 
-function resolveLanguage(langSetting: unknown, pathname: string): 'fr' | 'en' {
-  if (langSetting === 1 || langSetting === '1' || langSetting === 'Français')
-    return 'fr'
-  if (langSetting === 2 || langSetting === '2' || langSetting === 'English')
-    return 'en'
+type Strings = Awaited<ReturnType<typeof getStrings>>
 
-  // Default / 0 / 'Auto': detect from path or html lang attribute
-  return pathname.startsWith('/fr') || document.documentElement.lang.toLowerCase().startsWith('fr')
-    ? 'fr'
-    : 'en'
-}
-
-function normalizeEmploymentType(raw: string | undefined, lang: 'en' | 'fr'): string | undefined {
+function normalizeEmploymentType(raw: string | undefined, strings: Strings): string | undefined {
   if (!raw)
     return undefined
 
   const upper = raw.toUpperCase()
-  const t = STRINGS[lang].types
   if (upper.includes('VOLUNTEER') || upper.includes('BÉNÉVOLE') || upper.includes('BENEVOLE'))
-    return t.volunteer
+    return strings.typeVolunteer
   if (upper.includes('FULL') || upper.includes('PLEIN'))
-    return t.fullTime
+    return strings.typeFullTime
   if (upper.includes('PART') || upper.includes('PARTIEL'))
-    return t.partTime
+    return strings.typePartTime
   if (upper.includes('CONTRACT') || upper.includes('FREELANCE') || upper.includes('RÉMUNÉRÉ') || upper.includes('REMUNERE'))
-    return t.contract
+    return strings.typeContract
   if (upper.includes('INTERN') || upper.includes('STAGE'))
-    return t.internship
+    return strings.typeInternship
 
   return raw
 }
 
-function getJobData(lang: 'en' | 'fr'): JobData | null {
+function getJobData(strings: Strings): JobData | null {
   const jsonLdScripts = document.querySelectorAll<HTMLScriptElement>(
     'script[type="application/ld+json"]',
   )
@@ -203,7 +103,7 @@ function getJobData(lang: 'en' | 'fr'): JobData | null {
           ? data.hiringOrganization.name.trim()
           : undefined
         const employmentType = typeof data.employmentType === 'string'
-          ? normalizeEmploymentType(data.employmentType, lang)
+          ? normalizeEmploymentType(data.employmentType, strings)
           : undefined
         if (title || org)
           return { title, org, employmentType }
@@ -222,8 +122,8 @@ function getJobData(lang: 'en' | 'fr'): JobData | null {
 }
 
 function getSearchQuery(): string | null {
-  const searchParam = new URLSearchParams(document.location.search).get('q')
-    ?? new URLSearchParams(document.location.search).get('search')
+  const searchParams = new URLSearchParams(document.location.search)
+  const searchParam = searchParams.get('q') ?? searchParams.get('search')
   if (searchParam?.trim())
     return searchParam.trim()
 
@@ -237,19 +137,19 @@ function getSearchQuery(): string | null {
 }
 
 presence.on('UpdateData', async () => {
-  const { pathname } = document.location
+  const { pathname, href, origin } = document.location
+  const localeMatch = pathname.match(/^\/([a-z]{2})(?:\/|$)/i)
+  const urlLocale = localeMatch?.[1] ?? 'en'
   const path = pathname.replace(/^\/[a-z]{2}(?:\/|$)/i, '/').replace(/\/$/, '') || '/'
 
-  const [langSetting, privacySetting, showRoleTypeSetting, timestampSetting, buttonsSetting] = await Promise.all([
-    presence.getSetting<number | string>('lang').catch(() => 0),
+  const [strings, privacySetting, showRoleTypeSetting, timestampSetting, buttonsSetting] = await Promise.all([
+    getStrings(),
     presence.getSetting<boolean>('privacy').catch(() => false),
     presence.getSetting<boolean>('showRoleType').catch(() => true),
     presence.getSetting<boolean>('timestamp').catch(() => true),
     presence.getSetting<boolean>('buttons').catch(() => true),
   ])
 
-  const chosenLang = resolveLanguage(langSetting, pathname)
-  const s = STRINGS[chosenLang]
   const privacy = privacySetting ?? false
   const showRoleType = (showRoleTypeSetting ?? true) && !privacy
   const showTimestamp = timestampSetting ?? true
@@ -261,152 +161,161 @@ presence.on('UpdateData', async () => {
   }
 
   if (path === '/') {
-    presenceData.details = s.homeDetails
-    presenceData.state = s.homeState
+    presenceData.details = strings.viewHome
     presenceData.smallImageKey = Assets.Viewing
-    presenceData.smallImageText = s.homeHover
+    presenceData.smallImageText = strings.browsing
   }
   else if (path === '/jobs') {
     const query = getSearchQuery()
-    if (query) {
-      presenceData.details = s.jobsSearchingDetails
-      presenceData.state = s.jobsSearchingState(query)
+    if (query && !privacy) {
+      presenceData.details = strings.searchFor
+      presenceData.state = query
       presenceData.smallImageKey = Assets.Search
-      presenceData.smallImageText = s.jobsSearchingHover
+      presenceData.smallImageText = strings.search
     }
     else {
-      presenceData.details = s.jobsDetails
-      presenceData.state = s.jobsState
+      presenceData.details = strings.browsingJobs
+      presenceData.state = strings.exploringOpportunities
       presenceData.smallImageKey = Assets.Search
-      presenceData.smallImageText = s.jobsHover
+      presenceData.smallImageText = strings.browsing
     }
 
     if (showButtons) {
       presenceData.buttons = [
         {
-          label: s.buttonBrowseJobs,
-          url: document.location.href,
+          label: strings.buttonBrowseJobs,
+          url: href,
         },
       ]
     }
   }
   else if (path.startsWith('/jobs/')) {
-    const job = getJobData(chosenLang)
+    const job = getJobData(strings)
     if (privacy) {
-      presenceData.details = s.jobOfferPrivateDetails
-      presenceData.state = s.jobOfferPrivateState
+      presenceData.details = strings.viewingJobOffer
+      presenceData.state = strings.recruitmentOffer
     }
     else {
-      presenceData.details = job?.title ? s.jobOfferDetails(job.title) : s.jobOfferPrivateDetails
+      presenceData.details = job?.title
+        ? strings.viewingOffer.replace('{0}', job.title)
+        : strings.viewingJobOffer
       const typeDisplay = showRoleType ? job?.employmentType : undefined
-      presenceData.state = job?.org ? s.jobOfferState(job.org, typeDisplay) : s.jobOfferDefaultState
+      if (job?.org) {
+        presenceData.state = typeDisplay
+          ? strings.forOrganizationWithType.replace('{0}', job.org).replace('{1}', typeDisplay)
+          : strings.forOrganization.replace('{0}', job.org)
+      }
+      else {
+        presenceData.state = strings.recruitmentOffer
+      }
 
       if (showButtons) {
         presenceData.buttons = [
           {
-            label: s.buttonViewOffer,
-            url: document.location.href,
+            label: strings.buttonViewOffer,
+            url: href,
           },
           {
-            label: s.buttonBrowseJobs,
-            url: `${document.location.origin}/${chosenLang}/jobs`,
+            label: strings.buttonBrowseJobs,
+            url: `${origin}/${urlLocale}/jobs`,
           },
         ]
       }
     }
     presenceData.smallImageKey = Assets.Viewing
-    presenceData.smallImageText = s.jobOfferHover
+    presenceData.smallImageText = strings.viewingJobOffer
   }
   else if (path === '/dashboard') {
-    presenceData.details = s.dashboardDetails
-    presenceData.state = s.dashboardState
+    presenceData.details = strings.dashboard
+    presenceData.state = strings.managingActivities
     presenceData.smallImageKey = Assets.Viewing
-    presenceData.smallImageText = s.dashboardHover
+    presenceData.smallImageText = strings.dashboard
   }
   else if (path.startsWith('/candidate')) {
     presenceData.smallImageKey = Assets.Writing
-    presenceData.smallImageText = s.candidateHover
+    presenceData.smallImageText = strings.writing
     if (path.includes('/profile')) {
-      presenceData.details = s.candidateProfileDetails
-      presenceData.state = s.candidateProfileState
+      presenceData.details = strings.candidateProfile
+      presenceData.state = strings.editingProfile
     }
     else if (path.includes('/applications')) {
-      presenceData.details = s.candidateAppsDetails
-      presenceData.state = s.candidateAppsState
+      presenceData.details = strings.myApplications
+      presenceData.state = strings.trackingApplications
     }
     else {
-      presenceData.details = s.candidateDetails
-      presenceData.state = s.candidateState
+      presenceData.details = strings.candidateSpace
+      presenceData.state = strings.managingApplications
     }
   }
   else if (path.startsWith('/recruiter')) {
     presenceData.smallImageKey = Assets.Writing
-    presenceData.smallImageText = s.recruiterHover
+    presenceData.smallImageText = strings.writing
     if (path.includes('/jobs')) {
-      presenceData.details = s.recruiterJobsDetails
-      presenceData.state = s.recruiterJobsState
+      presenceData.details = strings.managingJobPostings
+      presenceData.state = strings.publishedListings
     }
     else if (path.includes('/applications')) {
-      presenceData.details = s.recruiterAppsDetails
-      presenceData.state = s.recruiterAppsState
+      presenceData.details = strings.reviewingApplicants
+      presenceData.state = strings.evaluatingCandidates
     }
     else if (path.includes('/create') || path.includes('/new')) {
-      presenceData.details = s.recruiterCreateDetails
-      presenceData.state = s.recruiterCreateState
+      presenceData.details = strings.newJobPosting
+      presenceData.state = strings.creatingAnnouncement
     }
     else {
-      presenceData.details = s.recruiterDetails
-      presenceData.state = s.recruiterState
+      presenceData.details = strings.recruiterSpace
+      presenceData.state = strings.managingListings
     }
   }
   else if (path.startsWith('/onboarding')) {
-    presenceData.details = s.onboardingDetails
-    presenceData.state = s.onboardingState
+    presenceData.details = strings.gettingStarted
+    presenceData.state = strings.settingUpAccount
     presenceData.smallImageKey = Assets.Writing
-    presenceData.smallImageText = s.onboardingHover
+    presenceData.smallImageText = strings.writing
   }
   else if (path.startsWith('/preview')) {
-    presenceData.details = s.previewDetails
-    presenceData.state = s.previewState
+    presenceData.details = strings.previewingOffer
+    presenceData.state = strings.reviewingAnnouncement
     presenceData.smallImageKey = Assets.Viewing
-    presenceData.smallImageText = s.previewHover
+    presenceData.smallImageText = strings.browsing
   }
   else if (path.startsWith('/login')) {
-    presenceData.details = s.loginDetails
-    presenceData.state = s.loginState
+    presenceData.details = strings.signingIn
+    presenceData.state = strings.connectingDiscord
     presenceData.smallImageKey = Assets.Viewing
-    presenceData.smallImageText = s.loginHover
+    presenceData.smallImageText = strings.signingIn
   }
   else if (path.startsWith('/terms')) {
-    presenceData.details = s.termsDetails
-    presenceData.state = s.termsState
+    presenceData.details = strings.viewPage
+    presenceData.state = strings.terms
     presenceData.smallImageKey = Assets.Reading
-    presenceData.smallImageText = s.termsHover
+    presenceData.smallImageText = strings.reading
   }
   else if (path.startsWith('/privacy')) {
-    presenceData.details = s.privacyDetails
-    presenceData.state = s.privacyState
+    presenceData.details = strings.viewPage
+    presenceData.state = strings.privacy
     presenceData.smallImageKey = Assets.Reading
-    presenceData.smallImageText = s.privacyHover
+    presenceData.smallImageText = strings.reading
   }
   else if (path.startsWith('/cookie-policy')) {
-    presenceData.details = s.cookieDetails
-    presenceData.state = s.cookieState
+    presenceData.details = strings.viewPage
+    presenceData.state = strings.cookie
     presenceData.smallImageKey = Assets.Reading
-    presenceData.smallImageText = s.cookieHover
+    presenceData.smallImageText = strings.reading
   }
   else if (path.startsWith('/support')) {
-    presenceData.details = s.supportDetails
-    presenceData.state = s.supportState
+    presenceData.details = strings.viewPage
+    presenceData.state = strings.support
     presenceData.smallImageKey = Assets.Question
-    presenceData.smallImageText = s.supportHover
+    presenceData.smallImageText = strings.support
   }
   else {
-    const heading = document.querySelector('h1')?.textContent?.trim()
-    presenceData.details = heading || s.fallbackDetails
-    presenceData.state = s.fallbackState
+    const heading = !privacy ? document.querySelector('h1')?.textContent?.trim() : undefined
+    presenceData.details = heading ? strings.viewPage : strings.browsing
+    if (heading)
+      presenceData.state = heading
     presenceData.smallImageKey = Assets.Viewing
-    presenceData.smallImageText = s.fallbackHover
+    presenceData.smallImageText = strings.browsing
   }
 
   if (!showTimestamp)

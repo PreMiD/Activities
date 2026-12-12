@@ -27,14 +27,7 @@
   "settings": [
     {
       "id": "lang",
-      "title": "Language",
-      "icon": "fas fa-language",
-      "value": 0,
-      "values": [
-        "Auto",
-        "Français",
-        "English"
-      ]
+      "multiLanguage": true
     },
     {
       "id": "privacy",
