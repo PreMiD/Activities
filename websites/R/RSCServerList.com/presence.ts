@@ -2,7 +2,7 @@ const presence = new Presence({
   clientId: '1581783441555587246',
 })
 
-const logo = 'https://i.postimg.cc/43f6HWrn/Gold-pixel-shield-with-rising-bars.png'
+const logo = 'https://i.imgur.com/LfBHMIK.png'
 const publicPages: Record<string, [string, string]> = {
   '/': ['Browsing the server list', 'Comparing RSC & OSRS servers'],
   '/rsc-servers': ['Browsing RuneScape Classic servers', 'Comparing live server statistics'],
