@@ -20,12 +20,15 @@ let iframeMedia: (MediaState & { receivedAt: number }) | undefined
 presence.on('iFrameData', (data: unknown) => {
   const media = (data as { media?: MediaState } | undefined)?.media
 
-  iframeMedia = media
-    ? {
-        ...media,
-        receivedAt: Date.now(),
-      }
-    : undefined
+  if (media) {
+    iframeMedia = {
+      ...media,
+      receivedAt: Date.now(),
+    }
+  }
+  else {
+    iframeMedia = undefined
+  }
 })
 
 function getMedia(): MediaState | undefined {
@@ -45,44 +48,92 @@ function getMedia(): MediaState | undefined {
   return undefined
 }
 
-function getTitle(): string | undefined {
-  const slug = document.location.pathname.match(
-    /^\/anime\/(.+)-\d+-[a-z0-9]+\/?$/i,
+function getAnilistId(): string | undefined {
+  return document.location.pathname.match(
+    /-(\d+)-[a-z0-9]+(?:\/|$)/i,
   )?.[1]
-
-  if (slug) {
-    return slug
-      .split('-')
-      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(' ')
-  }
-
-  const ogTitle = document.querySelector<HTMLMetaElement>(
-    'meta[property="og:title"]',
-  )?.content
-
-  if (ogTitle) {
-    return ogTitle
-      .replace(/\s*[·|–—-]\s*ani\.?pm.*$/i, '')
-      .trim()
-  }
-
-  return undefined
 }
 
 function getEpisode(): string | undefined {
-  const heading = document.querySelector('h1')?.textContent ?? ''
+  const { pathname, search } = document.location
 
-  const fromHeading = heading.match(
-    /^\s*(\d+)\s*[.．:：\-–—]\s*/,
-  )?.[1]
+  const fromPath = pathname.match(/\/episode-(\d+)/i)?.[1]
 
-  if (fromHeading)
-    return fromHeading
+  if (fromPath)
+    return fromPath
 
-  return document.location.pathname.match(
-    /\/episode-(\d+)/i,
-  )?.[1]
+  return new URLSearchParams(search).get('ep')?.match(/^e(\d+)\./i)?.[1]
+}
+
+function cleanTitle(raw: string | null | undefined): string {
+  const cleaned = (raw ?? '')
+    .replace(/\s+/g, ' ')
+    .replace(/^\s*watch\s+/i, '')
+    .replace(/\s*[·|–—-]\s*ani\.?pm.*$/i, '')
+    .replace(/[\s,:–—-]+(?:episode|ep)\.?\s*\d.*$/i, '')
+    .replace(/\s+english\s+(?:sub|dub)\b.*$/i, '')
+    .replace(/\s+online\s+free\b.*$/i, '')
+    .trim()
+
+  if (/^(?:episode|ep)\b/i.test(cleaned))
+    return ''
+
+  return cleaned
+}
+
+function getSeriesLink(): HTMLAnchorElement | undefined {
+  const currentPath = document.location.pathname.replace(/\/$/, '')
+
+  return Array.from(
+    document.querySelectorAll<HTMLAnchorElement>('a[href]'),
+  )
+    .filter((link) => {
+      try {
+        const url = new URL(link.href, document.location.origin)
+        const text = link.textContent?.trim() ?? ''
+
+        return url.origin === document.location.origin
+          && url.pathname.replace(/\/$/, '') === currentPath
+          && text.length > 0
+          && !/^skip to content$/i.test(text)
+      }
+      catch {
+        return false
+      }
+    })
+    .sort((a, b) => {
+      const aLength = a.textContent?.trim().length ?? Infinity
+      const bLength = b.textContent?.trim().length ?? Infinity
+
+      return aLength - bLength
+    })[0]
+}
+
+function getTitle(): string | undefined {
+  const seriesLink = getSeriesLink()
+
+  if (seriesLink) {
+    const title = cleanTitle(seriesLink.textContent)
+
+    if (title)
+      return title
+  }
+
+  const candidates = [
+    document.querySelector<HTMLMetaElement>(
+      'meta[property="og:title"]',
+    )?.content,
+    document.title,
+  ]
+
+  for (const candidate of candidates) {
+    const title = cleanTitle(candidate)
+
+    if (title)
+      return title
+  }
+
+  return undefined
 }
 
 function getAudio(): string | undefined {
@@ -101,8 +152,19 @@ function getCover(): string | undefined {
   return ogImage || twitterImage || undefined
 }
 
+function getSeriesUrl(): string | undefined {
+  const seriesLink = getSeriesLink()
+
+  if (!seriesLink)
+    return undefined
+
+  const url = new URL(seriesLink.href, document.location.origin)
+
+  return `${url.origin}${url.pathname}`
+}
+
 presence.on('UpdateData', async () => {
-  const { pathname, href, origin } = document.location
+  const { pathname, href } = document.location
 
   const title = getTitle()
   const episode = getEpisode()
@@ -127,11 +189,16 @@ presence.on('UpdateData', async () => {
         label: 'Watch Episode',
         url: href,
       },
-      {
-        label: 'View Series',
-        url: `${origin}${pathname}`,
-      },
     ]
+
+    const seriesUrl = getSeriesUrl()
+
+    if (seriesUrl) {
+      presenceData.buttons.push({
+        label: 'View Series',
+        url: seriesUrl,
+      })
+    }
 
     const media = getMedia()
 
@@ -146,7 +213,8 @@ presence.on('UpdateData', async () => {
       }
 
       if (
-        Number.isFinite(media.duration)
+        !media.paused
+        && Number.isFinite(media.duration)
         && media.duration > 0
       ) {
         const [start, end] = getTimestamps(
@@ -161,7 +229,11 @@ presence.on('UpdateData', async () => {
   }
   else {
     presenceData.details = 'Browsing'
-    presenceData.state = SITE_NAME
+
+    presenceData.state = onAnimePage && title
+      ? title
+      : SITE_NAME
+
     presenceData.startTimestamp = browsingTimestamp
   }
 
