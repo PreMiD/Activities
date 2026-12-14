@@ -6,7 +6,7 @@ const browsingTimestamp = Math.floor(Date.now() / 1000)
 const ASSETS = 'https://raw.githubusercontent.com/DJKieranl29/Presences/premid-assets/kl29'
 
 enum ActivityAssets {
-  Logo = 'https://raw.githubusercontent.com/DJKieranl29/Presences/premid-assets/kl29/logo.png',
+  Logo = 'https://cdn.rcd.gg/PreMiD/websites/K/Kieranl29%20Productions/assets/logo.png',
 }
 
 interface PageInfo {
