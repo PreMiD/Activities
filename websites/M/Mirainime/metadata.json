@@ -15,9 +15,9 @@
     "www.mirainime.com"
   ],
   "regExp": "^https?[:][/][/](www[.])?mirainime[.]com[/]",
-  "version": "1.0.0",
-  "logo": "https://i.imgur.com/toBOGDT.png",
-  "thumbnail": "https://i.imgur.com/clloPvs.png",
+  "version": "1.0.1",
+  "logo": "https://cdn.rcd.gg/PreMiD/websites/M/Mirainime/assets/logo.png",
+  "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/M/Mirainime/assets/thumbnail.png",
   "color": "#a855f7",
   "category": "anime",
   "tags": [

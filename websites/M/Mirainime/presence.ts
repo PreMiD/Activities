@@ -6,7 +6,7 @@ const browsingTimestamp = Math.floor(Date.now() / 1000)
 const SITE_URL = 'https://mirainime.com'
 
 enum ActivityAssets {
-  Logo = 'https://i.imgur.com/toBOGDT.png',
+  Logo = 'https://cdn.rcd.gg/PreMiD/websites/M/Mirainime/assets/logo.png',
 }
 
 const ROUTE = {
