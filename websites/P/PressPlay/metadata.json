@@ -11,13 +11,9 @@
   },
   "url": [
     "pressplayz.top",
-    "pressplayz.to",
-    "vidnest.pro",
-    "vidnext.pro",
-    "vidsrc.sh",
-    "vidfast.pro"
+    "pressplayz.to"
   ],
-  "regExp": "^https?[:][/][/](www[.])?(pressplayz[.](top|to)|vidnest[.]pro|vidnext[.]pro|vidsrc[.]sh|vidfast[.]pro)[/]",
+  "regExp": "^https?[:][/][/](www[.])?pressplayz[.](top|to)[/]",
   "version": "1.0.0",
   "logo": "https://i.imgur.com/i5e3UkS.png",
   "thumbnail": "https://i.imgur.com/7Qeeeel.png",
