@@ -12,9 +12,9 @@
   },
   "url": "animeversetv.online",
   "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*animeversetv[.]online[/]",
-  "version": "1.0.0",
-  "logo": "https://i.imgur.com/DTewLer.png",
-  "thumbnail": "https://i.imgur.com/MDMdWZm.png",
+  "version": "1.0.1",
+  "logo": "https://cdn.rcd.gg/PreMiD/websites/A/AnimeVerse/assets/logo.png",
+  "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/A/AnimeVerse/assets/thumbnail.png",
   "color": "#5f89f1",
   "category": "anime",
   "tags": [
