@@ -44,7 +44,7 @@
       "id": "usePresenceName",
       "title": "Show Title as Activity Name",
       "icon": "fad fa-user-edit",
-      "value": true,
+      "value": false,
       "if": {
         "privacy": false
       }

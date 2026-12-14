@@ -100,7 +100,7 @@ presence.on('UpdateData', async () => {
     if (!privacy) {
       if (useAnimeCover && site.cover)
         presenceData.largeImageKey = site.cover
-      presenceData.largeImageText = site.animeTitle
+      presenceData.largeImageText = `${site.animeTitle} no AnimeVerse`
       if (usePresenceName)
         presenceData.name = site.animeTitle
     }
@@ -131,7 +131,7 @@ presence.on('UpdateData', async () => {
     presenceData.details = 'Vendo detalhes de um anime'
     if (!privacy) {
       presenceData.state = site.animeTitle
-      presenceData.largeImageText = site.animeTitle
+      presenceData.largeImageText = `${site.animeTitle} no AnimeVerse`
       if (useAnimeCover && site.cover)
         presenceData.largeImageKey = site.cover
       if (showButtons) {
