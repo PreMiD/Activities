@@ -36,10 +36,6 @@ export interface SectionState {
   privateState: string
   buttonLabel: string
   url: string
-  image?: string
-  video?: HTMLVideoElement
-  media?: boolean
-  teacher?: { source: string, id: string }
 }
 
 export interface Playback {
@@ -53,7 +49,7 @@ export interface Playback {
 export interface PomodoroState {
   phase: 'focus' | 'short' | 'long'
   session?: number
-  area: 'Studysto' | 'Plansto'
+  area: 'Plansto'
   endsAt: number
   length: number
   url: string

@@ -118,7 +118,6 @@ export function sourceFromUrl(): string | undefined {
     tvsto: 'Tvsto',
     toolsto: 'Toolsto',
     gamesto: 'Gamesto',
-    studysto: 'Studysto',
     plansto: 'Plansto',
     roomsto: 'Roomsto',
   }

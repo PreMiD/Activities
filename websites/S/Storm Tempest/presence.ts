@@ -8,7 +8,7 @@ import { buildSectionActivity, getSectionState } from './pages/section.js'
 import { buildWatchActivity, getChannelLogo, getWatchState, isWatchPage } from './pages/watch.js'
 import { applyOptions } from './util/activity.js'
 import { safely } from './util/dom.js'
-import { fetchCover, fetchTeacherPhoto, fetchTitleCover } from './util/images.js'
+import { fetchCover, fetchTitleCover } from './util/images.js'
 import { setIframePlayback } from './util/playback.js'
 import { resetBrowsingTimestamp, resetChannelTimestamp } from './util/session.js'
 
@@ -80,10 +80,6 @@ async function pickActivity(covers: boolean): Promise<{ build: (privacy: boolean
   const section = safely(getSectionState)
 
   if (section) {
-    if (covers && section.teacher) {
-      section.image = await fetchTeacherPhoto(section.teacher)
-    }
-
     return { build: privacy => buildSectionActivity(section, privacy), watching: true }
   }
 

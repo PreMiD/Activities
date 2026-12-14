@@ -74,22 +74,11 @@ describe('study timer', () => {
     vi.stubGlobal('sessionStorage', { getItem: () => JSON.stringify(timer) })
   }
 
-  it('reads a running focus session on a Studysto page', () => {
-    const endsAt = Date.now() + 600_000
-
-    openPage('/studysto/desk', { phase: 'focus', endsAt, round: 1 })
-
-    expect(getPomodoroState()).toMatchObject({ phase: 'focus', session: 2, area: 'Studysto', endsAt, length: 1500 })
-  })
-
-  it('ignores a paused or finished timer, a lecture and other pages', () => {
-    openPage('/studysto/desk', { phase: 'focus', endsAt: null, round: 0 })
+  it('ignores a paused or finished timer and other pages', () => {
+    openPage('/plansto/study', { phase: 'focus', endsAt: null, round: 0 })
     expect(getPomodoroState()).toBeUndefined()
 
-    openPage('/studysto/desk', { phase: 'focus', endsAt: Date.now() - 1000, round: 0 })
-    expect(getPomodoroState()).toBeUndefined()
-
-    openPage('/studysto/watch/s/t/c/l', { phase: 'focus', endsAt: Date.now() + 600_000, round: 0 })
+    openPage('/plansto/study', { phase: 'focus', endsAt: Date.now() - 1000, round: 0 })
     expect(getPomodoroState()).toBeUndefined()
 
     openPage('/anisto', { phase: 'focus', endsAt: Date.now() + 600_000, round: 0 })
