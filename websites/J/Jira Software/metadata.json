@@ -13,7 +13,7 @@
   "regExp": "^https?[:][/][/](?:www[.]atlassian[.]com[/]|[a-z0-9-]+[.]atlassian[.]net[/](?:jira(?:[/](?!(?:servicedesk|service-management)(?:[/]|[?#]|$))[^?#]*)?|browse(?:[/][^?#]*)?|projects(?:[/][^?#]*)?|issues(?:[/][^?#]*)?|secure[/](?:BrowseProjects|CreateIssue|CreateIssueDetails|ManageFilters|Dashboard|ViewPersonalSettings|RapidBoard)[.]jspa))(?=$|[?#])",
   "version": "1.2.0",
   "logo": "https://raw.githubusercontent.com/OI1ver/Activities/eba699b88035dca2cbd22050c4391b1b569b1b63/jira-logo.png",
-  "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/J/Jira%20Software/assets/thumbnail.png",
+  "thumbnail": "https://raw.githubusercontent.com/OI1ver/Activities/a89630188072511377a233763dabf077f1f949bf/jira-thumbnail.png",
   "color": "#1865D3",
   "category": "other",
   "tags": [
