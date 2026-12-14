@@ -4,9 +4,9 @@ const presence = new Presence({
   clientId: '1570463278058962964',
 })
 
-const LOGO = 'https://i.imgur.com/2rkFSi9.png'
+const LOGO = 'https://cdn.rcd.gg/PreMiD/websites/P/PressPlay/assets/logo.png'
 // Shown when Privacy Mode and Hide Website Name enabled
-const HIDDEN_LOGO = 'https://i.imgur.com/LDonhZk.png'
+const HIDDEN_LOGO = 'https://cdn.rcd.gg/PreMiD/websites/P/PressPlay/assets/0.png'
 
 interface IFramePayload {
   active?: boolean

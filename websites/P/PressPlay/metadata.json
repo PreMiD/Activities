@@ -14,9 +14,9 @@
     "pressplayz.to"
   ],
   "regExp": "^https?[:][/][/](www[.])?pressplayz[.](top|to)[/]",
-  "version": "1.0.0",
-  "logo": "https://i.imgur.com/2rkFSi9.png",
-  "thumbnail": "https://i.imgur.com/7Qeeeel.png",
+  "version": "1.0.1",
+  "logo": "https://cdn.rcd.gg/PreMiD/websites/P/PressPlay/assets/logo.png",
+  "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/P/PressPlay/assets/thumbnail.png",
   "color": "#f7bd46",
   "category": "videos",
   "tags": [
@@ -51,7 +51,11 @@
       "title": "Icon",
       "icon": "fad fa-images",
       "value": 0,
-      "values": ["Movie poster", "Movie backdrop", "Website logo"]
+      "values": [
+        "Movie poster",
+        "Movie backdrop",
+        "Website logo"
+      ]
     }
   ]
 }
