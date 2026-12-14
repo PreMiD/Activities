@@ -8,7 +8,7 @@ const slideshow = presence.createSlideshow()
 const browsingTimestamp = Math.floor(Date.now() / 1000)
 
 const GAME = 'https://www.leitstellenspiel.de'
-const LOGO = 'https://lss.trophynetwork.de/premid/leitstellenspiel-logo.png'
+const LOGO = 'https://cdn.rcd.gg/PreMiD/websites/L/Leitstellenspiel/assets/logo.png'
 
 type Strings = Record<
   | 'dispatch' | 'mission' | 'building' | 'vehicle' | 'build' | 'alliance' | 'allianceForum' | 'allianceChat'

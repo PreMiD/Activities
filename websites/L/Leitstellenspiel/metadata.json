@@ -15,9 +15,9 @@
     "leitstellenspiel.de"
   ],
   "regExp": "^https?[:][/][/](www[.])?leitstellenspiel[.]de[/]",
-  "version": "1.0.0",
-  "logo": "https://lss.trophynetwork.de/premid/leitstellenspiel-logo.png",
-  "thumbnail": "https://lss.trophynetwork.de/premid/leitstellenspiel-thumbnail.png",
+  "version": "1.0.1",
+  "logo": "https://cdn.rcd.gg/PreMiD/websites/L/Leitstellenspiel/assets/logo.png",
+  "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/L/Leitstellenspiel/assets/thumbnail.png",
   "color": "#c62828",
   "category": "games",
   "tags": [
