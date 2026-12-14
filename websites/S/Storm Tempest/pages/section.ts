@@ -1,7 +1,7 @@
 import type { SectionState } from '../config/types.js'
 import { ActivityType } from 'premid'
 import { ActivityAssets, gameNames, toolNames } from '../config/constants.js'
-import { buildButtons } from '../util/activity.js'
+import { buildButtons, smallImageFor } from '../util/activity.js'
 import { headingOr, prettify, safeDecode } from '../util/dom.js'
 import { getArtwork } from '../util/images.js'
 import { getBrowsingTimestamp } from '../util/session.js'
@@ -10,7 +10,7 @@ import { getAnimeTitle } from './watch.js'
 /** Describes what the user is doing in a Toolsto tool or a Gamesto game. */
 export function getSectionState(): SectionState | undefined {
   const segments = document.location.pathname.split('/').filter(Boolean)
-  const [app, second, third, fourth] = segments.map(segment =>
+  const [app, second, third, fourth, fifth] = segments.map(segment =>
     safeDecode(segment),
   )
   const url = document.location.href
@@ -81,7 +81,10 @@ export function buildSectionActivity(section: SectionState, privacy: boolean): P
     type: ActivityType.Playing,
     details: privacy ? section.privateDetails : section.details,
     state: privacy ? section.privateState : section.state,
-    largeImageKey: ActivityAssets.Logo,
+    largeImageKey: privacy
+      ? ActivityAssets.Logo
+      : section.image ?? ActivityAssets.Logo,
+    ...smallImageFor(undefined, !privacy && Boolean(section.image)),
     startTimestamp: getBrowsingTimestamp(),
     buttons: privacy
       ? buildButtons()

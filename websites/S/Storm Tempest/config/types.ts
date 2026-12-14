@@ -36,6 +36,7 @@ export interface SectionState {
   privateState: string
   buttonLabel: string
   url: string
+  image?: string
 }
 
 export interface Playback {

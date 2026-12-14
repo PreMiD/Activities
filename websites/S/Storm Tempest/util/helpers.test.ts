@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { countLibraryItems } from '../pages/browsing.js'
 import { getPomodoroState } from '../pages/pomodoro.js'
 import { extractChapter, parseCount } from '../pages/reader.js'
+import { getSectionState } from '../pages/section.js'
 import { extractEpisode, getChannelLogo, stripEpisode } from '../pages/watch.js'
 import { distinctParts } from './activity.js'
 import { latinDigits, prettify, safeDecode, safely, titleName } from './dom.js'
@@ -53,6 +54,37 @@ describe('titles and text', () => {
       'Room',
     ])).toBe('Episode 2 • Room')
     expect(distinctParts(undefined, [undefined, 'A'])).toBe('A')
+  })
+})
+
+describe('title section artwork', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('keeps the cover on a title page', () => {
+    const cover = 'https://stormy.rest/covers/series.jpg'
+
+    vi.stubGlobal('document', {
+      location: {
+        pathname: '/anisto/title/source/series',
+        href: 'https://stormy.rest/anisto/title/source/series',
+      },
+      title: 'Storm Tempest',
+      querySelector: (selector: string) => {
+        if (selector === 'meta[property="og:image"]') {
+          return {
+            getAttribute: () => cover,
+          }
+        }
+
+        return null
+      },
+    })
+
+    expect(getSectionState()).toMatchObject({
+      details: 'Viewing Series',
+      state: 'Anime • Source',
+      image: cover,
+    })
   })
 })
 
