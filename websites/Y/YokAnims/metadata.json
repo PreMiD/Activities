@@ -1,0 +1,31 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.16",
+  "apiVersion": 1,
+  "author": {
+    "name": "22koy",
+    "id": "1232786041052594297"
+  },
+  "service": "YokAnims",
+  "description": {
+    "en": "Watch anime, anime movies and cartoons online. Track what you're watching, build your list and get recommendations.",
+    "pt": "Assista animes, filmes de anime e desenhos online. Acompanhe o que está assistindo, monte sua lista e receba recomendações."
+  },
+  "url": [
+    "yok.digital",
+    "yok.ct.ws"
+  ],
+  "regExp": "^https?[:][/][/](www[.])?(yok[.]digital|yok[.]ct[.]ws)[/]",
+  "version": "1.0.0",
+  "logo": "https://i.imgur.com/TH1H1SM.png",
+  "thumbnail": "https://i.imgur.com/TH1H1SM.png",
+  "color": "#7f5af0",
+  "category": "anime",
+  "tags": [
+    "anime",
+    "streaming",
+    "cartoon",
+    "video"
+  ],
+  "iframe": true,
+  "iFrameRegExp": "(yok[.]digital|yok[.]ct[.]ws)[/]play[0-9]*[.]php|blogger[.]com[/]video|odysee[.]com|odycdn[.]com|drive[.]google[.]com"
+}
