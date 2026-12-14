@@ -1,0 +1,21 @@
+{
+  "apiVersion": 1,
+  "author": {
+    "name": "ardyce",
+    "id": "442030486303539201"
+  },
+  "service": "anipm",
+  "description": {
+    "en": "Shows the anime and episode you are watching on anipm."
+  },
+  "url": "anipm.pk",
+  "regExp": "^https?://(www\\.)?anipm\\.pk/",
+  "version": "1.0.0",
+  "logo": "https://i.imgur.com/Izo1EpV.png",
+  "thumbnail": "https://i.imgur.com/Izo1EpV.png",
+  "color": "#8A2BE2",
+  "category": "anime",
+  "tags": ["anime", "video", "streaming"],
+  "iframe": true,
+  "iFrameRegExp": "^https?://embed\\.settlar\\.io/embed/v1(?:\\?.*)?(?:#.*)?$"
+}
