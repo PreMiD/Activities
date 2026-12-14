@@ -77,8 +77,13 @@ export function fetchCover(
   }
 
   const base = new URL(href, document.location.href).href
-  const request = fetch(href, { credentials: 'same-origin', signal: AbortSignal.timeout(8000) })
-    .then(response => (response.ok ? response.text() : ''))
+  const request = fetch(href, {
+    credentials: 'same-origin',
+    signal: AbortSignal.timeout(8000),
+  })
+    .then(response => (response.ok
+      ? response.text()
+      : ''))
     .then(html =>
       pick(new DOMParser().parseFromString(html, 'text/html'), base),
     )
@@ -105,7 +110,11 @@ export function fetchTitleCover(): Promise<string | undefined> {
   const manga = path.match(/^\/mangasto\/series\/([^/]+)\/([^/]+)\/[^/]+/i)
   const href = content
     ? `/${content[1]}/title/${content[2]}/${content[3]}`
-    : manga ? `/mangasto/series/${manga[1]}/${manga[2]}` : undefined
+    : manga
+      ? `/mangasto/series/${manga[1]}/${manga[2]}`
+      : undefined
 
-  return href ? fetchCover(href) : Promise.resolve(undefined)
+  return href
+    ? fetchCover(href)
+    : Promise.resolve(undefined)
 }

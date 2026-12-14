@@ -46,7 +46,12 @@ describe('titles and text', () => {
   })
 
   it('does not repeat the show title in a status line', () => {
-    expect(distinctParts('Marrow', ['Marrow', 'Episode 2', 'episode 2', 'Room'])).toBe('Episode 2 • Room')
+    expect(distinctParts('Marrow', [
+      'Marrow',
+      'Episode 2',
+      'episode 2',
+      'Room',
+    ])).toBe('Episode 2 • Room')
     expect(distinctParts(undefined, [undefined, 'A'])).toBe('A')
   })
 })
@@ -54,7 +59,7 @@ describe('titles and text', () => {
 describe('name from the page title', () => {
   afterEach(() => vi.unstubAllGlobals())
 
-  it('keeps the spaces of a teacher name and ignores generic titles', () => {
+  it('keeps the spaces of a name and ignores generic titles', () => {
     vi.stubGlobal('document', { title: 'حيدر عبد الائمه · الرياضيات · storm' })
     expect(titleName()).toBe('حيدر عبد الائمه')
 
@@ -70,8 +75,12 @@ describe('study timer', () => {
 
   /** Pretends to be a page at `path` whose tab remembers `timer`. */
   function openPage(path: string, timer: unknown): void {
-    vi.stubGlobal('document', { location: { pathname: path, href: `https://stormy.rest${path}` } })
-    vi.stubGlobal('sessionStorage', { getItem: () => JSON.stringify(timer) })
+    vi.stubGlobal('document', {
+      location: { pathname: path, href: `https://stormy.rest${path}` },
+    })
+    vi.stubGlobal('sessionStorage', {
+      getItem: () => JSON.stringify(timer),
+    })
   }
 
   it('ignores a paused or finished timer and other pages', () => {
@@ -88,7 +97,12 @@ describe('study timer', () => {
   it('names the break phases and Plansto', () => {
     openPage('/plansto/study', { phase: 'long', endsAt: Date.now() + 600_000, round: 0 })
 
-    expect(getPomodoroState()).toMatchObject({ phase: 'long', area: 'Plansto', session: undefined, length: 900 })
+    expect(getPomodoroState()).toMatchObject({
+      phase: 'long',
+      area: 'Plansto',
+      session: undefined,
+      length: 900,
+    })
   })
 })
 
@@ -105,19 +119,27 @@ describe('library and channel pages', () => {
   afterEach(() => vi.unstubAllGlobals())
 
   it('counts the saved titles, preferring the saved section', () => {
-    const list = (n: number): unknown => ({ querySelectorAll: () => ({ length: n }) })
+    const list = (n: number): unknown => ({
+      querySelectorAll: () => ({ length: n }),
+    })
 
     vi.stubGlobal('document', {
-      querySelector: (selector: string) => selector.includes('saved-title') ? list(12) : list(3),
+      querySelector: (selector: string) => selector.includes('saved-title')
+        ? list(12)
+        : list(3),
     })
     expect(countLibraryItems()).toBe(12)
 
     vi.stubGlobal('document', {
-      querySelector: (selector: string) => selector.includes('saved-title') ? null : list(3),
+      querySelector: (selector: string) => selector.includes('saved-title')
+        ? null
+        : list(3),
     })
     expect(countLibraryItems()).toBe(3)
 
-    vi.stubGlobal('document', { querySelector: () => null })
+    vi.stubGlobal('document', {
+      querySelector: () => null,
+    })
     expect(countLibraryItems()).toBe(0)
   })
 

@@ -33,7 +33,9 @@ export function getPomodoroState(): PomodoroState | undefined {
 
     return {
       phase,
-      session: phase === 'focus' ? (saved.round ?? 0) + 1 : undefined,
+      session: phase === 'focus'
+        ? (saved.round ?? 0) + 1
+        : undefined,
       area: 'Plansto',
       endsAt: saved.endsAt,
       length: LENGTHS[phase],
@@ -48,8 +50,12 @@ export function getPomodoroState(): PomodoroState | undefined {
 /** Builds the presence shown while the study timer runs, with its time left as a progress bar. */
 export function buildPomodoroActivity(pomodoro: PomodoroState, privacy: boolean): PresenceData {
   const details = pomodoro.phase === 'focus'
-    ? privacy || !pomodoro.session ? 'Focusing' : `Focusing • Session ${pomodoro.session} of 4`
-    : pomodoro.phase === 'short' ? 'On a break' : 'On a long break'
+    ? privacy || !pomodoro.session
+      ? 'Focusing'
+      : `Focusing • Session ${pomodoro.session} of 4`
+    : pomodoro.phase === 'short'
+      ? 'On a break'
+      : 'On a long break'
 
   return {
     type: ActivityType.Watching,

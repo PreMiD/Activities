@@ -39,8 +39,12 @@ export function getRoomState(): RoomState | undefined {
       joined: false,
       name: textOf(card.querySelector('#join-title')),
       title: clean(parts[0]),
-      episode: parts.length > 2 ? clean(parts[1]) : undefined,
-      members: count?.[1] ? Number(count[1]) : undefined,
+      episode: parts.length > 2
+        ? clean(parts[1])
+        : undefined,
+      members: count?.[1]
+        ? Number(count[1])
+        : undefined,
       url,
       image: usableImage(
         card.querySelector('img')?.getAttribute('src'),
@@ -65,11 +69,15 @@ export function getRoomState(): RoomState | undefined {
     joined: true,
     hosting: (buttons?.length ?? 0) >= 3,
     name: textOf(heading),
-    title: link ? titleOf(link) : undefined,
+    title: link
+      ? titleOf(link)
+      : undefined,
     episode: clean(
       textOf(document.querySelector('h2[dir="auto"]'))?.split(' · ')[0],
     ),
-    members: crowd ? Number(crowd[0]) : undefined,
+    members: crowd
+      ? Number(crowd[0])
+      : undefined,
     titleHref: link?.getAttribute('href') ?? undefined,
     url,
     image: getArtwork(video),
@@ -79,7 +87,9 @@ export function getRoomState(): RoomState | undefined {
 
 /** Builds the presence shown on a watch-together room, with the member count as the party and the room's playback. */
 export function buildRoomActivity(room: RoomState, privacy: boolean): PresenceData {
-  const playback = room.joined ? getPlayback(room.video) : undefined
+  const playback = room.joined
+    ? getPlayback(room.video)
+    : undefined
   const party = room.members
     ? { partySize: room.members, maxPartySize: 50 }
     : undefined

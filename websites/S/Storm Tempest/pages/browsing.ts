@@ -60,7 +60,9 @@ export function getPageName(): string {
     : undefined
 
   if (pageName) {
-    return subPage ? `${pageName} • ${subPage}` : pageName
+    return subPage
+      ? `${pageName} • ${subPage}`
+      : pageName
   }
 
   const title = clean(document.title)
@@ -99,13 +101,19 @@ export function getPageState(): PageState {
 
   if (second?.toLowerCase() === 'library' || (first?.toLowerCase() === 'tvsto' && second?.toLowerCase() === 'favorites')) {
     const count = countLibraryItems()
-    const unit = first?.toLowerCase() === 'tvsto' ? 'channel' : 'title'
+    const unit = first?.toLowerCase() === 'tvsto'
+      ? 'channel'
+      : 'title'
 
     return {
       name: getPageName().split(' • ')[0] ?? 'Library',
       url,
       kind: 'library',
-      subject: count ? `${count} ${unit}${count === 1 ? '' : 's'}` : undefined,
+      subject: count
+        ? `${count} ${unit}${count === 1
+          ? ''
+          : 's'}`
+        : undefined,
     }
   }
 
@@ -115,8 +123,16 @@ export function getPageState(): PageState {
     .find(Boolean)
 
   return query
-    ? { name: getPageName(), url, kind: 'search', subject: query }
-    : { name: getPageName(), url }
+    ? {
+        name: getPageName(),
+        url,
+        kind: 'search',
+        subject: query,
+      }
+    : {
+        name: getPageName(),
+        url,
+      }
 }
 
 /** Picks the button for a browsing page: the profile, the search results, or the page itself, but never the home page. */
@@ -139,7 +155,10 @@ export function pageButton(page: PageState): ButtonData | undefined {
 
   const name = page.name.split(' • ').pop() ?? page.name
 
-  return { label: `Open ${name}`.slice(0, 32), url: page.url }
+  return {
+    label: `Open ${name}`.slice(0, 32),
+    url: page.url,
+  }
 }
 
 /** Builds the plain presence used when a page's own reader fails, so the activity never disappears. */
@@ -158,15 +177,23 @@ export function buildPageActivity(page: PageState, privacy: boolean): PresenceDa
   const details = page.kind === 'profile'
     ? 'Viewing a profile'
     : page.kind === 'search'
-      ? privacy ? 'Searching Storm Tempest' : `Searching ${page.name}`
+      ? privacy
+        ? 'Searching Storm Tempest'
+        : `Searching ${page.name}`
       : page.kind === 'library'
-        ? privacy ? 'Browsing a library' : `Browsing ${page.name} library`
-        : privacy ? 'Browsing Storm Tempest' : `Browsing ${page.name}`
+        ? privacy
+          ? 'Browsing a library'
+          : `Browsing ${page.name} library`
+        : privacy
+          ? 'Browsing Storm Tempest'
+          : `Browsing ${page.name}`
   const state = privacy || !page.subject
     ? 'Storm Tempest'
     : page.kind === 'profile'
       ? `@${page.subject}`
-      : page.kind === 'library' ? page.subject : `"${page.subject}"`
+      : page.kind === 'library'
+        ? page.subject
+        : `"${page.subject}"`
 
   return {
     type: ActivityType.Watching,
@@ -174,6 +201,8 @@ export function buildPageActivity(page: PageState, privacy: boolean): PresenceDa
     state,
     largeImageKey: ActivityAssets.Logo,
     startTimestamp: getBrowsingTimestamp(),
-    buttons: privacy ? buildButtons() : buildButtons(pageButton(page)),
+    buttons: privacy
+      ? buildButtons()
+      : buildButtons(pageButton(page)),
   }
 }

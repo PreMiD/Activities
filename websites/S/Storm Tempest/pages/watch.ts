@@ -27,7 +27,9 @@ export function isInServerControl(element: Element): boolean {
     labelledBy,
     group.id,
     group.getAttribute('class'),
-    group.hasAttribute('data-server') ? 'server' : '',
+    group.hasAttribute('data-server')
+      ? 'server'
+      : '',
   ].join(' ')
 
   return /server|source|provider/i.test(label)
@@ -96,7 +98,9 @@ export function parseWatchPath():
   return {
     source: safeDecode(match[1]),
     slug: safeDecode(match[2]),
-    episode: match[3] && /^\d{1,4}(?:\.\d+)?$/.test(match[3]) ? match[3] : undefined,
+    episode: match[3] && /^\d{1,4}(?:\.\d+)?$/.test(match[3])
+      ? match[3]
+      : undefined,
   }
 }
 
@@ -413,7 +417,9 @@ export function getWatchState(): WatchState {
   const totalEpisodes = getTotalEpisodes()
 
   return {
-    title: getAnimeTitle() ?? (slug ? prettify(slug) : 'Unknown Title'),
+    title: getAnimeTitle() ?? (slug
+      ? prettify(slug)
+      : 'Unknown Title'),
     source: sourceFromUrl() ?? sourceFromSelectedControl(),
     episode,
     totalEpisodes:
@@ -433,7 +439,9 @@ export function buildWatchActivity(watch: WatchState, privacy: boolean): Presenc
   const live = path.startsWith('/tvsto/')
   const kind = live
     ? 'live TV'
-    : path.startsWith('/movisto/') ? 'a movie' : 'an anime'
+    : path.startsWith('/movisto/')
+      ? 'a movie'
+      : 'an anime'
   const source = watch.source ?? 'Unknown Source'
   const episode = watch.episode
     ? watch.totalEpisodes
@@ -442,11 +450,15 @@ export function buildWatchActivity(watch: WatchState, privacy: boolean): Presenc
     : undefined
   const info = live
     ? `Live TV • ${source}`
-    : episode ? `${episode} • ${source}` : source
+    : episode
+      ? `${episode} • ${source}`
+      : source
 
   return {
     type: ActivityType.Watching,
-    details: privacy ? `Watching ${kind}` : watch.title,
+    details: privacy
+      ? `Watching ${kind}`
+      : watch.title,
     state: privacy ? undefined : info,
     largeImageKey: privacy
       ? ActivityAssets.Logo
@@ -457,11 +469,15 @@ export function buildWatchActivity(watch: WatchState, privacy: boolean): Presenc
       : buildButtons({
           label: live
             ? 'Open Channel'
-            : path.startsWith('/movisto/') ? 'Open Movie' : 'Open Anime',
+            : path.startsWith('/movisto/')
+              ? 'Open Movie'
+              : 'Open Anime',
           url: watch.url,
         }),
     ...(live
-      ? { startTimestamp: getChannelTimestamp() }
+      ? {
+          startTimestamp: getChannelTimestamp(),
+        }
       : getPlaybackTimestamps(playback)),
   }
 }

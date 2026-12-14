@@ -38,7 +38,10 @@ export function getChannelTimestamp(): number {
   const key = document.location.pathname
 
   if (channel?.key !== key) {
-    channel = { key, start: Math.floor(Date.now() / 1000) }
+    channel = {
+      key,
+      start: Math.floor(Date.now() / 1000),
+    }
   }
 
   return channel.start

@@ -44,7 +44,10 @@ async function pickActivity(covers: boolean): Promise<{ build: (privacy: boolean
     const code = safely(getCodestoState)
 
     if (code) {
-      return { build: privacy => buildCodestoActivity(code, privacy), watching: false }
+      return {
+        build: privacy => buildCodestoActivity(code, privacy),
+        watching: false,
+      }
     }
   }
 
@@ -56,34 +59,50 @@ async function pickActivity(covers: boolean): Promise<{ build: (privacy: boolean
         room.image = await fetchCover(room.titleHref)
       }
 
-      return { build: privacy => buildRoomActivity(room, privacy), watching: true }
+      return {
+        build: privacy => buildRoomActivity(room, privacy),
+        watching: true,
+      }
     }
   }
 
   const readPath = safely(parseReadPath)
-  const read = readPath ? safely(() => getReadState(readPath)) : undefined
+  const read = readPath
+    ? safely(() => getReadState(readPath))
+    : undefined
 
   if (read) {
     if (covers) {
       read.image ??= await fetchTitleCover()
     }
 
-    return { build: privacy => buildReadActivity(read, privacy), watching: false }
+    return {
+      build: privacy => buildReadActivity(read, privacy),
+      watching: false,
+    }
   }
 
   const pomodoro = safely(getPomodoroState)
 
   if (pomodoro) {
-    return { build: privacy => buildPomodoroActivity(pomodoro, privacy), watching: false }
+    return {
+      build: privacy => buildPomodoroActivity(pomodoro, privacy),
+      watching: false,
+    }
   }
 
   const section = safely(getSectionState)
 
   if (section) {
-    return { build: privacy => buildSectionActivity(section, privacy), watching: true }
+    return {
+      build: privacy => buildSectionActivity(section, privacy),
+      watching: true,
+    }
   }
 
-  const watch = safely(isWatchPage) ? safely(getWatchState) : undefined
+  const watch = safely(isWatchPage)
+    ? safely(getWatchState)
+    : undefined
 
   if (watch) {
     if (document.location.pathname.startsWith('/tvsto/')) {
@@ -99,13 +118,18 @@ async function pickActivity(covers: boolean): Promise<{ build: (privacy: boolean
       watch.image ??= await fetchTitleCover()
     }
 
-    return { build: privacy => buildWatchActivity(watch, privacy), watching: true }
+    return {
+      build: privacy => buildWatchActivity(watch, privacy),
+      watching: true,
+    }
   }
 
   const page = safely(getPageState)
 
   return {
-    build: privacy => page ? buildPageActivity(page, privacy) : buildFallbackActivity(),
+    build: privacy => page
+      ? buildPageActivity(page, privacy)
+      : buildFallbackActivity(),
     watching: false,
   }
 }

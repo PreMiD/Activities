@@ -67,7 +67,10 @@ export function readerHeading(): { title?: string, label?: string } {
   const index = heading.lastIndexOf(' · ')
 
   return index > 0
-    ? { title: heading.slice(0, index), label: heading.slice(index + 3) }
+    ? {
+        title: heading.slice(0, index),
+        label: heading.slice(index + 3),
+      }
     : { label: heading }
 }
 
@@ -89,7 +92,9 @@ export function extractChapter(value: string | undefined): string | undefined {
 export function getChapterLabel(): string | undefined {
   const { title, label } = readerHeading()
 
-  return label && label.length <= 40 && label !== title ? label : undefined
+  return label && label.length <= 40 && label !== title
+    ? label
+    : undefined
 }
 
 /** Finds the current chapter number from the reader heading, the page title or elements. */
@@ -142,7 +147,9 @@ export function getReadState(path: { app: string, source: string, slug: string }
     booksto: 'Book',
   }
   const kind = kinds[path.app] ?? 'Manga'
-  const reader = kind === 'Manga' ? getReaderPage() : undefined
+  const reader = kind === 'Manga'
+    ? getReaderPage()
+    : undefined
 
   return {
     kind,
@@ -152,8 +159,12 @@ export function getReadState(path: { app: string, source: string, slug: string }
     chapterLabel: getChapterLabel(),
     page: reader?.page,
     pages: reader?.pages,
-    progress: reader ? undefined : readingProgress(),
-    position: kind === 'Manga' ? undefined : getChapterPosition(),
+    progress: reader
+      ? undefined
+      : readingProgress(),
+    position: kind === 'Manga'
+      ? undefined
+      : getChapterPosition(),
     url: document.location.href,
     image: getReaderCover() ?? getArtwork(undefined),
   }
@@ -182,8 +193,12 @@ export function buildReadActivity(read: ReadState, privacy: boolean): PresenceDa
       ? read.kind
       : [
           read.kind,
-          read.chapter ? `Chapter ${read.chapter}` : read.chapterLabel,
-          read.progress === undefined ? undefined : `${read.progress}%`,
+          read.chapter
+            ? `Chapter ${read.chapter}`
+            : read.chapterLabel,
+          read.progress === undefined
+            ? undefined
+            : `${read.progress}%`,
           read.source,
         ].filter(Boolean).join(' • '),
     largeImageKey: privacy
@@ -191,7 +206,9 @@ export function buildReadActivity(read: ReadState, privacy: boolean): PresenceDa
       : read.image ?? ActivityAssets.Logo,
     ...smallImageFor(undefined, !privacy && Boolean(read.image)),
     ...(!privacy && (read.page && read.pages
-      ? { party: { partySize: read.page, maxPartySize: read.pages } }
+      ? {
+          party: { partySize: read.page, maxPartySize: read.pages },
+        }
       : read.position && { party: read.position })),
     startTimestamp: getBrowsingTimestamp(),
     buttons: privacy

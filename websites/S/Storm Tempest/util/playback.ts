@@ -11,7 +11,11 @@ function currentRoute(): string {
 
 /** Remembers the playback state sent by the embedded player, stamped with the time it arrived and the page it belongs to. */
 export function setIframePlayback(data: Playback): void {
-  iframePlayback = { ...data, at: Date.now(), route: currentRoute() }
+  iframePlayback = {
+    ...data,
+    at: Date.now(),
+    route: currentRoute(),
+  }
 }
 
 /** Returns the first loaded, unfinished `<video>` element on the page. */
@@ -26,7 +30,9 @@ export function getVideo(): HTMLVideoElement | undefined {
   }
 
   const rank = (video: HTMLVideoElement): number =>
-    (isMainPlayer(video) ? 2 : 0) + (video.paused ? 0 : 1)
+    (isMainPlayer(video)
+      ? 2
+      : 0) + (video.paused ? 0 : 1)
 
   return loaded.sort((a, b) => rank(b) - rank(a) || area(b) - area(a))[0]
 }

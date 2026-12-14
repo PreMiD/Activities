@@ -35,7 +35,7 @@
     {
       "id": "privacy",
       "title": "Privacy Mode",
-      "description": "Hides titles, chapters, files, projects and teachers, and the button to what you are viewing.",
+      "description": "Hides titles, chapters, files, projects and the button to what you are viewing.",
       "icon": "fad fa-user-secret",
       "value": false
     },
@@ -49,7 +49,7 @@
     {
       "id": "showCover",
       "title": "Show Covers",
-      "description": "Shows covers and teacher photos instead of the site logo.",
+      "description": "Shows covers instead of the site logo.",
       "icon": "fad fa-image",
       "value": true
     },

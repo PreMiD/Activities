@@ -4,21 +4,29 @@ import { ActivityAssets } from '../config/constants.js'
 
 /** Joins the distinct, non-empty parts of a status line, skipping names that repeat the show's title. */
 export function distinctParts(title: string | undefined, parts: (string | undefined)[]): string {
-  const seen = new Set<string>(title ? [title.toLowerCase()] : [])
+  const seen = new Set<string>(title
+    ? [
+        title.toLowerCase(),
+      ]
+    : [])
 
   return parts
     .filter((part): part is string => Boolean(part))
     .filter((part) => {
       const key = part.toLowerCase()
 
-      return seen.has(key) ? false : Boolean(seen.add(key))
+      return seen.has(key)
+        ? false
+        : Boolean(seen.add(key))
     })
     .join(' • ')
 }
 
 /** Builds the single button to the current item, or none when there is nothing specific to open. */
 export function buildButtons(item?: ButtonData): [ButtonData] | undefined {
-  return item ? [item] : undefined
+  return item
+    ? [item]
+    : undefined
 }
 
 /** Picks a play or pause icon while playback is known, else the site logo when artwork fills the large image. */
@@ -37,7 +45,7 @@ export function smallImageFor(
     : {}
 }
 
-/** Whether `key` is one of this presence's own icons rather than a title cover or teacher photo. */
+/** Whether `key` is one of this presence's own icons rather than a title cover. */
 export function isOwnAsset(key: unknown): boolean {
   return Object.values(ActivityAssets).includes(key as ActivityAssets)
 }

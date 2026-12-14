@@ -27,7 +27,10 @@ export function stripBadge(name: string): string {
     YAML: ['YML'],
   }
 
-  for (const badge of [extension, ...(aliases[extension] ?? [])]) {
+  for (const badge of [
+    extension,
+    ...(aliases[extension] ?? []),
+  ]) {
     const rest = name.slice(badge.length)
 
     if (name.startsWith(badge) && /^[a-z_@-]/.test(rest)) {
@@ -81,7 +84,9 @@ export function getCodestoFile(): string | undefined {
   const tabElement = document.querySelector(
     '#wsTabs [aria-selected="true"], [role="tab"][aria-selected="true"]',
   ) ?? document.querySelector('#wsTabs .active')
-  const fromTab = tabElement ? fileNameIn(tabElement) : undefined
+  const fromTab = tabElement
+    ? fileNameIn(tabElement)
+    : undefined
 
   if (fromTab) {
     return fromTab
@@ -98,7 +103,9 @@ export function getCodestoFile(): string | undefined {
       continue
     }
 
-    const match = fileName.test(text) ? fileNameIn(element) : undefined
+    const match = fileName.test(text)
+      ? fileNameIn(element)
+      : undefined
 
     if (match) {
       return match
@@ -122,7 +129,9 @@ export function getCodestoState(): CodestoState {
         '[class*="project-name" i]',
         '[class*="projectName" i]',
       ])
-      ?? (title && !/^(?:codesto|editor)$/i.test(title) ? title : undefined),
+      ?? (title && !/^(?:codesto|editor)$/i.test(title)
+        ? title
+        : undefined),
     file: getCodestoFile(),
     running:
       Boolean(document.querySelector('.cs-run-btn[aria-label="Stop"]'))
@@ -137,18 +146,28 @@ export function getCodestoState(): CodestoState {
 
 /** Builds the presence shown while working in a Codesto project, like an editor. */
 export function buildCodestoActivity(code: CodestoState, privacy: boolean): PresenceData {
-  const icon = privacy ? undefined : codestoIcon(code.file)
+  const icon = privacy
+    ? undefined
+    : codestoIcon(code.file)
   const idle = !code.file && !code.running
 
   return {
     type: ActivityType.Playing,
     details: code.running
-      ? privacy || !code.project ? 'Running a project' : `Running ${code.project}`
+      ? privacy || !code.project
+        ? 'Running a project'
+        : `Running ${code.project}`
       : idle
         ? 'Idling'
-        : `Editing ${privacy ? 'a file' : code.file ?? 'a file'}`,
-    state: privacy || !code.project ? 'Codesto' : `Workspace: ${code.project}`,
-    largeImageKey: idle ? ActivityAssets.Keyboard : icon ?? ActivityAssets.Logo,
+        : `Editing ${privacy
+          ? 'a file'
+          : code.file ?? 'a file'}`,
+    state: privacy || !code.project
+      ? 'Codesto'
+      : `Workspace: ${code.project}`,
+    largeImageKey: idle
+      ? ActivityAssets.Keyboard
+      : icon ?? ActivityAssets.Logo,
     ...(idle
       ? { smallImageKey: ActivityAssets.Moon, smallImageText: 'Idling' }
       : smallImageFor(undefined, Boolean(icon))),

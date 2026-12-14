@@ -112,5 +112,7 @@ export function titleName(): string | undefined {
 export function headingOr(fallback: string): string {
   const heading = textOf(document.querySelector('main h1'))
 
-  return heading && heading.length <= 60 ? heading : fallback
+  return heading && heading.length <= 60
+    ? heading
+    : fallback
 }
