@@ -49,6 +49,16 @@ function readSitePresence(): SitePresence | null {
   }
 }
 
+/** Usuário do perfil em /profile/:username; vazio se o link estiver malformado. */
+function profileUsername(pathname: string) {
+  try {
+    return decodeURIComponent(pathname.split('/')[2] ?? '').replace(/^@+/, '')
+  }
+  catch {
+    return ''
+  }
+}
+
 function episodeLabel(data: SitePresence) {
   const parts: string[] = []
   if (data.season && data.season > 1)
@@ -150,7 +160,7 @@ presence.on('UpdateData', async () => {
     presenceData.smallImageText = 'Salas'
   }
   else if (pathname.startsWith('/profile/')) {
-    const username = decodeURIComponent(pathname.split('/')[2] ?? '').replace(/^@+/, '')
+    const username = profileUsername(pathname)
     presenceData.details = 'Vendo um perfil'
     if (!privacy && username) {
       presenceData.state = `@${username}`
