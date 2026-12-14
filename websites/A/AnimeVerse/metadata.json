@@ -1,0 +1,68 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "id": "663531849808609283",
+    "name": "iamcadu"
+  },
+  "service": "AnimeVerse",
+  "description": {
+    "en": "Watch dubbed and subtitled anime online, build your lists, earn XP and watch together with friends in synced rooms on AnimeVerse.",
+    "pt": "Assista animes dublados e legendados online, monte suas listas, ganhe XP e assista junto com os amigos em salas sincronizadas no AnimeVerse."
+  },
+  "url": "animeversetv.online",
+  "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*animeversetv[.]online[/]",
+  "version": "1.0.0",
+  "logo": "https://i.imgur.com/DTewLer.png",
+  "thumbnail": "https://i.imgur.com/MDMdWZm.png",
+  "color": "#5f89f1",
+  "category": "anime",
+  "tags": [
+    "anime",
+    "streaming",
+    "watch-party",
+    "brasil",
+    "animeonline"
+  ],
+  "settings": [
+    {
+      "id": "privacy",
+      "title": "Privacy Mode",
+      "icon": "fad fa-user-secret",
+      "value": false
+    },
+    {
+      "id": "useAnimeCover",
+      "title": "Show Cover",
+      "icon": "fad fa-images",
+      "value": true,
+      "if": {
+        "privacy": false
+      }
+    },
+    {
+      "id": "usePresenceName",
+      "title": "Show Title as Activity Name",
+      "icon": "fad fa-user-edit",
+      "value": false,
+      "if": {
+        "privacy": false
+      }
+    },
+    {
+      "id": "timestamps",
+      "title": "Show Timestamps",
+      "icon": "fad fa-stopwatch",
+      "value": true
+    },
+    {
+      "id": "buttons",
+      "title": "Show Buttons",
+      "icon": "fad fa-compress-arrows-alt",
+      "value": true,
+      "if": {
+        "privacy": false
+      }
+    }
+  ]
+}
