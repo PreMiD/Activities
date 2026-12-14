@@ -73,16 +73,6 @@ export const codestoIcons: Record<string, ActivityAssets> = {
   dockerfile: ActivityAssets.Docker,
 }
 
-export const studySubjects = [
-  'Math',
-  'Physics',
-  'Chemistry',
-  'Biology',
-  'Arabic',
-  'English',
-  'Islamic studies',
-]
-
 export const toolNames: Record<string, string> = {
   'compress-image': 'Compress image',
   'resize-image': 'Resize image',

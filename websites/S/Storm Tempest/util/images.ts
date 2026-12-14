@@ -65,17 +65,6 @@ export function shareImageOf(doc: Document, href: string): string | undefined {
   )
 }
 
-/** Picks the first photo in a fetched teacher page, such as the teacher's avatar. */
-export function teacherPhotoOf(doc: Document, href: string): string | undefined {
-  return usableImage(
-    (
-      doc.querySelector('main img[src^="https"]')
-      ?? doc.querySelector('img[src^="https"]')
-    )?.getAttribute('src'),
-    href,
-  )
-}
-
 /** Fetches `href` once, picks an image from it with `pick`, and remembers the result. */
 export function fetchCover(
   href: string,
@@ -103,58 +92,6 @@ export function fetchCover(
     })
 
   coverCache.set(href, request)
-
-  return request
-}
-
-/** Builds the cache key of a teacher, scoped by source so two sources can share an id. */
-export function teacherKey(source: string, id: string): string {
-  return `${source}/${id}`
-}
-
-export const teacherPhotos = new Map<string, string>()
-
-export const teacherRequests = new Map<string, Promise<string | undefined>>()
-
-/** Finds the teacher's photo from one seen earlier, the site's API, or the teacher's page. */
-export async function fetchTeacherPhoto(teacher: { source: string, id: string }): Promise<string | undefined> {
-  const key = teacherKey(teacher.source, teacher.id)
-  const known = teacherPhotos.get(key)
-
-  if (known) {
-    return known
-  }
-
-  let request = teacherRequests.get(key)
-
-  if (!request) {
-    request = fetch(`/v1/studysto/sources/${teacher.source}/titles/${teacher.id}`, { signal: AbortSignal.timeout(8000) })
-      .then(response => (response.ok ? response.json() : undefined))
-      .then(data =>
-        usableImage((data as { cover?: string } | undefined)?.cover, document.location.href),
-      )
-      .catch(() => undefined)
-      .then(
-        photo =>
-          photo
-          ?? fetchCover(
-            `/studysto/t/${teacher.id}?source=${teacher.source}`,
-            teacherPhotoOf,
-          ),
-      )
-      .then((photo) => {
-        if (photo) {
-          teacherPhotos.set(key, photo)
-        }
-        else {
-          setTimeout(() => teacherRequests.delete(key), 30_000)
-        }
-
-        return photo
-      })
-
-    teacherRequests.set(key, request)
-  }
 
   return request
 }

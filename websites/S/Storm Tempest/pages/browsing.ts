@@ -31,14 +31,12 @@ export function getPageName(): string {
     gamesto: 'Games',
     codesto: 'Code Tools',
     toolsto: 'Tools',
-    studysto: 'Study',
     plansto: 'Plans',
     roomsto: 'Rooms',
     r: 'Rooms',
   }
 
   const subPages: Record<string, Record<string, string>> = {
-    studysto: { library: 'My teachers', desk: 'My study' },
     tvsto: { favorites: 'Favorites' },
     plansto: {
       tasks: 'Tasks',
@@ -101,9 +99,7 @@ export function getPageState(): PageState {
 
   if (second?.toLowerCase() === 'library' || (first?.toLowerCase() === 'tvsto' && second?.toLowerCase() === 'favorites')) {
     const count = countLibraryItems()
-    const unit = first?.toLowerCase() === 'studysto'
-      ? 'teacher'
-      : first?.toLowerCase() === 'tvsto' ? 'channel' : 'title'
+    const unit = first?.toLowerCase() === 'tvsto' ? 'channel' : 'title'
 
     return {
       name: getPageName().split(' • ')[0] ?? 'Library',

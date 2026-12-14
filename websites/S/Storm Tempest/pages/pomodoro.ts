@@ -6,15 +6,12 @@ import { buildButtons } from '../util/activity.js'
 const STORAGE_KEY = 'st_pomodoro'
 const LENGTHS = { focus: 25 * 60, short: 5 * 60, long: 15 * 60 }
 
-/** Reads the study timer the site keeps for the tab, while it is running on a Studysto or Plansto page that is not a lecture. */
+/** Reads the study timer the site keeps for the tab while it is running on a Plansto page. */
 export function getPomodoroState(): PomodoroState | undefined {
   const path = document.location.pathname
   const area = path.split('/').filter(Boolean)[0]?.toLowerCase()
 
-  if (
-    (area !== 'studysto' && area !== 'plansto')
-    || /^\/studysto\/watch\//i.test(path)
-  ) {
+  if (area !== 'plansto') {
     return undefined
   }
 
@@ -37,7 +34,7 @@ export function getPomodoroState(): PomodoroState | undefined {
     return {
       phase,
       session: phase === 'focus' ? (saved.round ?? 0) + 1 : undefined,
-      area: area === 'plansto' ? 'Plansto' : 'Studysto',
+      area: 'Plansto',
       endsAt: saved.endsAt,
       length: LENGTHS[phase],
       url: document.location.href,
