@@ -7,18 +7,18 @@
   },
   "service": "Jira Software",
   "description": {
-    "en": "Jira Software is built for every member of your software team to plan, track, and release great software. WARN: For now, only projects hosted on atlassian domains are supported.",
-    "it": "Jira Software è creato apposta per ogni membro del tuo team di sviluppo software, per pianificare, tenere traccia e rilasciare software fantastici. WARN: Per il momento, sono supportati solo i progetti hostati sui domini atlassian.",
-    "nl": "Jira Software is gebouwd zodat elk lid van uw softwareteam geweldige software kan plannen, volgen en vrijgeven. WAARSCHUWING: voorlopig worden alleen projecten ondersteund die worden gehost op atlassian-domeinen."
+    "en": "Jira helps teams plan, track, and manage work. This activity supports Jira Cloud."
   },
   "url": "www.atlassian.com",
-  "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*atlassian[.](com|net)[/]",
-  "version": "1.1.3",
-  "logo": "https://cdn.rcd.gg/PreMiD/websites/J/Jira%20Software/assets/logo.png",
+  "regExp": "^https?[:][/][/](?:www[.]atlassian[.]com[/]|[a-z0-9-]+[.]atlassian[.]net[/](?:jira(?:[/](?!(?:servicedesk|service-management)(?:[/]|[?#]|$))[^?#]*)?|browse(?:[/][^?#]*)?|projects(?:[/][^?#]*)?|issues(?:[/][^?#]*)?|secure[/](?:BrowseProjects|CreateIssue|CreateIssueDetails|ManageFilters|Dashboard|ViewPersonalSettings|RapidBoard)[.]jspa))(?=$|[?#])",
+  "version": "1.2.0",
+  "logo": "https://raw.githubusercontent.com/OI1ver/Activities/eba699b88035dca2cbd22050c4391b1b569b1b63/jira-logo.png",
   "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/J/Jira%20Software/assets/thumbnail.png",
-  "color": "#2684FF",
+  "color": "#1865D3",
   "category": "other",
   "tags": [
+    "jira",
+    "atlassian",
     "projects",
     "board",
     "software",
@@ -28,9 +28,16 @@
   ],
   "settings": [
     {
+      "id": "privacyMode",
+      "title": "Privacy Mode",
+      "icon": "fa-solid fa-user-secret",
+      "value": true,
+      "description": "Hide project and work item keys from your Discord activity."
+    },
+    {
       "id": "showSettingsSections",
-      "title": "Show Settings sub-sections.",
-      "icon": "fas fa-cogs",
+      "title": "Show Settings Subsections",
+      "icon": "fa-solid fa-gears",
       "value": true
     }
   ]
