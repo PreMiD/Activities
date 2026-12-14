@@ -1,4 +1,3 @@
-
 import { ActivityType, Assets, getTimestamps } from 'premid'
 
 const presence = new Presence({
@@ -22,7 +21,10 @@ presence.on('iFrameData', (data: unknown) => {
   const media = (data as { media?: MediaState } | undefined)?.media
 
   iframeMedia = media
-    ? { ...media, receivedAt: Date.now() }
+    ? {
+        ...media,
+        receivedAt: Date.now(),
+      }
     : undefined
 })
 
