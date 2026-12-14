@@ -10,7 +10,7 @@ const presence = new Presence({
   clientId: '1582179864633413745',
 })
 
-const LOGO = 'https://kyrua.fr/images/logo/kyrua-logo-256.png'
+const LOGO = 'https://kyrua.fr/images/icones/icone-512.png'
 const debut = Math.floor(Date.now() / 1000)
 
 interface DonneesKyrua {
