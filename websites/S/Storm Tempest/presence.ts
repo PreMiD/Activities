@@ -55,6 +55,8 @@ async function pickActivity(covers: boolean): Promise<{ build: (privacy: boolean
     const room = safely(getRoomState)
 
     if (room) {
+      resetChannelTimestamp()
+
       if (covers && !room.image && room.titleHref) {
         room.image = await fetchCover(room.titleHref)
       }
@@ -94,6 +96,8 @@ async function pickActivity(covers: boolean): Promise<{ build: (privacy: boolean
   const section = safely(getSectionState)
 
   if (section) {
+    resetChannelTimestamp()
+
     return {
       build: privacy => buildSectionActivity(section, privacy),
       watching: true,
