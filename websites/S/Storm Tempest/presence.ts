@@ -135,14 +135,19 @@ async function pickActivity(covers: boolean): Promise<{ build: (privacy: boolean
 }
 
 let wasWatching = false
+let wasLiveChannel = false
 
-/** Starts a fresh browsing timer once the user stops watching. */
-function trackWatching(watching: boolean): void {
+/** Starts fresh browsing/channel timers when leaving their respective activity types. */
+function trackWatching(watching: boolean, liveChannel: boolean): void {
   if (wasWatching && !watching) {
     resetBrowsingTimestamp()
   }
+  if (wasLiveChannel && !liveChannel) {
+    resetChannelTimestamp()
+  }
 
   wasWatching = watching
+  wasLiveChannel = liveChannel
 }
 
 /** Updates the presence with coding, reading, watching, tool, game or browsing activity on every refresh. */
@@ -156,7 +161,7 @@ presence.on('UpdateData', async () => {
     return
   }
 
-  trackWatching(watching)
+  trackWatching(watching, document.location.pathname.startsWith('/tvsto/'))
 
   const data = applyOptions(
     safely(() => build(privacy)) ?? buildFallbackActivity(),

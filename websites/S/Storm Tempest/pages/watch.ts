@@ -193,10 +193,12 @@ export function getEpisode(): string | undefined {
   }
 
   const params = new URLSearchParams(document.location.search)
-  const fromQuery = params.get('ep') ?? params.get('episode')
+  for (const key of ['ep', 'episode']) {
+    const fromQuery = params.get(key)
 
-  if (fromQuery && /^\d{1,4}(?:\.\d+)?$/.test(fromQuery)) {
-    return fromQuery
+    if (fromQuery && /^\d{1,4}(?:\.\d+)?$/.test(fromQuery)) {
+      return fromQuery
+    }
   }
 
   const fromAttribute = latinDigits(
@@ -420,7 +422,7 @@ export function getWatchState(): WatchState {
     title: getAnimeTitle() ?? (slug
       ? prettify(slug)
       : 'Unknown Title'),
-    source: sourceFromUrl() ?? sourceFromSelectedControl(),
+    source: sourceFromSelectedControl() ?? sourceFromUrl(),
     episode,
     totalEpisodes:
       episode && totalEpisodes && Number(totalEpisodes) >= Number(episode)
