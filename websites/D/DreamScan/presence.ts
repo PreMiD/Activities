@@ -7,7 +7,7 @@ const presence = new Presence({
 const browsingTimestamp = Math.floor(Date.now() / 1000)
 
 enum ActivityAssets {
-  Logo = 'https://dreamscan.cc/logo/dreamscan-512.png',
+  Logo = 'https://cdn.rcd.gg/PreMiD/websites/D/DreamScan/assets/logo.png',
 }
 
 interface DreamScanPresencePayload {
