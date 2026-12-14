@@ -74,12 +74,13 @@ describe('title section artwork', () => {
   afterEach(() => vi.unstubAllGlobals())
 
   it('keeps the cover on a title page', () => {
-    const cover = 'https://stormy.rest/covers/series.jpg'
+    const pageUrl = 'https://stormy.rest/anisto/title/source/series'
+    const cover = '/covers/series.jpg'
 
     vi.stubGlobal('document', {
       location: {
         pathname: '/anisto/title/source/series',
-        href: 'https://stormy.rest/anisto/title/source/series',
+        href: pageUrl,
       },
       title: 'Storm Tempest',
       querySelector: (selector: string) => {
@@ -96,7 +97,7 @@ describe('title section artwork', () => {
     expect(getSectionState()).toMatchObject({
       details: 'Viewing Series',
       state: 'Anime • Source',
-      image: cover,
+      image: new URL(cover, pageUrl).href,
     })
   })
 })

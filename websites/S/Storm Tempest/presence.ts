@@ -61,7 +61,7 @@ async function pickActivity(covers: boolean): Promise<{ build: (privacy: boolean
 
       return {
         build: privacy => buildRoomActivity(room, privacy),
-        watching: true,
+        watching: room.joined,
       }
     }
   }
