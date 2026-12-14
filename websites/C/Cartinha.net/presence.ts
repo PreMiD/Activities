@@ -18,7 +18,7 @@ const presence = new Presence({
 })
 
 enum ActivityAssets {
-  Logo = 'https://i.imgur.com/1xPRMIX.png',
+  Logo = 'https://cdn.rcd.gg/PreMiD/websites/C/Cartinha.net/assets/logo.png',
 }
 
 const cacheConfig = {
