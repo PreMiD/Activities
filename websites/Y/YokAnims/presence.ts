@@ -238,7 +238,9 @@ presence.on('UpdateData', async () => {
       else {
         atividade.smallImageKey = Assets.Play
         atividade.smallImageText = 'Assistindo'
-        ;[atividade.startTimestamp, atividade.endTimestamp] = getTimestamps(Math.floor(video.atual), Math.floor(video.duracao))
+        /* o tempo pode ter chegado do player alguns segundos atrás: soma o que passou desde então */
+        const atual = Math.min(video.duracao, video.atual + (Date.now() - video.quando) / 1000)
+        ;[atividade.startTimestamp, atividade.endTimestamp] = getTimestamps(Math.floor(atual), Math.floor(video.duracao))
       }
     }
   }
