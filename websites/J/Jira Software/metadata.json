@@ -5,6 +5,12 @@
     "name": "isladot",
     "id": "385895205406244865"
   },
+  "contributors": [
+    {
+      "name": "OI1ver",
+      "id": "712601013676408894"
+    }
+  ],
   "service": "Jira Software",
   "description": {
     "en": "Jira helps teams plan, track, and manage work. This activity supports Jira Cloud."
