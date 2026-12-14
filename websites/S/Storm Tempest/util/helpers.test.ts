@@ -3,7 +3,7 @@ import { countLibraryItems } from '../pages/browsing.js'
 import { getPomodoroState } from '../pages/pomodoro.js'
 import { extractChapter, parseCount } from '../pages/reader.js'
 import { getSectionState } from '../pages/section.js'
-import { extractEpisode, getChannelLogo, stripEpisode } from '../pages/watch.js'
+import { extractEpisode, getChannelLogo, getEpisode, stripEpisode } from '../pages/watch.js'
 import { distinctParts } from './activity.js'
 import { latinDigits, prettify, safeDecode, safely, titleName } from './dom.js'
 
@@ -18,6 +18,19 @@ describe('numbers in any language', () => {
     expect(extractEpisode('الحلقة ٥')).toBe('5')
     expect(extractEpisode('S1E7')).toBe('7')
     expect(extractEpisode('Series')).toBeUndefined()
+  })
+
+  it('ignores empty or invalid episode query values', () => {
+    vi.stubGlobal('document', {
+      location: {
+        pathname: '/anisto/watch/test/show',
+        search: '?ep=&episode=3',
+      },
+      title: 'Storm Tempest',
+      querySelector: () => null,
+    })
+
+    expect(getEpisode()).toBe('3')
   })
 
   it('reads chapters', () => {
