@@ -10,7 +10,7 @@
     "en": "Watch free movies and TV shows on Cinejoy."
   },
   "url": "cinejoy.pk",
-  "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*cinejoy[.](to|pk)[/]",
+  "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*cinejoy[.]pk[/]",
   "version": "1.0.3",
   "logo": "https://cdn.rcd.gg/PreMiD/websites/C/Cinejoy/assets/logo.png",
   "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/C/Cinejoy/assets/thumbnail.jpeg",
