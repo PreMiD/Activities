@@ -151,7 +151,7 @@ async function getSettings(): Promise<Settings> {
     showTimestamps,
   ] = await Promise.all([
     presence.getSetting<string>('lang').catch(() => detectLanguage()),
-    presence.getSetting<boolean>('privacy').catch(() => false),
+    presence.getSetting<boolean>('privacy').catch(() => settingsCache?.privacy ?? false),
     presence.getSetting<boolean>('showCover').catch(() => true),
     presence.getSetting<boolean>('showBrowsingStatus').catch(() => true),
     presence.getSetting<boolean>('showSmallImages').catch(() => true),
@@ -1385,6 +1385,7 @@ async function buildBrowsingPresence(
 /* -------------------------------------------------------------------------- */
 
 let lastSignature = ''
+let updateRun = 0
 
 /**
  * PreMiD asks for new data on navigation only. A play or a pause inside the
@@ -1433,18 +1434,27 @@ function signatureOf(data: PresenceData): string {
 }
 
 async function updatePresence() {
+  // A slow update must not overwrite a newer one: keep only the latest run.
+  const run = ++updateRun
   await getResolvedStrings()
   const settings = await getSettings()
   const messages = messagesFor(settings.lang)
+  if (run !== updateRun) {
+    return
+  }
 
   harvest()
   watchPlaybackEvents()
 
   const contentId = contentIdFromPath(WATCH_PATH)
   const mediaElement = currentMediaElement()
-  apiWatchInfo = contentId
+  const watchInfo = contentId
     ? await fetchWatchInfo(contentId)
     : null
+  if (run !== updateRun) {
+    return
+  }
+  apiWatchInfo = watchInfo
 
   let presenceData: PresenceData | null = null
 
@@ -1455,6 +1465,10 @@ async function updatePresence() {
 
   if (!presenceData) {
     presenceData = await buildBrowsingPresence(settings, messages)
+  }
+
+  if (run !== updateRun) {
+    return
   }
 
   if (!presenceData) {
