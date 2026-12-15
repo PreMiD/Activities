@@ -181,7 +181,9 @@ function getPageData(
 
         case 'category': {
           const categoryName = document.querySelector('h1')?.textContent?.trim()
-            || (pageDetail ? formatText(pageDetail) : 'Category')
+            || (pageDetail
+              ? formatText(pageDetail)
+              : 'Category')
           const categoryImg = document.querySelector<HTMLMetaElement>('meta[property="og:image"]')?.content?.trim()
             || document.querySelector<HTMLImageElement>('img[src*="subcategories"]')?.src
 
@@ -220,7 +222,9 @@ function getPageData(
           const query = document.querySelector<HTMLInputElement>('input[type="search"], [data-testid="search-input"]')?.value?.trim()
           return {
             details: 'Searching on Kick...',
-            state: query ? `Searching: ${query}` : undefined,
+            state: query
+              ? `Searching: ${query}`
+              : undefined,
             smallImageKey: Assets.Search,
             smallImageText: 'Searching',
           }
@@ -229,7 +233,9 @@ function getPageData(
         case 'transactions': {
           return {
             details: `Viewing ${formatText(page)}...`,
-            state: pageDetail ? formatText(pageDetail) : undefined,
+            state: pageDetail
+              ? formatText(pageDetail)
+              : undefined,
           }
         }
 
@@ -265,15 +271,21 @@ function getPageData(
 
           if (isMedia) {
             const details = livestreamTitle || (isClip ? 'Watching Clip' : 'Watching Stream VOD')
-            const state = category ? `${streamer} • ${category}` : streamer
+            const state = category
+              ? `${streamer} • ${category}`
+              : streamer
 
             return {
               details,
               state,
               largeImageKey: avatar || ActivityAssets.Logo,
               largeImageText: streamer,
-              smallImageKey: videoEl ? (videoEl.paused ? Assets.Pause : Assets.Play) : undefined,
-              smallImageText: videoEl ? (videoEl.paused ? 'Paused' : 'Playing') : undefined,
+              smallImageKey: videoEl
+                ? (videoEl.paused ? Assets.Pause : Assets.Play)
+                : undefined,
+              smallImageText: videoEl
+                ? (videoEl.paused ? 'Paused' : 'Playing')
+                : undefined,
               buttons: [
                 {
                   label: isClip ? 'Watch Clip' : 'Watch Stream VOD',
@@ -287,7 +299,9 @@ function getPageData(
           const isLive = isChannelLive(videoEl)
           if (isLive) {
             const details = livestreamTitle || 'Live Stream'
-            const state = category ? `Watching: ${streamer} • ${category}` : `Watching: ${streamer}`
+            const state = category
+              ? `Watching: ${streamer} • ${category}`
+              : `Watching: ${streamer}`
 
             return {
               details,
@@ -360,7 +374,9 @@ function getStreamerName(page?: string): string | undefined {
     || document.querySelector('.stream-username, #channel-username')?.textContent?.trim()
     || document.querySelector<HTMLMetaElement>('meta[property="og:image:alt"]')?.content?.trim()
     || document.querySelector<HTMLMetaElement>('meta[name="twitter:image:alt"]')?.content?.trim()
-    || (page ? formatText(page) : undefined)
+    || (page
+      ? formatText(page)
+      : undefined)
   )
 }
 
@@ -374,8 +390,14 @@ function getStreamerAvatar(): string | undefined {
 }
 
 function getLivestreamTitle(): string | undefined {
-  const elTitle = document.querySelector('[data-testid="livestream-title"]')?.textContent?.trim()
-    || document.querySelector('h2[data-testid="livestream-title"]')?.textContent?.trim()
+  const titleElement = document.querySelector<HTMLElement>('[data-testid="livestream-title"]')
+  const explicitTitle = titleElement?.title.trim()
+  if (explicitTitle)
+    return explicitTitle
+
+  const titleContent = titleElement?.cloneNode(true) as HTMLElement | undefined
+  titleContent?.querySelectorAll('button').forEach(button => button.remove())
+  const elTitle = titleContent?.textContent?.trim()
   if (elTitle)
     return elTitle
 
@@ -422,7 +444,9 @@ function isChannelLive(videoEl: HTMLVideoElement | null): boolean {
 function truncate(text: string | undefined, maxLength = 128): string | undefined {
   if (!text)
     return undefined
-  return text.length > maxLength ? `${text.slice(0, maxLength - 3)}...` : text
+  return text.length > maxLength
+    ? `${text.slice(0, maxLength - 3)}...`
+    : text
 }
 
 function formatText(text: string) {
