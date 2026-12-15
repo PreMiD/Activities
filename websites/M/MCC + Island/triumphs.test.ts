@@ -38,7 +38,7 @@ describe('mcc triumphs activity state', () => {
       name: 'MCC Triumphs',
       details: 'Looking at player triumphs',
       state: '4CVIT · Card 3/26',
-      smallImageKey: 'https://mc-heads.net/avatar/4CVIT/512.png',
+      smallImageKey: 'https://cdn.rcd.gg/PreMiD/websites/M/MCC%20%2B%20Island/assets/20.png',
       smallImageText: '4CVIT',
       buttons: [
         { label: 'View Player Triumphs', url: 'https://triumphs.mcc.live/4CVIT' },
@@ -90,7 +90,7 @@ describe('mcc triumphs activity state', () => {
   it('uses the verified profile name for the head image', () => {
     mockPage({ path: '/Player_Name', title: 'Player_Name | MCC Triumphs' })
 
-    expect(getTriumphsData(false, false).smallImageKey).toBe('https://mc-heads.net/avatar/Player_Name/512.png')
+    expect(getTriumphsData(false, false).smallImageKey).toBe('https://cdn.rcd.gg/PreMiD/websites/M/MCC%20%2B%20Island/assets/21.png')
   })
 
   it('only enables buttons for a specific profile when the setting is on', () => {
