@@ -303,25 +303,24 @@ function rememberMedia(contentId: string | null, patch: Partial<MediaInfo>) {
   const store = loadStore()
   const current = store[contentId] ?? { posterRank: -1, updatedAt: 0 }
 
-  // A poster beats a wide still or a backdrop, never the opposite.
-  const posterRank = patch.posterRank ?? -1
-  const poster = posterRank >= current.posterRank
-    ? patch.poster
-    : undefined
+  // A poster beats a wide still or a backdrop, never the opposite. The URL and
+  // its rank move together, so a rejected candidate cannot replace the image.
+  const { poster: candidate, posterRank: candidateRank, ...rest } = patch
+  const rank = candidateRank ?? -1
+  const keepCandidate = candidate != null && rank >= current.posterRank
 
   store[contentId] = {
     ...current,
-    ...patch,
-    ...(patch.title && isServerName(patch.title)
+    ...rest,
+    ...(rest.title && isServerName(rest.title)
       ? { title: undefined }
       : {}),
-    ...(patch.seriesTitle && isServerName(patch.seriesTitle)
+    ...(rest.seriesTitle && isServerName(rest.seriesTitle)
       ? { seriesTitle: undefined }
       : {}),
-    ...(poster
-      ? { poster }
+    ...(keepCandidate && candidate
+      ? { poster: candidate, posterRank: rank }
       : {}),
-    posterRank: poster ? posterRank : current.posterRank,
     updatedAt: Date.now(),
   }
   storeDirty = true
@@ -500,15 +499,17 @@ function pageTitle(): string | null {
 }
 
 const playbackSamples = new Map<string, { time: number, at: number }>()
+const pauseTimes = new WeakMap<HTMLMediaElement, number>()
 
-// The last play or pause of any element on the page. Some players pause one
-// element while another one starts, so the newest event is the true state.
-let lastPlaybackEvent: boolean | null = null
+/** Remember when this element paused, so old progress cannot undo it. */
+function notePause(element: HTMLMediaElement) {
+  if (element.dataset.siloPresencePause) {
+    return
+  }
 
-for (const type of ['play', 'pause'] as const) {
-  document.addEventListener(type, () => {
-    lastPlaybackEvent = type === 'play'
-  }, true)
+  element.dataset.siloPresencePause = '1'
+  element.addEventListener('pause', () => pauseTimes.set(element, Date.now()))
+  element.addEventListener('play', () => pauseTimes.delete(element))
 }
 
 /**
@@ -516,6 +517,8 @@ for (const type of ['play', 'pause'] as const) {
  * change, a background handoff or a seek. Real progress wins over the flag.
  */
 function playbackIsPaused(element: HTMLMediaElement, key: string | null): boolean {
+  notePause(element)
+
   if (!element.paused) {
     if (key) {
       playbackSamples.set(key, {
@@ -534,15 +537,15 @@ function playbackIsPaused(element: HTMLMediaElement, key: string | null): boolea
   const previous = playbackSamples.get(key)
   playbackSamples.set(key, { time: element.currentTime, at: now })
 
+  // Progress only counts when it happened after the pause: a sample taken
+  // before the pause must not keep the timer running.
+  const pausedAt = pauseTimes.get(element)
   const advanced = previous
     && element.currentTime > previous.time + 0.3
     && now - previous.at < 5 * 60 * 1000
+    && (!pausedAt || previous.at > pausedAt)
 
-  if (advanced) {
-    return false
-  }
-
-  return lastPlaybackEvent !== true
+  return !advanced
 }
 
 function mediaArea(element: HTMLMediaElement): number {
@@ -828,13 +831,15 @@ async function siloAccessToken(): Promise<string | null> {
     return null
   }
 
-  apiRefresh = (async () => {
-    const refreshToken = readStorage(localStorage, REFRESH_TOKEN_KEY)
-    if (!refreshToken) {
-      apiFailedAt = Date.now()
-      return null
-    }
+  // Read the token before taking the slot: a missing token must not leave a
+  // resolved promise behind for the rest of the session.
+  const refreshToken = readStorage(localStorage, REFRESH_TOKEN_KEY)
+  if (!refreshToken) {
+    apiFailedAt = Date.now()
+    return null
+  }
 
+  apiRefresh = (async () => {
     try {
       const response = await fetch('/api/v2/auth/refresh', {
         method: 'POST',
@@ -1000,8 +1005,11 @@ async function fetchWatchInfo(contentId: string): Promise<ApiWatchInfo | null> {
     )
 
     if (!response.ok) {
+      // An authorization failure is not a missing title: do not cache it, so a
+      // new token can recover on the next update.
       if (response.status === 401 || response.status === 403) {
         apiAccessToken = null
+        return null
       }
       if (apiCache.size > 20) {
         apiCache.clear()
@@ -1129,22 +1137,32 @@ function readPlayerTimes(): { current: number, duration: number } | null {
   return fromText(document.body?.textContent?.slice(0, 6000))
 }
 
-let playerTimes: { current: number, duration: number, at: number } | null = null
+let playerTimes: {
+  current: number
+  duration: number
+  at: number
+  key: string | null
+} | null = null
 
 /** Position in seconds: the player clock first, then the media element. */
 function playbackPosition(
   mediaElement: HTMLMediaElement,
   paused: boolean,
+  contentId: string | null,
 ): number {
   const found = readPlayerTimes()
   if (found) {
     playerTimes = {
       ...found,
       at: Date.now(),
+      key: contentId,
     }
   }
 
-  const known = playerTimes
+  // The clock belongs to one title: another title must not reuse it.
+  const known = playerTimes?.key === contentId
+    ? playerTimes
+    : null
   if (known) {
     const drift = paused
       ? 0
@@ -1216,7 +1234,9 @@ function resolveDuration(
   }
 
   const fromText = readPlayerTimes()?.duration
-    ?? playerTimes?.duration
+    ?? (playerTimes?.key === contentId
+      ? playerTimes.duration
+      : null)
     ?? null
   if (fromText) {
     if (contentId) {
@@ -1250,12 +1270,13 @@ function applyPlaybackIcons(
       : resolvedStrings.play
   }
 
-  if (!settings.showMediaTimestamps || paused) {
+  // Privacy Mode hides the title, so it hides the position too.
+  if (!settings.showMediaTimestamps || paused || settings.privacy) {
     return
   }
 
   const now = Math.floor(Date.now() / 1000)
-  const currentTime = playbackPosition(mediaElement, paused)
+  const currentTime = playbackPosition(mediaElement, paused, contentId)
   presenceData.startTimestamp = now - Math.floor(currentTime)
 
   const duration = resolveDuration(mediaElement, contentId)
@@ -1365,14 +1386,17 @@ async function buildBrowsingPresence(
   const presenceData: PresenceData = {
     details: settings.privacy ? resolvedStrings.browsing : heading,
     largeImageKey: ActivityAssets.Logo,
-    startTimestamp: browsingTimestamp,
+  }
+
+  if (settings.showTimestamps) {
+    presenceData.startTimestamp = browsingTimestamp
   }
 
   if (!settings.privacy) {
     presenceData.state = browsingSection(path, messages)
   }
 
-  if (isSearch) {
+  if (isSearch && settings.showSmallImages) {
     presenceData.smallImageKey = Assets.Search
     presenceData.smallImageText = resolvedStrings.search
   }
@@ -1427,10 +1451,21 @@ function signatureOf(data: PresenceData): string {
   return [
     data.details,
     data.state,
+    data.largeImageKey,
     data.smallImageKey,
     round(data.startTimestamp),
     round(data.endTimestamp),
   ].join('|')
+}
+
+/** Do not let a slow request hold the card back. */
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T | null> {
+  return Promise.race([
+    promise,
+    new Promise<null>((resolve) => {
+      setTimeout(resolve, ms, null)
+    }),
+  ])
 }
 
 async function updatePresence() {
@@ -1446,10 +1481,18 @@ async function updatePresence() {
   harvest()
   watchPlaybackEvents()
 
+  // The official siloserver.org site is only marketing and docs.
+  if (isOfficialSite()) {
+    lastSignature = ''
+    presence.clearActivity()
+    return
+  }
+
   const contentId = contentIdFromPath(WATCH_PATH)
   const mediaElement = currentMediaElement()
+  // A slow request must not hold the card back: fall back to the page data.
   const watchInfo = contentId
-    ? await fetchWatchInfo(contentId)
+    ? await withTimeout(fetchWatchInfo(contentId), 5000)
     : null
   if (run !== updateRun) {
     return
@@ -1457,10 +1500,11 @@ async function updatePresence() {
   apiWatchInfo = watchInfo
 
   let presenceData: PresenceData | null = null
+  let isWatching = false
 
-  // The official siloserver.org site is only marketing and docs.
-  if (!isOfficialSite() && mediaElement && WATCH_PATH.test(document.location.pathname)) {
+  if (mediaElement && WATCH_PATH.test(document.location.pathname)) {
     presenceData = await buildPlaybackPresence(mediaElement, contentId, settings, messages)
+    isWatching = true
   }
 
   if (!presenceData) {
@@ -1472,16 +1516,18 @@ async function updatePresence() {
   }
 
   if (!presenceData) {
+    lastSignature = ''
     presence.clearActivity()
     return
   }
 
+  // Only a browsing card gets the browsing clock. A watching card must not
+  // show time spent on the page.
   if (
-    settings.showTimestamps
+    !isWatching
+    && settings.showTimestamps
     && !presenceData.startTimestamp
     && !presenceData.endTimestamp
-    && presenceData.smallImageKey !== Assets.Play
-    && presenceData.smallImageKey !== Assets.Pause
   ) {
     presenceData.startTimestamp = browsingTimestamp
   }
