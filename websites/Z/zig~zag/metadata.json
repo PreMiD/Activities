@@ -18,7 +18,7 @@
     "zig-zag.fm"
   ],
   "regExp": "^https?[:][/][/](www[.])?zig-zag[.]fm[/]",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "logo": "https://cdn.rcd.gg/PreMiD/websites/Z/zig~zag/assets/logo.png",
   "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/Z/zig~zag/assets/thumbnail.png",
   "color": "#FFFFFF",
@@ -56,6 +56,16 @@
       "title": "Show buttons",
       "icon": "fas fa-link",
       "value": true
+    },
+    {
+      "id": "memberList",
+      "title": "Member list shows",
+      "icon": "fas fa-list",
+      "value": 0,
+      "values": [
+        "zig~zag",
+        "Song title"
+      ]
     }
   ]
 }

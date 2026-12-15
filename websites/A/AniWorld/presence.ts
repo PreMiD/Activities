@@ -35,8 +35,14 @@ interface IFrameVideoData {
 interface PageInfo {
   details: string
   state?: string
+  largeImageKey?: string | HTMLImageElement
   smallImageKey?: Assets
   smallImageText?: string
+}
+
+interface AccountInfo {
+  name: string
+  avatar: HTMLImageElement
 }
 
 async function getStrings() {
@@ -95,6 +101,11 @@ function getStaticPages(strings: Strings): Record<string, PageInfo> {
     '/beliebte-animes': {
       details: strings.popular,
     },
+    '/anleitung': {
+      details: strings.guide,
+      smallImageKey: Assets.Reading,
+      smallImageText: strings.guide,
+    },
     '/support/anleitung': {
       details: strings.guide,
       smallImageKey: Assets.Reading,
@@ -124,6 +135,11 @@ function getStaticPages(strings: Strings): Record<string, PageInfo> {
       details: strings.new,
       smallImageKey: Assets.Search,
       smallImageText: strings.new,
+    },
+    '/nutzungsbedingungen': {
+      details: strings.terms,
+      smallImageKey: Assets.Reading,
+      smallImageText: strings.terms,
     },
     '/support/regeln': {
       details: strings.terms,
@@ -185,6 +201,11 @@ function getStaticPages(strings: Strings): Record<string, PageInfo> {
       smallImageKey: Assets.Reading,
       smallImageText: strings.settings,
     },
+    '/faqs': {
+      details: strings.faq,
+      smallImageKey: Assets.Question,
+      smallImageText: strings.faq,
+    },
     '/support/fragen': {
       details: strings.faq,
       smallImageKey: Assets.Question,
@@ -211,18 +232,19 @@ function getStaticPages(strings: Strings): Record<string, PageInfo> {
 //* Checked before the static list so that /support/frage/<slug> is not
 //* swallowed by the /support entry.
 function getDynamicPage(pathname: string, strings: Strings): PageInfo | undefined {
-  const profile = pathname.match(/^\/user\/profil\/([^/]+)/)?.[1]
+  const profile = pathname.match(/^\/user\/(?:profil\/)?([^/]+)/)?.[1]
   if (profile) {
     return {
       details: strings.profile,
       //* "general.viewProfile" ends with a colon and expects the name next to it.
-      state: document.querySelector('h1')?.textContent?.trim() || decodeURIComponent(profile),
+      state: document.querySelector('.pf2-name, h1')?.textContent?.trim() || decodeURIComponent(profile),
+      largeImageKey: getLoadedImage('.pf2-avatar img'),
       smallImageKey: Assets.Reading,
       smallImageText: strings.profile,
     }
   }
 
-  const letter = pathname.match(/^\/katalog\/([^/]+)/)?.[1]
+  const letter = pathname.match(/^\/(?:katalog|genre)\/([^/]+)/)?.[1]
   if (letter) {
     return {
       details: strings.catalog,
@@ -234,7 +256,7 @@ function getDynamicPage(pathname: string, strings: Strings): PageInfo | undefine
     }
   }
 
-  if (/^\/support\/frage\//.test(pathname)) {
+  if (/^\/(?:support\/frage|faqs)\/[^/]/.test(pathname)) {
     return {
       details: strings.supportQuestion,
       smallImageKey: Assets.Question,
@@ -242,8 +264,9 @@ function getDynamicPage(pathname: string, strings: Strings): PageInfo | undefine
     }
   }
 
-  if (pathname === '/search') {
-    const query = document.querySelector<HTMLInputElement>('#search')?.value.trim()
+  if (pathname === '/search' || pathname === '/suche') {
+    const query = new URLSearchParams(document.location.search).get('q')?.trim()
+      || document.querySelector<HTMLInputElement>('#search, input[name="q"]')?.value.trim()
     const info: PageInfo = {
       details: query ? strings.searchQuery : strings.searchLoading,
       smallImageKey: Assets.Search,
@@ -257,6 +280,58 @@ function getDynamicPage(pathname: string, strings: Strings): PageInfo | undefine
   }
 
   return undefined
+}
+
+//* PreMiD uploads image elements itself, which is the only way to get images
+//* hosted on aniworld.to into Discord.
+function getLoadedImage(selector: string, root: ParentNode = document): HTMLImageElement | undefined {
+  const image = root.querySelector<HTMLImageElement>(selector)
+  return image?.complete && image.naturalWidth > 0
+    ? image
+    : undefined
+}
+
+let accountAvatar: HTMLImageElement | undefined
+
+//* The navbar only ships 32/40px thumbnails, and the mobile menu one is lazy and
+//* never loads on desktop, so load the 96px variant ourselves.
+function getAccountAvatar(): HTMLImageElement | undefined {
+  const source = document.querySelector<HTMLImageElement>('nav img[src*="/media/images/profile/"]')?.getAttribute('src')
+  if (!source)
+    return undefined
+
+  const url = new URL(source, document.location.origin)
+  url.pathname = url.pathname.replace(/\/avatar-(?:2x-)?\d+\//, '/avatar-2x-96/')
+  url.searchParams.set('format', 'jpg')
+
+  if (accountAvatar?.src !== url.href) {
+    accountAvatar = new Image()
+    accountAvatar.src = url.href
+  }
+
+  if (accountAvatar.complete && accountAvatar.naturalWidth > 0)
+    return accountAvatar
+
+  //* Drop a failed request so the next update retries it, and fall back to a
+  //* navbar thumbnail that already loaded.
+  if (accountAvatar.complete)
+    accountAvatar = undefined
+
+  return getLoadedImage('nav img[src*="/media/images/profile/"]')
+}
+
+function getAccount(): AccountInfo | undefined {
+  const avatar = getAccountAvatar()
+  if (!avatar)
+    return undefined
+
+  const slug = document.querySelector('nav a[href^="/user/"]')?.getAttribute('href')?.split('/')[2]
+  const name = document.querySelector('.mnav-me-name')?.textContent?.trim()
+    || decodeURIComponent(slug ?? '')
+  if (!name)
+    return undefined
+
+  return { name, avatar }
 }
 
 //* Sub pages such as /account/support/new are only listed by their base path.
@@ -325,6 +400,11 @@ async function getCover(animeData: AnimeData, mode: CoverMode): Promise<string> 
 }
 
 function getEpisodeTitle(): string | undefined {
+  const main = document.querySelector('.episode-title__main')?.textContent?.trim()
+  if (main)
+    return main
+
+  //* Markup before the redesign.
   const heading = document.querySelector('h2')
   if (!heading)
     return undefined
@@ -388,6 +468,7 @@ presence.on('UpdateData', async () => {
     lang,
     privacyMode,
     showTitleAsPresence,
+    showAccount,
     coverMode,
     detailsFormat,
     stateFormat,
@@ -398,6 +479,7 @@ presence.on('UpdateData', async () => {
     presence.getSetting<string>('lang').catch(() => 'en'),
     presence.getSetting<boolean>('privacy'),
     presence.getSetting<boolean>('showTitleAsPresence'),
+    presence.getSetting<boolean>('showAccount'),
     presence.getSetting<number>('cover'),
     presence.getSetting<string>('detailsFormat'),
     presence.getSetting<string>('stateFormat'),
@@ -427,6 +509,14 @@ presence.on('UpdateData', async () => {
     return
   }
 
+  //* Replaces the status icon, so this stays opt-in.
+  const account = showAccount
+    ? getAccount()
+    : undefined
+  const setActivity = (data: PresenceData) => presence.setActivity(account
+    ? { ...data, smallImageKey: account.avatar, smallImageText: account.name }
+    : data)
+
   const statusDisplayType = displayType === DisplayType.Name
     ? StatusDisplayType.Name
     : displayType === DisplayType.State
@@ -441,7 +531,7 @@ presence.on('UpdateData', async () => {
     const largeImageKey = await getCover(animeData, coverMode)
 
     if (!isEpisode && !isMovie) {
-      await presence.setActivity({
+      await setActivity({
         type: ActivityType.Watching,
         name,
         details: name,
@@ -481,7 +571,7 @@ presence.on('UpdateData', async () => {
     const seriesButton = animeData.slug
       ? {
           label: strings.buttonWatchAnime,
-          url: `${document.location.origin}/anime/stream/${animeData.slug}`,
+          url: `${document.location.origin}/anime/${animeData.slug}`,
         }
       : undefined
 
@@ -508,7 +598,7 @@ presence.on('UpdateData', async () => {
     if (video && !paused && showTimestamp)
       [presenceData.startTimestamp, presenceData.endTimestamp] = getTimestamps(video.currentTime, video.duration)
 
-    await presence.setActivity(presenceData)
+    await setActivity(presenceData)
     return
   }
 
@@ -520,9 +610,9 @@ presence.on('UpdateData', async () => {
       smallImageText: strings.browsing,
     }
 
-  await presence.setActivity({
+  await setActivity({
     ...pageInfo,
-    largeImageKey: ActivityAssets.Logo,
+    largeImageKey: pageInfo.largeImageKey ?? ActivityAssets.Logo,
     startTimestamp: getBrowsingTimestamp(),
   })
 })

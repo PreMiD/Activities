@@ -5,15 +5,25 @@
     "name": "Striker",
     "id": "215509157837537280"
   },
+  "contributors": [
+    {
+      "name": "DreamyEmy",
+      "id": "548702833310957568"
+    }
+  ],
   "service": "KickAssAnime",
   "description": {
     "en": "KickAssAnime is a streaming website where you can watch TV Series, Movies & OVA in dubbed and subbed formats.",
     "ga": "Is suíomh Gréasáin sruthaithe é KickAssAnime inar féidir leat féachaint ar Shraith Teilifíse, ar Scannáin & OVA i bhformáidí a bhfuil dubáil agus fo-leagan orthu.",
     "nl": "KickAssAnime is een streamingwebsite waar u tv-series, films en OVA kunt bekijken in nagesynchroniseerde en ondertitelde vorm."
   },
-  "url": "kickassanime.ro",
-  "regExp": "^https?[:][/][/](([a-z0-9-]+[.])*kickassanime([.][a-z]+)+|kaas[.][a-z]+)[/]",
-  "version": "1.3.4",
+  "url": [
+    "kaa.lt",
+    "kaa.to",
+    "kaas.am"
+  ],
+  "regExp": "^https?[:][/][/](([a-z0-9-]+[.])*kickassanime([.][a-z]+)+|(www[.])?kaas?[.][a-z]+)[/]",
+  "version": "1.3.5",
   "logo": "https://cdn.rcd.gg/PreMiD/websites/K/KickAssAnime/assets/logo.png",
   "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/K/KickAssAnime/assets/thumbnail.png",
   "color": "#c7c95b",
@@ -24,7 +34,7 @@
     "movies"
   ],
   "iframe": true,
-  "iFrameRegExp": ".*",
+  "iFrameRegExp": "^https?[:][/][/]([a-z0-9-]+[.])*krussdomi[.]com[/]",
   "settings": [
     {
       "id": "lang",

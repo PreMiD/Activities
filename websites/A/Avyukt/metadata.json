@@ -7,18 +7,20 @@
   },
   "service": "Avyukt",
   "description": {
-    "en": "Avyukt's corner of the web: Dapple Music, a 38-tool Toolbox, and a personal site with writing and projects."
+    "en": "Avyukt's corner of the web: Dapple Music, a 38-tool Toolbox, Kinoo for movies, anime and series, and a personal site with writing and projects."
   },
   "url": [
     "vishaljadhav.me",
     "music.vishaljadhav.me",
     "toolbox.vishaljadhav.me",
-    "vishy.dino.icu"
+    "vishy.dino.icu",
+    "kino.foo.ng",
+    "kino.vishaljadhav.me"
   ],
-  "regExp": "^https?[:][/][/](([a-z0-9-]+[.])*vishaljadhav[.]me|vishy[.]dino[.]icu)[/]",
-  "version": "1.0.0",
-  "logo": "https://i.postimg.cc/zGHptPYD/image.png",
-  "thumbnail": "https://i.postimg.cc/FKQbPrx3/image.png",
+  "regExp": "^https?[:][/][/](([a-z0-9-]+[.])*vishaljadhav[.]me|vishy[.]dino[.]icu|kino[.]foo[.]ng)[/]",
+  "version": "1.1.1",
+  "logo": "https://cdn.rcd.gg/PreMiD/websites/A/Avyukt/assets/logo.png",
+  "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/A/Avyukt/assets/thumbnail.png",
   "color": "#0d0069",
   "category": "other",
   "tags": [
@@ -26,6 +28,10 @@
     "tools",
     "portfolio",
     "dapple",
-    "toolbox"
+    "toolbox",
+    "kinoo",
+    "movies",
+    "anime",
+    "series"
   ]
 }

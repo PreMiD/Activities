@@ -1,4 +1,4 @@
-import { ActivityType, Assets, getTimestamps } from 'premid'
+import { ActivityType, Assets, getTimestamps, StatusDisplayType } from 'premid'
 
 const presence = new Presence({
   clientId: '1570559752864268389', // the Discord application named "zig~zag"
@@ -25,6 +25,8 @@ interface BoatParty {
 const browsingTimestamp = Math.floor(Date.now() / 1000)
 let player: PlayerData | null = null
 let playerSeen = 0
+let stableStart = 0
+let stableEnd = 0
 
 let iframeVideoId = ''
 let iframeVideoIdAt = 0
@@ -117,8 +119,44 @@ function readBoatParty(): BoatParty | null {
     }
     faces = found
   }
+  // a big party doesn't fit on one line: zig~zag wraps the avatars onto more lines and / or shows "+N".
+  // So count every avatar in the list that holds the ones we found, not just the first line.
+  let count = faces.length
+  if (faces.length) {
+    const first = faces[0]
+    let list: HTMLElement | null = first ? first.parentElement : null
+    for (let i = 0; i < 4 && list; i++) {
+      const box: HTMLElement = list
+      if (faces.every(f => box.contains(f)))
+        break
+      list = list.parentElement
+    }
+    if (list) {
+      const all: Element[] = []
+      for (const el of list.querySelectorAll('img, [style*="background-image"], canvas, svg')) {
+        if (label.contains(el))
+          continue
+        const r = el.getBoundingClientRect()
+        if (r.width < 16 || r.height < 16 || r.width > 96)
+          continue
+        if (all.some((o) => {
+          const q = o.getBoundingClientRect()
+          return Math.abs(q.left - r.left) < 8 && Math.abs(q.top - r.top) < 8
+        })) {
+          continue
+        }
+        all.push(el)
+      }
+      if (all.length > faces.length)
+        faces = all
+      count = faces.length
+      const more = list.textContent?.match(/\+\s*(\d{1,3})\b/)
+      if (more)
+        count += Number(more[1])
+    }
+  }
   // just you aboard = solo sailing, not a party
-  if (faces.length < 2)
+  if (count < 2)
     return null
 
   const names = faces
@@ -127,7 +165,7 @@ function readBoatParty(): BoatParty | null {
 
   return {
     name: readPartyName(label, labelRect),
-    sailors: faces.length,
+    sailors: count,
     names,
   }
 }
@@ -192,11 +230,12 @@ function readPartyName(label: HTMLElement, labelRect: DOMRect): string {
 }
 
 presence.on('UpdateData', async () => {
-  const [showParty, showSailors, showTimestamp, showButtons] = await Promise.all([
+  const [showParty, showSailors, showTimestamp, showButtons, memberList] = await Promise.all([
     presence.getSetting<boolean>('showParty'),
     presence.getSetting<boolean>('showSailors'),
     presence.getSetting<boolean>('showTimestamp'),
     presence.getSetting<boolean>('showButtons'),
+    presence.getSetting<number>('memberList'),
   ])
 
   // nothing heard from the player for a while: no song (or the player frame isn't being read): show browsing
@@ -234,6 +273,10 @@ presence.on('UpdateData', async () => {
       ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`
       : ActivityAssets.Logo,
     largeImageText: 'zig~zag',
+    // what the member list shows next to your name: "zig~zag" or the song title
+    statusDisplayType: memberList === 1
+      ? StatusDisplayType.Details
+      : StatusDisplayType.Name,
   }
 
   if (showParty) {
@@ -259,7 +302,24 @@ presence.on('UpdateData', async () => {
     presenceData.smallImageText = 'Paused'
   }
   else if (showTimestamp) {
-    [presenceData.startTimestamp, presenceData.endTimestamp] = getTimestamps(player.currentTime, player.duration)
+    const [start, end] = getTimestamps(player.currentTime, player.duration)
+    // keep the same numbers unless the song really jumped (seek / new track): the player reports its time a little
+    // differently every second, and sending a "new" time every second makes Discord queue updates for up to a minute
+    // (seconds or milliseconds)
+    const slack = start > 1e11
+      ? 3000
+      : 3
+    if (Math.abs(start - stableStart) > slack || Math.abs(end - stableEnd) > slack) {
+      stableStart = start
+      stableEnd = end
+    }
+    presenceData.startTimestamp = stableStart
+    presenceData.endTimestamp = stableEnd
+  }
+  if (player.paused || !showTimestamp) {
+    // say so explicitly: leaving them out can keep the old song time on Discord
+    presenceData.startTimestamp = null
+    presenceData.endTimestamp = null
   }
 
   if (showButtons && /\/track~\d+/.test(document.location.pathname)) {
