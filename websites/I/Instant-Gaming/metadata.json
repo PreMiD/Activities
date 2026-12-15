@@ -20,9 +20,9 @@
   },
   "url": "www.instant-gaming.com",
   "regExp": "^https?[:][/][/](www[.])?instant-gaming[.]com[/]",
-  "version": "2.0.0",
-  "logo": "https://i.imgur.com/Gx3szKx.png",
-  "thumbnail": "https://i.imgur.com/HuaTKtj.png",
+  "version": "2.0.1",
+  "logo": "https://cdn.rcd.gg/PreMiD/websites/I/Instant-Gaming/assets/logo.png",
+  "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/I/Instant-Gaming/assets/thumbnail.png",
   "color": "#FF5400",
   "category": "games",
   "tags": [
