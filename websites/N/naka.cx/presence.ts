@@ -56,6 +56,45 @@ async function getStrings() {
     viewingProfile: 'general.viewProfile',
     season: 'general.season',
     episode: 'general.episode',
+    finished: 'naka.cx.finished',
+    movie: 'naka.cx.movie',
+    series: 'naka.cx.series',
+    movies: 'naka.cx.movies',
+    tvShows: 'naka.cx.tvShows',
+    catalog: 'naka.cx.catalog',
+    offlinePlayback: 'naka.cx.offlinePlayback',
+    reels: 'naka.cx.reels',
+    watchParty: 'naka.cx.watchParty',
+    buttonJoinWatchParty: 'naka.cx.buttonJoinWatchParty',
+    viewingTitle: 'naka.cx.viewingTitle',
+    playlist: 'naka.cx.playlist',
+    playlists: 'naka.cx.playlists',
+    watchlist: 'naka.cx.watchlist',
+    collection: 'naka.cx.collection',
+    viewingCollection: 'naka.cx.viewingCollection',
+    collections: 'naka.cx.collections',
+    memberProfile: 'naka.cx.memberProfile',
+    person: 'naka.cx.person',
+    theme: 'naka.cx.theme',
+    viewingTheme: 'naka.cx.viewingTheme',
+    adminPanel: 'naka.cx.adminPanel',
+    community: 'naka.cx.community',
+    settings: 'naka.cx.settings',
+    calendar: 'naka.cx.calendar',
+    orbs: 'naka.cx.orbs',
+    patchNotes: 'naka.cx.patchNotes',
+    profileSelect: 'naka.cx.profileSelect',
+    security: 'naka.cx.security',
+    subscription: 'naka.cx.subscription',
+    tvApp: 'naka.cx.tvApp',
+    downloads: 'naka.cx.downloads',
+    wishboard: 'naka.cx.wishboard',
+    newRequest: 'naka.cx.newRequest',
+    login: 'naka.cx.login',
+    register: 'naka.cx.register',
+    forgotPassword: 'naka.cx.forgotPassword',
+    resetPassword: 'naka.cx.resetPassword',
+    blocked: 'naka.cx.blocked',
   })
 }
 
@@ -196,7 +235,7 @@ function formatSeriesLabel(
   if (episode)
     return `${currentStrings.episode} ${episode}`
 
-  return 'Série'
+  return currentStrings.series
 }
 
 function applyVideoPlayback(
@@ -213,7 +252,7 @@ function applyVideoPlayback(
 
   if (video.ended) {
     presenceData.smallImageKey = Assets.Pause
-    presenceData.smallImageText = 'Terminé'
+    presenceData.smallImageText = currentStrings.finished
   }
   else if (video.paused) {
     presenceData.smallImageKey = Assets.Pause
@@ -271,7 +310,7 @@ function handlePlayerActivity(
   const contentTitle = params.get('title')?.trim()
   const overlayTitle = document.querySelector('.nk-title')?.textContent?.trim()
   const docTitle = getCleanDocumentTitle()
-  const title = truncate(contentTitle || overlayTitle || docTitle || 'Lecture')
+  const title = truncate(contentTitle || overlayTitle || docTitle || currentStrings.play)
 
   const badge = document.querySelector('.nk-ep-badge')?.textContent?.trim()
   const badgeMatch = badge?.match(/S(\d+)\s*E(\d+)/i)
@@ -308,7 +347,7 @@ function handlePlayerActivity(
     )
   }
   else {
-    presenceData.state = 'Film'
+    presenceData.state = currentStrings.movie
   }
 
   if (settings.showButtons) {
@@ -368,10 +407,10 @@ function handleSpecialPlaybackRoute(
   const overlayTitle = document.querySelector('.nk-title')?.textContent?.trim()
   const headingTitle = getHeadingTitle()
   const fallbackTitle = isOffline
-    ? 'Lecture hors ligne'
+    ? currentStrings.offlinePlayback
     : isReels
-      ? 'Reels'
-      : 'Séance'
+      ? currentStrings.reels
+      : currentStrings.watchParty
   const title = truncate(overlayTitle || headingTitle || fallbackTitle)
 
   const badge = document.querySelector('.nk-ep-badge')?.textContent?.trim()
@@ -379,11 +418,7 @@ function handleSpecialPlaybackRoute(
   const season = normalizeNumber(badgeMatch?.[1])
   const episode = normalizeNumber(badgeMatch?.[2])
 
-  let state = isOffline
-    ? 'Lecture hors ligne'
-    : isReels
-      ? 'Reels'
-      : 'Séance'
+  let state: string = fallbackTitle
   if (season || episode)
     state = formatSeriesLabel(season, episode, currentStrings)
 
@@ -404,7 +439,7 @@ function handleSpecialPlaybackRoute(
   if (settings.showButtons && pathname.startsWith('/seance/') && document.location.href.length <= MAX_BUTTON_URL_LENGTH) {
     presenceData.buttons = [
       {
-        label: 'Rejoindre la séance',
+        label: truncate(currentStrings.buttonJoinWatchParty, 32),
         url: document.location.href,
       },
     ]
@@ -436,11 +471,11 @@ function getPageActivity(
     const title = (yearIndex >= 0
       ? documentTitle.slice(0, yearIndex)
       : documentTitle).trim()
-    const typeLabel = isSeries ? 'Série' : 'Film'
+    const typeLabel = isSeries ? currentStrings.series : currentStrings.movie
     const image = getPageImage()
 
     const pageActivity: PageActivity = {
-      details: truncate(title || getHeadingTitle() || 'Consulte un contenu'),
+      details: truncate(title || getHeadingTitle() || currentStrings.viewingTitle),
       state: year
         ? `${typeLabel} · ${year}`
         : typeLabel,
@@ -483,7 +518,7 @@ function getPageActivity(
       details: playlistName
         ? `${currentStrings.viewingPlaylist} ${truncate(playlistName, 80)}`
         : currentStrings.browse,
-      state: 'Playlist',
+      state: currentStrings.playlist,
       buttons: document.location.href.length <= MAX_BUTTON_URL_LENGTH
         ? [
             {
@@ -495,22 +530,22 @@ function getPageActivity(
     }
   }
   if (pathname === '/watchlist/playlists')
-    return { details: currentStrings.browse, state: 'Playlists' }
+    return { details: currentStrings.browse, state: currentStrings.playlists }
   if (pathname === '/watchlist')
-    return { details: currentStrings.browse, state: 'Watchlist' }
+    return { details: currentStrings.browse, state: currentStrings.watchlist }
 
   if (pathname.startsWith('/collections/')) {
     const collectionName = getHeadingTitle()
     return {
       details: collectionName
-        ? `Collection : ${truncate(collectionName, 80)}`
+        ? `${currentStrings.viewingCollection} ${truncate(collectionName, 80)}`
         : currentStrings.browse,
-      state: 'Collection',
+      state: currentStrings.collection,
       image: getPageImage(),
     }
   }
   if (pathname === '/collections')
-    return { details: currentStrings.browse, state: 'Collections' }
+    return { details: currentStrings.browse, state: currentStrings.collections }
 
   if (pathname.startsWith('/membre/')) {
     const memberName = getHeadingTitle()
@@ -518,7 +553,7 @@ function getPageActivity(
       details: memberName
         ? `${currentStrings.viewingProfile} ${truncate(memberName, 80)}`
         : currentStrings.browse,
-      state: 'Profil d’un membre',
+      state: currentStrings.memberProfile,
       image: getPageImage(),
       buttons: document.location.href.length <= MAX_BUTTON_URL_LENGTH
         ? [
@@ -536,7 +571,7 @@ function getPageActivity(
       details: personName
         ? truncate(personName)
         : currentStrings.browse,
-      state: 'Fiche d’une personne',
+      state: currentStrings.person,
       image: getPageImage(),
     }
   }
@@ -544,19 +579,19 @@ function getPageActivity(
     const themeName = getHeadingTitle()
     return {
       details: themeName
-        ? `Thème : ${truncate(themeName, 80)}`
+        ? `${currentStrings.viewingTheme} ${truncate(themeName, 80)}`
         : currentStrings.browse,
-      state: 'Thème',
+      state: currentStrings.theme,
     }
   }
   if (pathname.startsWith('/seance/'))
-    return { details: currentStrings.browse, state: 'Séance' }
+    return { details: currentStrings.browse, state: currentStrings.watchParty }
   if (pathname.startsWith('/panel'))
-    return { details: currentStrings.browse, state: 'Panneau d’administration' }
+    return { details: currentStrings.browse, state: currentStrings.adminPanel }
   if (pathname.startsWith('/communaute/'))
-    return { details: currentStrings.browse, state: 'Communauté' }
+    return { details: currentStrings.browse, state: currentStrings.community }
   if (pathname.startsWith('/settings/'))
-    return { details: currentStrings.browse, state: 'Paramètres' }
+    return { details: currentStrings.browse, state: currentStrings.settings }
 
   const genre = params.get('genre')?.trim() || params.get('category')?.trim()
 
@@ -565,63 +600,63 @@ function getPageActivity(
       return {
         details: currentStrings.browse,
         state: genre
-          ? `Catalogue · ${truncate(genre, 60)}`
-          : 'Catalogue',
+          ? `${currentStrings.catalog} · ${truncate(genre, 60)}`
+          : currentStrings.catalog,
       }
     case '/films':
       return {
         details: currentStrings.browse,
         state: genre
-          ? `Films · ${truncate(genre, 60)}`
-          : 'Films',
+          ? `${currentStrings.movies} · ${truncate(genre, 60)}`
+          : currentStrings.movies,
       }
     case '/series':
       return {
         details: currentStrings.browse,
         state: genre
-          ? `Séries · ${truncate(genre, 60)}`
-          : 'Séries',
+          ? `${currentStrings.tvShows} · ${truncate(genre, 60)}`
+          : currentStrings.tvShows,
       }
     case '/calendar':
-      return { details: currentStrings.browse, state: 'Calendrier' }
+      return { details: currentStrings.browse, state: currentStrings.calendar }
     case '/communaute':
-      return { details: currentStrings.browse, state: 'Communauté' }
+      return { details: currentStrings.browse, state: currentStrings.community }
     case '/orbes':
-      return { details: currentStrings.browse, state: 'Orbes' }
+      return { details: currentStrings.browse, state: currentStrings.orbs }
     case '/patchnotes':
-      return { details: currentStrings.browse, state: 'Nouveautés' }
+      return { details: currentStrings.browse, state: currentStrings.patchNotes }
     case '/profiles':
-      return { details: currentStrings.browse, state: 'Choix du profil' }
+      return { details: currentStrings.browse, state: currentStrings.profileSelect }
     case '/settings':
-      return { details: currentStrings.browse, state: 'Paramètres' }
+      return { details: currentStrings.browse, state: currentStrings.settings }
     case '/security':
-      return { details: currentStrings.browse, state: 'Sécurité' }
+      return { details: currentStrings.browse, state: currentStrings.security }
     case '/abonnement':
-      return { details: currentStrings.browse, state: 'Abonnement' }
+      return { details: currentStrings.browse, state: currentStrings.subscription }
     case '/app-tv':
-      return { details: currentStrings.browse, state: 'Application TV' }
+      return { details: currentStrings.browse, state: currentStrings.tvApp }
     case '/telechargements':
-      return { details: currentStrings.browse, state: 'Téléchargements' }
+      return { details: currentStrings.browse, state: currentStrings.downloads }
     case '/offline-player':
-      return { details: currentStrings.browse, state: 'Lecture hors ligne' }
+      return { details: currentStrings.browse, state: currentStrings.offlinePlayback }
     case '/wishboard':
-      return { details: currentStrings.browse, state: 'Wishboard' }
+      return { details: currentStrings.browse, state: currentStrings.wishboard }
     case '/wishboard/new':
-      return { details: currentStrings.browse, state: 'Nouvelle demande' }
+      return { details: currentStrings.browse, state: currentStrings.newRequest }
     case '/reels':
-      return { details: currentStrings.browse, state: 'Reels' }
+      return { details: currentStrings.browse, state: currentStrings.reels }
     case '/login':
-      return { details: currentStrings.browse, state: 'Connexion' }
+      return { details: currentStrings.browse, state: currentStrings.login }
     case '/register':
-      return { details: currentStrings.browse, state: 'Inscription' }
+      return { details: currentStrings.browse, state: currentStrings.register }
     case '/forgot-password':
-      return { details: currentStrings.browse, state: 'Mot de passe oublié' }
+      return { details: currentStrings.browse, state: currentStrings.forgotPassword }
     case '/reset-password':
-      return { details: currentStrings.browse, state: 'Réinitialisation du mot de passe' }
+      return { details: currentStrings.browse, state: currentStrings.resetPassword }
     case '/blocked':
-      return { details: currentStrings.browse, state: 'Accès bloqué' }
+      return { details: currentStrings.browse, state: currentStrings.blocked }
     default:
-      return { details: currentStrings.browse, state: 'Navigation' }
+      return { details: currentStrings.browse }
   }
 }
 
