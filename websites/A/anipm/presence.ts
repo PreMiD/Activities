@@ -76,7 +76,9 @@ function cleanTitle(raw: string | null | undefined): string {
 }
 
 function getSeriesLink(): HTMLAnchorElement | undefined {
-  const currentPath = document.location.pathname.replace(/\/$/, '')
+  const currentPath = document.location.pathname
+    .replace(/\/episode-\d+\/?$/i, '')
+    .replace(/\/$/, '')
 
   return Array.from(
     document.querySelectorAll<HTMLAnchorElement>('a[href]'),
