@@ -7,7 +7,7 @@ const browsingTimestamp = Math.floor(Date.now() / 1000)
 
 presence.on('UpdateData', async () => {
   const presenceData: PresenceData = {
-    largeImageKey: 'https://raw.githubusercontent.com/OI1ver/Activities/737c2679ac229e46cdf39c56c5fc28529f45230a/teams-logo.png',
+    largeImageKey: 'https://cdn.rcd.gg/PreMiD/websites/M/Microsoft%20Teams/assets/logo.png',
     startTimestamp: browsingTimestamp,
   }
 
