@@ -65,6 +65,10 @@ function getThreadTitle(threadId: string): string {
   return `#${threadId}`
 }
 
+function isTabHidden(): boolean {
+  return document.hidden || document.visibilityState === 'hidden'
+}
+
 async function getStrings() {
   return presence.getStrings({
     browsing: 'general.browsing',
@@ -80,12 +84,8 @@ async function getStrings() {
 }
 
 presence.on('UpdateData', async () => {
-  const { href, pathname } = document.location
-
-  if (pathname !== currentPath) {
-    currentPath = pathname
-    browsingTimestamp = Math.floor(Date.now() / 1000)
-  }
+  if (isTabHidden())
+    return
 
   const [strings, privacy, showThreadTitle, showTimestamp, showButtons] = await Promise.all([
     getStrings(),
@@ -94,6 +94,16 @@ presence.on('UpdateData', async () => {
     presence.getSetting<boolean>('showTimestamp'),
     presence.getSetting<boolean>('showButtons'),
   ])
+
+  if (isTabHidden())
+    return
+
+  const { href, pathname } = document.location
+
+  if (pathname !== currentPath) {
+    currentPath = pathname
+    browsingTimestamp = Math.floor(Date.now() / 1000)
+  }
 
   const presenceData: PresenceData = {
     type: ActivityType.Watching,
@@ -121,7 +131,7 @@ presence.on('UpdateData', async () => {
 
       presenceData.details = showThreadTitle
         ? clampText(`/${board}/ — ${threadTitle}`)
-        : `${strings.readingThread} /${board}/`
+        : clampText(`${strings.readingThread} /${board}/`)
       presenceData.state = replyCount > 0
         ? `#${threadId} • ${replyCount}`
         : `#${threadId}`
@@ -129,7 +139,7 @@ presence.on('UpdateData', async () => {
       if (showButtons) {
         presenceData.buttons = [
           {
-            label: strings.buttonViewPage,
+            label: clampText(strings.buttonViewPage, 32),
             url: href,
           },
         ]
@@ -145,7 +155,7 @@ presence.on('UpdateData', async () => {
       presenceData.details = strings.viewACategory
     }
     else {
-      presenceData.details = `${strings.viewCategory} /${board}/`
+      presenceData.details = clampText(`${strings.viewCategory} /${board}/`)
       presenceData.state = strings.browsing
     }
   }
@@ -158,7 +168,7 @@ presence.on('UpdateData', async () => {
       presenceData.details = strings.viewACategory
     }
     else {
-      presenceData.details = `${strings.viewCategory} /${board}/`
+      presenceData.details = clampText(`${strings.viewCategory} /${board}/`)
       presenceData.state = page && page !== 'index'
         ? `${strings.page} ${page}`
         : strings.browsing
