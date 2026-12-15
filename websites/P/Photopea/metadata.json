@@ -13,9 +13,9 @@
   },
   "url": "www.photopea.com",
   "regExp": "^https?[:][/][/](www[.])?photopea[.]com[/]",
-  "version": "1.5.2",
+  "version": "1.5.3",
   "logo": "https://cdn.rcd.gg/PreMiD/websites/P/Photopea/assets/logo.png",
-  "thumbnail": "https://i.imgur.com/DFLXPkC.png",
+  "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/P/Photopea/assets/thumbnail.png",
   "color": "#42b3f5",
   "category": "other",
   "tags": [
