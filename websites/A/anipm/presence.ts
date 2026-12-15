@@ -69,8 +69,15 @@ function getMedia(): MediaState | undefined {
 }
 
 function getEpisode(): string | undefined {
-  const { pathname, search } = document.location
+  const headingEpisode = document
+    .querySelector('.ytw-title__n')
+    ?.textContent
+    ?.match(/^\s*(\d+)\s*\.?/)?.[1]
 
+  if (headingEpisode)
+    return headingEpisode
+
+  const { pathname, search } = document.location
   const fromPath = pathname.match(/\/episode-(\d+)/i)?.[1]
 
   if (fromPath)
