@@ -36,41 +36,8 @@ const nsfwBoards = new Set([
   'vape',
 ])
 
-const defaultStrings = {
-  browsing: 'Browsing...',
-  buttonViewPage: 'View Page',
-  page: 'Page',
-  readingAThread: 'Reading a thread',
-  readingThread: 'Reading thread:',
-  viewACategory: 'Viewing a category',
-  viewAPage: 'Viewing a page',
-  viewCategory: 'Viewing category:',
-  viewHome: 'Viewing home page',
-}
-
-type ActivityStrings = typeof defaultStrings
-
 let currentPath = document.location.pathname
 let browsingTimestamp = Math.floor(Date.now() / 1000)
-
-let cachedStrings: ActivityStrings = defaultStrings
-let oldLang = ''
-let lastAttemptedLang = ''
-let hasStrings = false
-let fetchingStrings = false
-let lastStringsAttempt = 0
-
-let initialized = false
-let refreshPromise: Promise<void> | null = null
-let lastSettingsFetch = 0
-
-const cachedSettings = {
-  lang: 'en',
-  privacy: false,
-  showButtons: true,
-  showThreadTitle: true,
-  showTimestamp: true,
-}
 
 function clampText(text: string, maxLength = 128): string {
   const cleaned = text.replace(/\s+/g, ' ').trim()
@@ -102,107 +69,32 @@ function isTabHidden(): boolean {
   return document.hidden || document.visibilityState === 'hidden'
 }
 
-async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T | null> {
-  let timer: ReturnType<typeof setTimeout> | undefined
-  try {
-    return await Promise.race([
-      promise.catch(() => null),
-      new Promise<null>((resolve) => {
-        timer = setTimeout(resolve, ms, null)
-      }),
-    ])
-  }
-  finally {
-    if (timer !== undefined)
-      clearTimeout(timer)
-  }
-}
-
-async function fetchStrings(targetLang: string) {
-  if (fetchingStrings)
-    return
-
-  fetchingStrings = true
-  lastAttemptedLang = targetLang
-  lastStringsAttempt = Date.now()
-  try {
-    const result = await withTimeout(
-      presence.getStrings({
-        browsing: 'general.browsing',
-        buttonViewPage: 'general.buttonViewPage',
-        page: 'general.page',
-        readingAThread: 'general.readingAThread',
-        readingThread: 'general.readingThread',
-        viewACategory: 'general.viewACategory',
-        viewAPage: 'general.viewAPage',
-        viewCategory: 'general.viewCategory',
-        viewHome: 'general.viewHome',
-      }),
-      2000,
-    )
-    if (result && typeof result.viewHome === 'string' && result.viewHome.length > 0 && !result.viewHome.startsWith('general.')) {
-      cachedStrings = {
-        browsing: result.browsing || defaultStrings.browsing,
-        buttonViewPage: result.buttonViewPage || defaultStrings.buttonViewPage,
-        page: result.page || defaultStrings.page,
-        readingAThread: result.readingAThread || defaultStrings.readingAThread,
-        readingThread: result.readingThread || defaultStrings.readingThread,
-        viewACategory: result.viewACategory || defaultStrings.viewACategory,
-        viewAPage: result.viewAPage || defaultStrings.viewAPage,
-        viewCategory: result.viewCategory || defaultStrings.viewCategory,
-        viewHome: result.viewHome || defaultStrings.viewHome,
-      }
-      oldLang = targetLang
-      hasStrings = true
-    }
-  }
-  finally {
-    fetchingStrings = false
-  }
-}
-
-async function refreshState(): Promise<void> {
-  if (refreshPromise)
-    return refreshPromise
-
-  refreshPromise = (async () => {
-    lastSettingsFetch = Date.now()
-    try {
-      const [lang, privacy, showThreadTitle, showTimestamp, showButtons] = await Promise.all([
-        withTimeout(presence.getSetting<string>('lang'), 1000),
-        withTimeout(presence.getSetting<boolean>('privacy'), 1000),
-        withTimeout(presence.getSetting<boolean>('showThreadTitle'), 1000),
-        withTimeout(presence.getSetting<boolean>('showTimestamp'), 1000),
-        withTimeout(presence.getSetting<boolean>('showButtons'), 1000),
-      ])
-
-      if (typeof lang === 'string' && lang.length > 0)
-        cachedSettings.lang = lang
-      if (typeof privacy === 'boolean')
-        cachedSettings.privacy = privacy
-      if (typeof showThreadTitle === 'boolean')
-        cachedSettings.showThreadTitle = showThreadTitle
-      if (typeof showTimestamp === 'boolean')
-        cachedSettings.showTimestamp = showTimestamp
-      if (typeof showButtons === 'boolean')
-        cachedSettings.showButtons = showButtons
-
-      const targetLang = cachedSettings.lang
-      const now = Date.now()
-      const needsFetch = oldLang !== targetLang || !hasStrings
-      const shouldTryNow = targetLang !== lastAttemptedLang || now - lastStringsAttempt > 30_000
-      if (needsFetch && shouldTryNow)
-        void fetchStrings(targetLang)
-    }
-    finally {
-      refreshPromise = null
-    }
-  })()
-
-  return refreshPromise
+async function getStrings() {
+  return presence.getStrings({
+    browsing: 'general.browsing',
+    buttonViewPage: 'general.buttonViewPage',
+    page: 'general.page',
+    readingAThread: 'general.readingAThread',
+    readingThread: 'general.readingThread',
+    viewACategory: 'general.viewACategory',
+    viewAPage: 'general.viewAPage',
+    viewCategory: 'general.viewCategory',
+    viewHome: 'general.viewHome',
+  })
 }
 
 presence.on('UpdateData', async () => {
+  if (isTabHidden())
+    return
+
+  const [strings, privacy, showThreadTitle, showTimestamp, showButtons] = await Promise.all([
+    getStrings(),
+    presence.getSetting<boolean>('privacy'),
+    presence.getSetting<boolean>('showThreadTitle'),
+    presence.getSetting<boolean>('showTimestamp'),
+    presence.getSetting<boolean>('showButtons'),
+  ])
+
   if (isTabHidden())
     return
 
@@ -212,20 +104,6 @@ presence.on('UpdateData', async () => {
     currentPath = pathname
     browsingTimestamp = Math.floor(Date.now() / 1000)
   }
-
-  if (!initialized) {
-    await refreshState()
-    initialized = true
-  }
-  else if (Date.now() - lastSettingsFetch > 2000) {
-    void refreshState()
-  }
-
-  if (isTabHidden())
-    return
-
-  const strings = cachedStrings
-  const { privacy, showThreadTitle, showTimestamp, showButtons } = cachedSettings
 
   const presenceData: PresenceData = {
     type: ActivityType.Watching,
