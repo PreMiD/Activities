@@ -2,26 +2,63 @@
   "$schema": "https://schemas.premid.app/metadata/1.17",
   "apiVersion": 1,
   "author": {
-    "name": "Dekirai",
-    "id": "601560798409654292"
+    "name": "Skully",
+    "id": "671037171611729920"
   },
+  "contributors": [
+    {
+      "name": "Dekirai",
+      "id": "601560798409654292"
+    }
+  ],
   "service": "Instant-Gaming",
   "description": {
     "de": "Instant-Gaming.com - Deine Lieblingsspiele für Steam, Origin, Battle.net, Uplay und Indie Games mit bis zu 70% Rabatt! Digitaler Download, Sofortige Lieferung, 24/7!",
     "en": "Instant-Gaming.com - All your favourites games for Steam, Origin, Battle.net, Uplay and Indie games up to 70% off! Digital games, Instant delivery 24/7!",
+    "fr": "Instant-Gaming.com - Tous vos jeux préférés pour Steam, Origin, Battle.net, Uplay et les jeux indépendants jusqu'à 70% de réduction ! Jeux numériques, livraison instantanée 24h/24 et 7j/7 !",
     "nl": "Instant-Gaming.com - Al je favoriete games voor Steam-, Origin-, Battle.net-, Uplay- en Indie-games tot 70% korting! Digitale games, directe levering 24/7!"
   },
   "url": "www.instant-gaming.com",
   "regExp": "^https?[:][/][/](www[.])?instant-gaming[.]com[/]",
-  "version": "1.2.2",
-  "logo": "https://cdn.rcd.gg/PreMiD/websites/I/Instant-Gaming/assets/logo.png",
-  "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/I/Instant-Gaming/assets/thumbnail.jpg",
-  "color": "#e37d00",
+  "version": "2.0.0",
+  "logo": "https://i.imgur.com/Gx3szKx.png",
+  "thumbnail": "https://i.imgur.com/HuaTKtj.png",
+  "color": "#FF5400",
   "category": "games",
   "tags": [
     "codes",
     "steam",
     "console",
     "games"
+  ],
+  "settings": [
+    {
+      "id": "lang",
+      "multiLanguage": true
+    },
+    {
+      "id": "privacy",
+      "title": "Privacy Mode",
+      "icon": "fad fa-user-secret",
+      "value": false
+    },
+    {
+      "id": "buttons",
+      "title": "Show Buttons",
+      "icon": "fad fa-compress-arrows-alt",
+      "value": true,
+      "if": {
+        "privacy": false
+      }
+    },
+    {
+      "id": "cover",
+      "title": "Show Covers & Avatars",
+      "icon": "fad fa-images",
+      "value": true,
+      "if": {
+        "privacy": false
+      }
+    }
   ]
 }
