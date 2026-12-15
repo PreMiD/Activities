@@ -14,6 +14,7 @@ enum ActivityAssets {
 }
 
 const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p/w500'
+const MAX_BUTTON_URL_LENGTH = 256
 
 interface PageActivity {
   details: string
@@ -159,7 +160,7 @@ function getMediaImage(
 
 function getPlayerButtonUrl(origin: string, params: URLSearchParams): string {
   const fullUrl = document.location.href
-  if (fullUrl.length <= 512)
+  if (fullUrl.length <= MAX_BUTTON_URL_LENGTH)
     return fullUrl
 
   const compact = new URLSearchParams()
@@ -176,7 +177,7 @@ function getPlayerButtonUrl(origin: string, params: URLSearchParams): string {
   }
 
   const compactUrl = `${origin}/player?${compact.toString()}`
-  return compactUrl.length <= 512
+  return compactUrl.length <= MAX_BUTTON_URL_LENGTH
     ? compactUrl
     : `${origin}/player`
 }
@@ -400,7 +401,7 @@ function handleSpecialPlaybackRoute(
     largeImageText: title,
   }
 
-  if (settings.showButtons && pathname.startsWith('/seance/') && document.location.href.length <= 512) {
+  if (settings.showButtons && pathname.startsWith('/seance/') && document.location.href.length <= MAX_BUTTON_URL_LENGTH) {
     presenceData.buttons = [
       {
         label: 'Rejoindre la séance',
@@ -422,7 +423,7 @@ function getPageActivity(
   const params = new URLSearchParams(document.location.search)
 
   if (pathname === '/')
-    return { details: 'Navigue sur Naka', state: currentStrings.viewHome }
+    return { details: currentStrings.browse, state: currentStrings.viewHome }
 
   if (pathname.startsWith('/content/')) {
     const [, , type] = pathname.split('/')
@@ -448,7 +449,7 @@ function getPageActivity(
       smallImageText: typeLabel,
     }
 
-    if (document.location.href.length <= 512) {
+    if (document.location.href.length <= MAX_BUTTON_URL_LENGTH) {
       pageActivity.buttons = [
         {
           label: truncate(isSeries ? currentStrings.viewSeries : currentStrings.viewMovie, 32),
@@ -481,9 +482,9 @@ function getPageActivity(
     return {
       details: playlistName
         ? `${currentStrings.viewingPlaylist} ${truncate(playlistName, 80)}`
-        : 'Navigue sur Naka',
+        : currentStrings.browse,
       state: 'Playlist',
-      buttons: document.location.href.length <= 512
+      buttons: document.location.href.length <= MAX_BUTTON_URL_LENGTH
         ? [
             {
               label: truncate(currentStrings.viewPlaylist, 32),
@@ -494,32 +495,32 @@ function getPageActivity(
     }
   }
   if (pathname === '/watchlist/playlists')
-    return { details: 'Navigue sur Naka', state: 'Playlists' }
+    return { details: currentStrings.browse, state: 'Playlists' }
   if (pathname === '/watchlist')
-    return { details: 'Navigue sur Naka', state: 'Watchlist' }
+    return { details: currentStrings.browse, state: 'Watchlist' }
 
   if (pathname.startsWith('/collections/')) {
     const collectionName = getHeadingTitle()
     return {
       details: collectionName
         ? `Collection : ${truncate(collectionName, 80)}`
-        : 'Navigue sur Naka',
+        : currentStrings.browse,
       state: 'Collection',
       image: getPageImage(),
     }
   }
   if (pathname === '/collections')
-    return { details: 'Navigue sur Naka', state: 'Collections' }
+    return { details: currentStrings.browse, state: 'Collections' }
 
   if (pathname.startsWith('/membre/')) {
     const memberName = getHeadingTitle()
     return {
       details: memberName
         ? `${currentStrings.viewingProfile} ${truncate(memberName, 80)}`
-        : 'Navigue sur Naka',
+        : currentStrings.browse,
       state: 'Profil d’un membre',
       image: getPageImage(),
-      buttons: document.location.href.length <= 512
+      buttons: document.location.href.length <= MAX_BUTTON_URL_LENGTH
         ? [
             {
               label: truncate(currentStrings.viewProfile, 32),
@@ -534,7 +535,7 @@ function getPageActivity(
     return {
       details: personName
         ? truncate(personName)
-        : 'Navigue sur Naka',
+        : currentStrings.browse,
       state: 'Fiche d’une personne',
       image: getPageImage(),
     }
@@ -544,83 +545,83 @@ function getPageActivity(
     return {
       details: themeName
         ? `Thème : ${truncate(themeName, 80)}`
-        : 'Navigue sur Naka',
+        : currentStrings.browse,
       state: 'Thème',
     }
   }
   if (pathname.startsWith('/seance/'))
-    return { details: 'Navigue sur Naka', state: 'Séance' }
+    return { details: currentStrings.browse, state: 'Séance' }
   if (pathname.startsWith('/panel'))
-    return { details: 'Navigue sur Naka', state: 'Panneau d’administration' }
+    return { details: currentStrings.browse, state: 'Panneau d’administration' }
   if (pathname.startsWith('/communaute/'))
-    return { details: 'Navigue sur Naka', state: 'Communauté' }
+    return { details: currentStrings.browse, state: 'Communauté' }
   if (pathname.startsWith('/settings/'))
-    return { details: 'Navigue sur Naka', state: 'Paramètres' }
+    return { details: currentStrings.browse, state: 'Paramètres' }
 
   const genre = params.get('genre')?.trim() || params.get('category')?.trim()
 
   switch (pathname) {
     case '/browse':
       return {
-        details: 'Navigue sur Naka',
+        details: currentStrings.browse,
         state: genre
           ? `Catalogue · ${truncate(genre, 60)}`
           : 'Catalogue',
       }
     case '/films':
       return {
-        details: 'Navigue sur Naka',
+        details: currentStrings.browse,
         state: genre
           ? `Films · ${truncate(genre, 60)}`
           : 'Films',
       }
     case '/series':
       return {
-        details: 'Navigue sur Naka',
+        details: currentStrings.browse,
         state: genre
           ? `Séries · ${truncate(genre, 60)}`
           : 'Séries',
       }
     case '/calendar':
-      return { details: 'Navigue sur Naka', state: 'Calendrier' }
+      return { details: currentStrings.browse, state: 'Calendrier' }
     case '/communaute':
-      return { details: 'Navigue sur Naka', state: 'Communauté' }
+      return { details: currentStrings.browse, state: 'Communauté' }
     case '/orbes':
-      return { details: 'Navigue sur Naka', state: 'Orbes' }
+      return { details: currentStrings.browse, state: 'Orbes' }
     case '/patchnotes':
-      return { details: 'Navigue sur Naka', state: 'Nouveautés' }
+      return { details: currentStrings.browse, state: 'Nouveautés' }
     case '/profiles':
-      return { details: 'Navigue sur Naka', state: 'Choix du profil' }
+      return { details: currentStrings.browse, state: 'Choix du profil' }
     case '/settings':
-      return { details: 'Navigue sur Naka', state: 'Paramètres' }
+      return { details: currentStrings.browse, state: 'Paramètres' }
     case '/security':
-      return { details: 'Navigue sur Naka', state: 'Sécurité' }
+      return { details: currentStrings.browse, state: 'Sécurité' }
     case '/abonnement':
-      return { details: 'Navigue sur Naka', state: 'Abonnement' }
+      return { details: currentStrings.browse, state: 'Abonnement' }
     case '/app-tv':
-      return { details: 'Navigue sur Naka', state: 'Application TV' }
+      return { details: currentStrings.browse, state: 'Application TV' }
     case '/telechargements':
-      return { details: 'Navigue sur Naka', state: 'Téléchargements' }
+      return { details: currentStrings.browse, state: 'Téléchargements' }
     case '/offline-player':
-      return { details: 'Navigue sur Naka', state: 'Lecture hors ligne' }
+      return { details: currentStrings.browse, state: 'Lecture hors ligne' }
     case '/wishboard':
-      return { details: 'Navigue sur Naka', state: 'Wishboard' }
+      return { details: currentStrings.browse, state: 'Wishboard' }
     case '/wishboard/new':
-      return { details: 'Navigue sur Naka', state: 'Nouvelle demande' }
+      return { details: currentStrings.browse, state: 'Nouvelle demande' }
     case '/reels':
-      return { details: 'Navigue sur Naka', state: 'Reels' }
+      return { details: currentStrings.browse, state: 'Reels' }
     case '/login':
-      return { details: 'Navigue sur Naka', state: 'Connexion' }
+      return { details: currentStrings.browse, state: 'Connexion' }
     case '/register':
-      return { details: 'Navigue sur Naka', state: 'Inscription' }
+      return { details: currentStrings.browse, state: 'Inscription' }
     case '/forgot-password':
-      return { details: 'Navigue sur Naka', state: 'Mot de passe oublié' }
+      return { details: currentStrings.browse, state: 'Mot de passe oublié' }
     case '/reset-password':
-      return { details: 'Navigue sur Naka', state: 'Réinitialisation du mot de passe' }
+      return { details: currentStrings.browse, state: 'Réinitialisation du mot de passe' }
     case '/blocked':
-      return { details: 'Navigue sur Naka', state: 'Accès bloqué' }
+      return { details: currentStrings.browse, state: 'Accès bloqué' }
     default:
-      return { details: 'Navigue sur Naka', state: 'Navigation' }
+      return { details: currentStrings.browse, state: 'Navigation' }
   }
 }
 
