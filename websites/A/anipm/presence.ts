@@ -15,7 +15,17 @@ interface MediaState {
   paused: boolean
 }
 
-let iframeMedia: (MediaState & { receivedAt: number }) | undefined
+let iframeMedia: (MediaState & {
+  receivedAt: number
+  episodeKey: string
+}) | undefined
+
+function getEpisodeKey(): string {
+  const { pathname, search } = document.location
+  const episodeParam = new URLSearchParams(search).get('ep')
+
+  return `${pathname.replace(/\/+$/, '')}|${episodeParam ?? ''}`
+}
 
 presence.on('iFrameData', (data: unknown) => {
   const media = (data as { media?: MediaState } | undefined)?.media
@@ -24,6 +34,7 @@ presence.on('iFrameData', (data: unknown) => {
     iframeMedia = {
       ...media,
       receivedAt: Date.now(),
+      episodeKey: getEpisodeKey(),
     }
   }
   else {
@@ -32,8 +43,17 @@ presence.on('iFrameData', (data: unknown) => {
 })
 
 function getMedia(): MediaState | undefined {
-  if (iframeMedia && Date.now() - iframeMedia.receivedAt < 10_000)
-    return iframeMedia
+  if (iframeMedia) {
+    if (iframeMedia.episodeKey !== getEpisodeKey()) {
+      iframeMedia = undefined
+    }
+    else if (Date.now() - iframeMedia.receivedAt < 10_000) {
+      return iframeMedia
+    }
+    else {
+      iframeMedia = undefined
+    }
+  }
 
   const video = document.querySelector<HTMLVideoElement>('video')
 
@@ -137,15 +157,22 @@ function getAudio(): string | undefined {
 }
 
 function getCover(): string | undefined {
-  const ogImage = document.querySelector<HTMLMetaElement>(
-    'meta[property="og:image"]',
-  )?.content
+  const cover = Array.from(
+    document.querySelectorAll<HTMLImageElement>('img[src*="/api/anime/cover"]'),
+  ).find((img) => {
+    try {
+      const url = new URL(img.currentSrc || img.src, document.location.origin)
 
-  const twitterImage = document.querySelector<HTMLMetaElement>(
-    'meta[name="twitter:image"]',
-  )?.content
+      return url.searchParams.get('w') === '430'
+        && img.complete
+        && img.naturalWidth > 0
+    }
+    catch {
+      return false
+    }
+  })
 
-  return ogImage || twitterImage || undefined
+  return cover?.currentSrc || cover?.src || undefined
 }
 
 function getSeriesUrl(): string | undefined {
@@ -166,7 +193,7 @@ presence.on('UpdateData', async () => {
   const episode = getEpisode()
   const audio = getAudio()
 
-  const onAnimePage = pathname.startsWith('/anime/')
+  const onAnimePage = /^\/(?:anime|ani)\//i.test(pathname)
 
   const presenceData: PresenceData = {
     type: ActivityType.Watching,
