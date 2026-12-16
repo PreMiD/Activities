@@ -1,7 +1,7 @@
 
-import { Assets, supports } from 'premid'
+import { ActivityType, Assets, supports } from 'premid'
 
-const ytifyLogo = 'https://iili.io/ouDkLHN.jpg'
+const ytifyLogo = 'https://i.imgur.com/GlQ4hNU.jpeg'
 
 const presence = new Presence({
   clientId: '1582567989658521691',
@@ -69,6 +69,9 @@ presence.on('UpdateData', async () => {
               updatedAt: Date.now(),
             }
           }
+          else {
+            delete w.__ytifyPremidPosition
+          }
 
           return original(state)
         }
@@ -106,6 +109,7 @@ presence.on('UpdateData', async () => {
       }
     })
 
+    const privacy = await presence.getSetting<boolean>('privacy')
     const hasTrack = Boolean(data.title)
     const playing = data.playbackState === 'playing'
     const validDuration = data.duration > 0
@@ -119,14 +123,17 @@ presence.on('UpdateData', async () => {
       sectionText = strings.library
     }
     else if (data.section === 'search') {
-      sectionText = `${strings.search}: ${data.query}`
+      sectionText = privacy
+        ? strings.searching
+        : `${strings.search}: ${data.query}`
     }
     else if (data.section === 'searching') {
       sectionText = strings.searching
     }
 
     const presenceData: PresenceData = {
-      name: hasTrack ? (data.artist || strings.unknownArtist) : 'ytify',
+      
+name: hasTrack ? (data.artist || strings.unknownArtist) : 'ytify',
       details: hasTrack ? data.title : sectionText,
       state: hasTrack
         ? (data.artist || strings.unknownArtist)
@@ -136,7 +143,7 @@ presence.on('UpdateData', async () => {
         ? (data.artwork || ytifyLogo)
         : ytifyLogo,
 
-      type: 2,
+      type: ActivityType.Listening,
 
       ...(hasTrack ? {
         smallImageKey: playing ? Assets.Play : Assets.Pause,

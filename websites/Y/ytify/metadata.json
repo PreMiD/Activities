@@ -1,4 +1,3 @@
-
 {
   "$schema": "https://schemas.premid.app/metadata/1.17",
   "apiVersion": 1,
@@ -13,8 +12,8 @@
   "url": "ytify.pp.ua",
   "regExp": "^https?[:][/][/]ytify[.]pp[.]ua[/]",
   "version": "1.0.0",
-  "logo": "https://iili.io/ouDkLHN.jpg",
-  "thumbnail": "https://iili.io/ouZuEc7.jpg",
+  "logo": "https://i.imgur.com/GlQ4hNU.jpeg",
+  "thumbnail": "https://i.imgur.com/fLJlkwG.jpeg",
   "color": "#000000",
   "category": "music",
   "tags": [
@@ -26,6 +25,12 @@
     {
       "id": "lang",
       "multiLanguage": true
+    },
+    {
+      "id": "privacy",
+      "title": "Hide search query",
+      "icon": "fas fa-user-secret",
+      "value": false
     }
   ]
 }
