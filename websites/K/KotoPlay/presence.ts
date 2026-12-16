@@ -22,7 +22,7 @@ const presence = new Presence({
 })
 
 enum ActivityAssets {
-  Logo = 'https://i.imgur.com/v30279A.png',
+  Logo = 'https://cdn.rcd.gg/PreMiD/websites/K/KotoPlay/assets/logo.png',
 }
 
 const VIDEO_TTL_MS = 12_000

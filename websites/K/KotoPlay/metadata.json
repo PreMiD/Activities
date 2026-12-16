@@ -17,9 +17,9 @@
     "kotoplay.tv"
   ],
   "regExp": "^https?[:][/][/](www[.])?kotoplay[.](to|tv)[/]",
-  "version": "1.0.0",
-  "logo": "https://i.imgur.com/v30279A.png",
-  "thumbnail": "https://i.imgur.com/kKVQqJl.jpeg",
+  "version": "1.0.1",
+  "logo": "https://cdn.rcd.gg/PreMiD/websites/K/KotoPlay/assets/logo.png",
+  "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/K/KotoPlay/assets/thumbnail.jpeg",
   "color": "#0f0f0f",
   "category": "anime",
   "tags": [
