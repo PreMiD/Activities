@@ -1,0 +1,31 @@
+
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "id": "1211178949137399829",
+    "name": "SandrixHD"
+  },
+  "service": "ytify",
+  "description": {
+    "en": "ytify is a free, open-source web app that streams audio from YouTube and YouTube Music without ads."
+  },
+  "url": "ytify.pp.ua",
+  "regExp": "^https?[:][/][/]ytify[.]pp[.]ua[/]",
+  "version": "1.0.0",
+  "logo": "https://iili.io/ouDkLHN.jpg",
+  "thumbnail": "https://iili.io/ouZuEc7.jpg",
+  "color": "#000000",
+  "category": "music",
+  "tags": [
+    "music",
+    "streaming",
+    "audio"
+  ],
+  "settings": [
+    {
+      "id": "lang",
+      "multiLanguage": true
+    }
+  ]
+}
