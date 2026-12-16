@@ -14,9 +14,9 @@
     "www.typegg.io"
   ],
   "regExp": "^https?[:][/][/](www[.])?typegg[.]io[/]",
-  "version": "1.0.0",
-  "logo": "https://files.catbox.moe/z0jkb0.png",
-  "thumbnail": "https://typegg.io/og-image.png",
+  "version": "1.0.1",
+  "logo": "https://cdn.rcd.gg/PreMiD/websites/T/TypeGG/assets/logo.png",
+  "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/T/TypeGG/assets/thumbnail.png",
   "color": "#00B3E4",
   "category": "games",
   "tags": [

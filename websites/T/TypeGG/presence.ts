@@ -4,7 +4,7 @@ const presence = new Presence({
   clientId: '1581311451262484612',
 })
 
-const LOGO = 'https://files.catbox.moe/z0jkb0.png'
+const LOGO = 'https://cdn.rcd.gg/PreMiD/websites/T/TypeGG/assets/logo.png'
 const browsingTimestamp = Math.floor(Date.now() / 1000)
 
 type Phase = 'waiting' | 'countdown' | 'racing' | 'finished'
