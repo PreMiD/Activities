@@ -1,0 +1,14 @@
+{
+  "octave.listening": {
+    "description": "Shown instead of the song title when privacy mode is enabled",
+    "message": "Listening to music"
+  },
+  "octave.viewArtist": {
+    "description": "Button label that opens the current artist page",
+    "message": "View artist"
+  },
+  "octave.live": {
+    "description": "Shown when the current stream is a live radio station",
+    "message": "Live"
+  }
+}
