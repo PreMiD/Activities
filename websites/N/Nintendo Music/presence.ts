@@ -147,15 +147,6 @@ const classicFormattingList: Record<string, string> = {
   'Piranha Plant Pipeline (Mario Kart Tour)': 'Tour Piranha Plant Pipeline',
 }
 
-const TRACK_ID_REGEX = /\/track\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i
-
-function findTrackLink(songName: string): HTMLAnchorElement | undefined {
-  return [
-    ...document.querySelectorAll<HTMLAnchorElement>('a[href*="/track/"]'),
-  ]
-    .find(link => link.textContent?.trim() === songName)
-}
-
 interface TrackLog {
   id?: unknown
   name?: unknown
@@ -187,23 +178,32 @@ function getPlayingTrackLog(songName: string, gameName: string): TrackLog | unde
   }
 }
 
+function findPlayingGameLink(gameName: string): string | undefined {
+  return [
+    ...document.querySelectorAll<HTMLAnchorElement>('a[href*="/game/"]'),
+  ]
+    .find((link) => {
+      const text = link.textContent?.trim() ?? ''
+      return text.includes(gameName) && !text.split(gameName).join('').trim()
+    })
+    ?.href
+}
+
 function getPlayingTrackInfo(songName: string, gameName: string): PlayingTrackInfo {
   const locale = getLocale()
   const country = locale.split('-')[1]
   const trackLog = getPlayingTrackLog(songName, gameName)
-  const trackId = typeof trackLog?.id === 'string'
-    ? trackLog.id
-    : findTrackLink(songName)?.href.match(TRACK_ID_REGEX)?.[1]
+  const trackId = trackLog?.id
   const gameId = trackLog?.game?.id
   const gameArt = trackLog?.game?.thumbnailURL
 
   return {
-    trackUrl: trackId
+    trackUrl: typeof trackId === 'string'
       ? `https://music.nintendo.com/shared/${locale}/${country}/tracks/${trackId}`
       : undefined,
     gameUrl: typeof gameId === 'string'
       ? `https://music.nintendo.com/${locale}/game/${gameId}/`
-      : undefined,
+      : findPlayingGameLink(gameName),
     gameArt: typeof gameArt === 'string'
       ? gameArt
       : undefined,
