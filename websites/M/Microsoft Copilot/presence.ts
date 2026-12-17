@@ -90,10 +90,12 @@ presence.on('UpdateData', async () => {
     if (isTalking) {
       presenceData.state = strings.aiResponding
       presenceData.smallImageKey = ActivityAssets.Talking
+      presenceData.smallImageText = strings.aiResponding
     }
     else if (isTyping) {
       presenceData.state = strings.thinkingOfPrompt
       presenceData.smallImageKey = Assets.Writing
+      presenceData.smallImageText = strings.thinkingOfPrompt
     }
     else {
       presenceData.state = strings.conversationStats
