@@ -56,12 +56,15 @@ presence.on('UpdateData', async () => {
     learning: 'microsoftcopilot.learning',
   })
 
+  // Seen on the live site (2026-12-17): the stop button is a type="button" labelled "生成を停止",
+  // and the input is a span.fai-EditorInput__input without id or data-testid
   const isTalking = document.querySelector(
-    'button[data-testid=stop-button], button[type=submit][aria-label="生成を停止する"]',
+    'button[aria-label^="生成を停止"], button[aria-label^="Stop"]',
   )
+  // The editor can hold invisible characters, so ignore zero-width ones and whitespace
   const isTyping = document.querySelector(
-    '#m365-chat-editor-target-element',
-  )?.textContent?.trim()
+    '.fai-EditorInput__input',
+  )?.textContent?.replace(/[\u200B-\u200D\uFEFF\s]/g, '')
 
   // Count only the user's own words, as the ChatGPT and DeepSeek activities do
   const userMessages = document.querySelectorAll('[data-testid="chatQuestion"]')
