@@ -156,9 +156,31 @@ function findTrackLink(songName: string): HTMLAnchorElement | undefined {
     .find(link => link.textContent?.trim() === songName)
 }
 
-function getTrackShareUrl(songName: string): string | undefined {
-  const trackLink = findTrackLink(songName)
-  const trackId = trackLink?.href.match(TRACK_ID_REGEX)?.[1]
+interface TrackLog {
+  id?: unknown
+  name?: unknown
+  game?: { name?: unknown }
+}
+
+function getTrackIdFromLogs(songName: string, gameName: string): string | undefined {
+  try {
+    const logs: unknown = JSON.parse(localStorage.getItem('znba_track_logs') ?? '[]')
+    if (!Array.isArray(logs))
+      return undefined
+    const matches = (logs as TrackLog[]).filter(log => log?.name === songName && typeof log.id === 'string')
+    const match = matches.find(log => log.game?.name === gameName) ?? matches[0]
+    return typeof match?.id === 'string'
+      ? match.id
+      : undefined
+  }
+  catch {
+    return undefined
+  }
+}
+
+function getTrackShareUrl(songName: string, gameName: string): string | undefined {
+  const trackId = getTrackIdFromLogs(songName, gameName)
+    ?? findTrackLink(songName)?.href.match(TRACK_ID_REGEX)?.[1]
   if (!trackId)
     return undefined
 
@@ -252,11 +274,7 @@ presence.on('UpdateData', async () => {
       }
     }
 
-    const trackShareUrl = getTrackShareUrl(songName)
-    if (trackShareUrl)
-      presenceData.detailsUrl = trackShareUrl
-    if (gameLink)
-      presenceData.stateUrl = gameLink
+    const trackShareUrl = getTrackShareUrl(songName, gameName)
     const largeImageLink = trackShareUrl ?? gameLink
     if (largeImageLink)
       presenceData.largeImageUrl = largeImageLink
