@@ -64,7 +64,7 @@ presence.on('UpdateData', async () => {
   // The editor can hold invisible characters, so ignore zero-width ones and whitespace
   const isTyping = document.querySelector(
     '.fai-EditorInput__input',
-  )?.textContent?.replace(/[\u200B-\u200D\uFEFF\s]/g, '')
+  )?.textContent?.replace(/[\u200B-\u200D\s]/g, '')
 
   // Count only the user's own words, as the ChatGPT and DeepSeek activities do
   const userMessages = document.querySelectorAll('[data-testid="chatQuestion"]')
