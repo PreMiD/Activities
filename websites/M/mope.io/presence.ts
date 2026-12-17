@@ -7,7 +7,7 @@ const presence = new Presence({
 const browsingTimestamp = Math.floor(Date.now() / 1000)
 
 enum ActivityAssets {
-  Logo = 'https://cdn.rcd.gg/PreMiD/websites/M/mope.io/assets/logo.png',
+  Logo = 'https://cdn.aptoide.com/imgs/a/4/b/a4bbd595810be21668acd5f2f0d77ef5_icon.png',
 }
 
 presence.on('UpdateData', () => {
@@ -35,8 +35,29 @@ presence.on('UpdateData', () => {
     const animalImage = document.querySelector<HTMLImageElement>(
       'img[src*="animals/"]',
     )
-    if (animalImage?.src)
-      presenceData.largeImageKey = animalImage.src
+
+    /*
+    animal image holds a value of assets/animals/biome/animal
+      - i'm going to be using this src text to get the biome, and the animal name
+      - I then am going to load the correct image using this mope.io endpoint: https://mope.io/assets/animals/biome/animal_name/body.webp
+
+    this is my work around of fetching the correct animal image, the original src image holds ABILITY photos, not photos of the current animal.
+    */
+
+    const contentsOfSrc = animalImage?.src.split('/')
+    const biome = contentsOfSrc?.at(5)
+    const animalName = contentsOfSrc?.at(6)
+
+    /*
+    checking if biome and name is fetched properly
+      - if the biome and animal name is not found, then safely use the mope.io logo as the image instead.
+    */
+    if (!biome || !animalName) {
+      presenceData.largeImageKey = ActivityAssets.Logo
+    }
+    else if (biome && animalName) {
+      presenceData.largeImageKey = `https://mope.io/assets/animals/${biome}/${animalName}/body.webp`
+    }
 
     const leaderboard = document.querySelector('#leaderboardContent')
 
