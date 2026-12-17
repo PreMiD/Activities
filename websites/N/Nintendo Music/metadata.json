@@ -41,13 +41,6 @@
       "description": "Show the song artwork as the large image."
     },
     {
-      "id": "showButtons",
-      "title": "Show Buttons",
-      "icon": "fas fa-link",
-      "value": true,
-      "description": "Show buttons to listen to the song and view its soundtrack on Nintendo Music."
-    },
-    {
       "id": "displayFormat",
       "title": "Display Format",
       "icon": "fas fa-paragraph",

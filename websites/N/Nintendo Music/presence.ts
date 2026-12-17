@@ -207,10 +207,9 @@ presence.on('UpdateData', async () => {
   const gameBoxArt = gameBoxArtImage?.src ?? NintendoMusicLogo
   const gameLink = gameBoxArtImage?.closest<HTMLAnchorElement>('a[href*="/game/"]')?.href
 
-  const [showTimestamps, showSongArt, showButtons, displayFormat, songDisplayFormat, marioKartTrackOrigin, classicFormattingMKW] = await Promise.all([
+  const [showTimestamps, showSongArt, displayFormat, songDisplayFormat, marioKartTrackOrigin, classicFormattingMKW] = await Promise.all([
     presence.getSetting<boolean>('showTimestamps'),
     presence.getSetting<boolean>('showSongArt'),
-    presence.getSetting<boolean>('showButtons'),
     presence.getSetting<number>('displayFormat'),
     presence.getSetting<number>('songDisplayFormat'),
     presence.getSetting<boolean>('marioKartTrackOrigin'),
@@ -253,20 +252,14 @@ presence.on('UpdateData', async () => {
       }
     }
 
-    if (showButtons) {
-      const trackShareUrl = getTrackShareUrl(songName)
-      const buttons: ButtonData[] = []
-      if (trackShareUrl)
-        buttons.push({ label: 'Listen on Nintendo Music', url: trackShareUrl })
-      if (gameLink)
-        buttons.push({ label: 'View Soundtrack', url: gameLink })
-      if (buttons.length)
-        presenceData.buttons = buttons.slice(0, 2) as [ButtonData, ButtonData?]
-
-      const largeImageLink = trackShareUrl ?? gameLink
-      if (largeImageLink)
-        presenceData.largeImageUrl = largeImageLink
-    }
+    const trackShareUrl = getTrackShareUrl(songName)
+    if (trackShareUrl)
+      presenceData.detailsUrl = trackShareUrl
+    if (gameLink)
+      presenceData.stateUrl = gameLink
+    const largeImageLink = trackShareUrl ?? gameLink
+    if (largeImageLink)
+      presenceData.largeImageUrl = largeImageLink
   }
   else if (pathname.includes('/search')) {
     presenceData.details = 'Searching...'
