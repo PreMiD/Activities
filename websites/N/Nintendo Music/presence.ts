@@ -159,37 +159,55 @@ function findTrackLink(songName: string): HTMLAnchorElement | undefined {
 interface TrackLog {
   id?: unknown
   name?: unknown
-  game?: { name?: unknown }
+  game?: { id?: unknown, name?: unknown, thumbnailURL?: unknown }
 }
 
-function getTrackIdFromLogs(songName: string, gameName: string): string | undefined {
+interface PlayingTrackInfo {
+  trackUrl?: string
+  gameUrl?: string
+  gameArt?: string
+}
+
+function getLocale(): string {
+  const pathLocale = document.location.pathname.split('/')[1] ?? ''
+  return /^[a-z]{2}-[A-Z]{2}$/.test(pathLocale)
+    ? pathLocale
+    : 'en-US'
+}
+
+function getPlayingTrackLog(songName: string, gameName: string): TrackLog | undefined {
   try {
     const logs: unknown = JSON.parse(localStorage.getItem('znba_track_logs') ?? '[]')
     if (!Array.isArray(logs))
       return undefined
-    const matches = (logs as TrackLog[]).filter(log => log?.name === songName && typeof log.id === 'string')
-    const match = matches.find(log => log.game?.name === gameName) ?? matches[0]
-    return typeof match?.id === 'string'
-      ? match.id
-      : undefined
+    return (logs as TrackLog[]).find(log => log?.name === songName && log.game?.name === gameName)
   }
   catch {
     return undefined
   }
 }
 
-function getTrackShareUrl(songName: string, gameName: string): string | undefined {
-  const trackId = getTrackIdFromLogs(songName, gameName)
-    ?? findTrackLink(songName)?.href.match(TRACK_ID_REGEX)?.[1]
-  if (!trackId)
-    return undefined
-
-  const pathLocale = document.location.pathname.split('/')[1] ?? ''
-  const locale = /^[a-z]{2}-[A-Z]{2}$/.test(pathLocale)
-    ? pathLocale
-    : 'en-US'
+function getPlayingTrackInfo(songName: string, gameName: string): PlayingTrackInfo {
+  const locale = getLocale()
   const country = locale.split('-')[1]
-  return `https://music.nintendo.com/shared/${locale}/${country}/tracks/${trackId}`
+  const trackLog = getPlayingTrackLog(songName, gameName)
+  const trackId = typeof trackLog?.id === 'string'
+    ? trackLog.id
+    : findTrackLink(songName)?.href.match(TRACK_ID_REGEX)?.[1]
+  const gameId = trackLog?.game?.id
+  const gameArt = trackLog?.game?.thumbnailURL
+
+  return {
+    trackUrl: trackId
+      ? `https://music.nintendo.com/shared/${locale}/${country}/tracks/${trackId}`
+      : undefined,
+    gameUrl: typeof gameId === 'string'
+      ? `https://music.nintendo.com/${locale}/game/${gameId}/`
+      : undefined,
+    gameArt: typeof gameArt === 'string'
+      ? gameArt
+      : undefined,
+  }
 }
 
 function getLargestArtwork(artwork?: readonly MediaImage[]): string | undefined {
@@ -225,9 +243,7 @@ presence.on('UpdateData', async () => {
   const now = Math.floor(Date.now() / 1000)
 
   const playlistArt = document.querySelector<HTMLImageElement>('#main-column img')?.src ?? NintendoMusicLogo
-  const gameBoxArtImage = document.querySelector<HTMLImageElement>('a[href*="/game/"] img[width="48"]')
-  const gameBoxArt = gameBoxArtImage?.src ?? NintendoMusicLogo
-  const gameLink = gameBoxArtImage?.closest<HTMLAnchorElement>('a[href*="/game/"]')?.href
+  const gameBoxArt = document.querySelector<HTMLImageElement>('a[href*="/game/"] img[width="48"]')?.src ?? NintendoMusicLogo
 
   const [showTimestamps, showSongArt, displayFormat, songDisplayFormat, marioKartTrackOrigin, classicFormattingMKW] = await Promise.all([
     presence.getSetting<boolean>('showTimestamps'),
@@ -248,10 +264,11 @@ presence.on('UpdateData', async () => {
     const songName = mediaSession.metadata.title ?? 'Unknown'
     const gameName = mediaSession.metadata.album ?? 'Nintendo'
 
+    const trackInfo = getPlayingTrackInfo(songName, gameName)
+
     presenceData.details = songName
     presenceData.state = gameName
     presenceData.startTimestamp = now - Math.floor(currentTime)
-
     presenceData.endTimestamp = now + Math.floor(duration - currentTime)
 
     if (showSongArt) {
@@ -264,18 +281,17 @@ presence.on('UpdateData', async () => {
           break
         case 2:
           presenceData.largeImageKey = songArt
-          if (gameBoxArt !== NintendoMusicLogo) {
-            presenceData.smallImageKey = gameBoxArt
+          if (trackInfo.gameArt) {
+            presenceData.smallImageKey = trackInfo.gameArt
             presenceData.smallImageText = gameName
-            if (gameLink)
-              presenceData.smallImageUrl = gameLink
+            if (trackInfo.gameUrl)
+              presenceData.smallImageUrl = trackInfo.gameUrl
           }
           break
       }
     }
 
-    const trackShareUrl = getTrackShareUrl(songName, gameName)
-    const largeImageLink = trackShareUrl ?? gameLink
+    const largeImageLink = trackInfo.trackUrl ?? trackInfo.gameUrl
     if (largeImageLink)
       presenceData.largeImageUrl = largeImageLink
   }
