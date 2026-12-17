@@ -1,0 +1,55 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "id": "593134764387467296",
+    "name": "1roque"
+  },
+  "service": "GamersClub",
+  "description": {
+    "en": "GamersClub is the biggest Counter-Strike 2 competitive platform in Brazil. Show when you are queuing, playing a match or playing Ranked PRO, along with your GC level.",
+    "pt": "A GamersClub é a maior plataforma de Counter-Strike 2 competitivo do Brasil. Mostre quando você está procurando partida, jogando, ou na Ranked PRO, junto com seu level na GC."
+  },
+  "url": "gamersclub.com.br",
+  "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*gamersclub[.]com[.]br[/]",
+  "version": "1.0.0",
+  "logo": "https://i.imgur.com/lIol3AQ.png",
+  "thumbnail": "https://i.imgur.com/lIol3AQ.png",
+  "color": "#F5A623",
+  "category": "games",
+  "tags": [
+    "cs2",
+    "counter-strike",
+    "csgo",
+    "fps",
+    "matchmaking",
+    "brazil"
+  ],
+  "settings": [
+    {
+      "id": "lang",
+      "title": "Language",
+      "icon": "fas fa-language",
+      "value": 0,
+      "values": ["Português", "English"]
+    },
+    {
+      "id": "showLevel",
+      "title": "Show my GC level",
+      "icon": "fas fa-medal",
+      "value": true
+    },
+    {
+      "id": "showTimestamp",
+      "title": "Show elapsed time",
+      "icon": "fas fa-clock",
+      "value": true
+    },
+    {
+      "id": "debug",
+      "title": "Debug logs (console)",
+      "icon": "fas fa-bug",
+      "value": false
+    }
+  ]
+}
