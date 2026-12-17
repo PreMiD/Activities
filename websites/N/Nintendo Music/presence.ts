@@ -147,6 +147,51 @@ const classicFormattingList: Record<string, string> = {
   'Piranha Plant Pipeline (Mario Kart Tour)': 'Tour Piranha Plant Pipeline',
 }
 
+const TRACK_ID_REGEX = /\/track\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i
+
+function findTrackLink(songName: string): HTMLAnchorElement | undefined {
+  return [
+    ...document.querySelectorAll<HTMLAnchorElement>('a[href*="/track/"]'),
+  ]
+    .find(link => link.textContent?.trim() === songName)
+}
+
+function getTrackShareUrl(songName: string): string | undefined {
+  const trackLink = findTrackLink(songName)
+  const trackId = trackLink?.href.match(TRACK_ID_REGEX)?.[1]
+  if (!trackId)
+    return undefined
+
+  const pathLocale = document.location.pathname.split('/')[1] ?? ''
+  const locale = /^[a-z]{2}-[A-Z]{2}$/.test(pathLocale)
+    ? pathLocale
+    : 'en-US'
+  const country = locale.split('-')[1]
+  return `https://music.nintendo.com/shared/${locale}/${country}/tracks/${trackId}`
+}
+
+function getLargestArtwork(artwork?: readonly MediaImage[]): string | undefined {
+  if (!artwork?.length)
+    return undefined
+  const size = (image: MediaImage) => Number.parseInt(image.sizes?.split('x')[0] ?? '0') || 0
+  return toSquareArtwork([...artwork].sort((a, b) => size(b) - size(a))[0]?.src)
+}
+
+function toSquareArtwork(src?: string): string | undefined {
+  if (!src)
+    return undefined
+  try {
+    const url = new URL(src)
+    if (url.hostname !== 'image-assets.m.nintendo.com')
+      return src
+    url.search = '?im=AspectCrop=(1,1),xPosition=.5,yPosition=.5;Resize=(512,512)'
+    return url.href
+  }
+  catch {
+    return src
+  }
+}
+
 presence.on('UpdateData', async () => {
   const { pathname } = document.location
   const title = document.title
@@ -158,11 +203,14 @@ presence.on('UpdateData', async () => {
   const now = Math.floor(Date.now() / 1000)
 
   const playlistArt = document.querySelector<HTMLImageElement>('#main-column img')?.src ?? NintendoMusicLogo
-  const gameBoxArt = document.querySelector<HTMLImageElement>('a[href*="/game/"] img[width="48"]')?.src ?? NintendoMusicLogo
+  const gameBoxArtImage = document.querySelector<HTMLImageElement>('a[href*="/game/"] img[width="48"]')
+  const gameBoxArt = gameBoxArtImage?.src ?? NintendoMusicLogo
+  const gameLink = gameBoxArtImage?.closest<HTMLAnchorElement>('a[href*="/game/"]')?.href
 
-  const [showTimestamps, showSongArt, displayFormat, songDisplayFormat, marioKartTrackOrigin, classicFormattingMKW] = await Promise.all([
+  const [showTimestamps, showSongArt, showButtons, displayFormat, songDisplayFormat, marioKartTrackOrigin, classicFormattingMKW] = await Promise.all([
     presence.getSetting<boolean>('showTimestamps'),
     presence.getSetting<boolean>('showSongArt'),
+    presence.getSetting<boolean>('showButtons'),
     presence.getSetting<number>('displayFormat'),
     presence.getSetting<number>('songDisplayFormat'),
     presence.getSetting<boolean>('marioKartTrackOrigin'),
@@ -175,13 +223,14 @@ presence.on('UpdateData', async () => {
   }
 
   if (isPlaying && mediaSession?.metadata) {
-    const songArt = mediaSession.metadata.artwork?.[0]?.src ?? NintendoMusicLogo
+    const songArt = getLargestArtwork(mediaSession.metadata.artwork) ?? NintendoMusicLogo
     const songName = mediaSession.metadata.title ?? 'Unknown'
     const gameName = mediaSession.metadata.album ?? 'Nintendo'
 
     presenceData.details = songName
     presenceData.state = gameName
     presenceData.startTimestamp = now - Math.floor(currentTime)
+
     presenceData.endTimestamp = now + Math.floor(duration - currentTime)
 
     if (showSongArt) {
@@ -192,7 +241,31 @@ presence.on('UpdateData', async () => {
         case 1:
           presenceData.largeImageKey = songArt
           break
+        case 2:
+          presenceData.largeImageKey = songArt
+          if (gameBoxArt !== NintendoMusicLogo) {
+            presenceData.smallImageKey = gameBoxArt
+            presenceData.smallImageText = gameName
+            if (gameLink)
+              presenceData.smallImageUrl = gameLink
+          }
+          break
       }
+    }
+
+    if (showButtons) {
+      const trackShareUrl = getTrackShareUrl(songName)
+      const buttons: ButtonData[] = []
+      if (trackShareUrl)
+        buttons.push({ label: 'Listen on Nintendo Music', url: trackShareUrl })
+      if (gameLink)
+        buttons.push({ label: 'View Soundtrack', url: gameLink })
+      if (buttons.length)
+        presenceData.buttons = buttons.slice(0, 2) as [ButtonData, ButtonData?]
+
+      const largeImageLink = trackShareUrl ?? gameLink
+      if (largeImageLink)
+        presenceData.largeImageUrl = largeImageLink
     }
   }
   else if (pathname.includes('/search')) {
