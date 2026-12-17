@@ -1,0 +1,28 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "name": "killaxor",
+    "id": "819358835143082014"
+  },
+  "service": "RSCServerList.com",
+  "description": {
+    "en": "Browse live RuneScape Classic and Old School RuneScape private server statistics and community voting."
+  },
+  "url": [
+    "rscserverlist.com",
+    "www.rscserverlist.com"
+  ],
+  "regExp": "^https://(?:www\\.)?rscserverlist\\.com(?:/|$)",
+  "version": "1.0.0",
+  "logo": "https://i.imgur.com/LfBHMIK.png",
+  "thumbnail": "https://i.imgur.com/DV45rMz.png",
+  "color": "#D4A34C",
+  "category": "games",
+  "tags": [
+    "runescape",
+    "rsc",
+    "osrs",
+    "servers"
+  ]
+}
