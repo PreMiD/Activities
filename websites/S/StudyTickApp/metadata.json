@@ -1,0 +1,40 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "name": "mooze4227",
+    "id": "323118806144778240"
+  },
+  "service": "StudyTickApp",
+  "description": {
+    "en": "StudyTickApp is a study planner with a focus timer. Open it and know what to study now. One tap starts the timer."
+  },
+  "url": "studytickapp.com",
+  "regExp": "^https?[:][/][/]studytickapp[.]com[/]",
+  "version": "1.0.0",
+  "logo": "https://studytickapp.com/icons/icon-512.png",
+  "thumbnail": "https://files.catbox.moe/cxhald.png",
+  "color": "#00311E",
+  "category": "other",
+  "tags": [
+    "study",
+    "pomodoro",
+    "focus",
+    "timer",
+    "productivity"
+  ],
+  "settings": [
+    {
+      "id": "showSubject",
+      "title": "Show subject name",
+      "icon": "fas fa-book",
+      "value": false
+    },
+    {
+      "id": "showTimeLeft",
+      "title": "Show time left",
+      "icon": "fas fa-hourglass-half",
+      "value": true
+    }
+  ]
+}
