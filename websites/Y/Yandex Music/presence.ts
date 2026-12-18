@@ -161,12 +161,10 @@ function isDomPlaying(): boolean {
 }
 
 function isPlaying(): boolean {
-  const playbackState = navigator.mediaSession?.playbackState
+  if (isDomPlaying())
+    return true
 
-  if (playbackState === 'playing' || playbackState === 'paused')
-    return playbackState === 'playing'
-
-  return isDomPlaying()
+  return navigator.mediaSession?.playbackState === 'playing'
 }
 
 function getArtwork(metadata?: MediaMetadata | null): string {
@@ -245,7 +243,7 @@ function getDomTrackInfo(): { title?: string, artist?: string } {
       continue
 
     const textElements = root.querySelectorAll(
-      '[class*="VibePlayerbarTrackName_trackNameText"], [class*="VibePlayerbarTimecodeContent_trackName"], [data-test-id="VIBE_PLAYERBAR_TRACK_NAME"]',
+      '[class*="VibePlayerbarTrackName_trackNameText"], [data-test-id="VIBE_PLAYERBAR_TRACK_NAME"]',
     )
 
     for (const element of textElements) {
