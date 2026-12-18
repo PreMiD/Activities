@@ -1213,15 +1213,13 @@ function resolveDuration(
   const cached = contentId
     ? durationCache.get(contentId)
     : undefined
-  const mediaDurations = [
-    mediaElement.duration,
-    ...mediaElements().map(element => element.duration),
-  ]
-
   const candidates = [
-    ...mediaDurations,
+    mediaElement.duration,
     apiWatchInfo?.duration,
     cached,
+    ...mediaElements()
+      .filter(element => element !== mediaElement)
+      .map(element => element.duration),
   ]
 
   for (const value of candidates) {
