@@ -3,6 +3,7 @@ const presence = new Presence({
 })
 
 const LOGO = 'https://studytickapp.com/icons/icon-512.png'
+const SITE = 'https://studytickapp.com/'
 
 // StudyTickApp mirrors its timer into one hidden element on every signed-in screen:
 // <div hidden data-studytick-presence data-phase data-status data-ends-at data-subject data-room>
@@ -27,6 +28,8 @@ presence.on('UpdateData', async () => {
   const { phase, status, endsAt, subject, room } = readTimer()
   const presenceData: PresenceData = {
     largeImageKey: LOGO,
+    // The status line opens StudyTickApp, where a friend can start studying too.
+    detailsUrl: SITE,
   }
 
   if (phase === 'focus' || phase === 'break') {
