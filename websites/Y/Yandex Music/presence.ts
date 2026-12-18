@@ -250,7 +250,9 @@ function getDomTrackInfo(): { title?: string, artist?: string } {
       if (isConcealed(element))
         continue
 
-      const content = Array.from(element.children).find(child => child.getAttribute('aria-hidden') !== 'true')
+      const content = element.matches('[data-test-id="VIBE_PLAYERBAR_TRACK_NAME"]')
+        ? Array.from(element.children).find(child => child.getAttribute('aria-hidden') !== 'true')
+        : undefined
       const text = (content ?? element).textContent?.trim()
 
       if (!text)
