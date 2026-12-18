@@ -1,0 +1,34 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "name": "theonlymaxx",
+    "id": "1127205393169403924"
+  },
+  "service": "GachaDex",
+  "description": {
+    "en": "GachaDex is an anime trading card gacha game. Open packs, build your collection, trade cards and climb the Tower.",
+    "pt-br": "GachaDex é um gacha de cartas de anime. Abra pacotes, monte sua coleção, troque cartas e suba a Torre."
+  },
+  "url": "gachadex.maxdeev.workers.dev",
+  "regExp": "^https?[:][/][/]gachadex[.]maxdeev[.]workers[.]dev[/]",
+  "version": "1.0.0",
+  "logo": "https://gachadex.maxdeev.workers.dev/assets/premid/logo.png",
+  "thumbnail": "https://gachadex.maxdeev.workers.dev/assets/premid/logo.png",
+  "color": "#e11d48",
+  "category": "games",
+  "tags": [
+    "gacha",
+    "anime",
+    "tcg",
+    "cards"
+  ],
+  "settings": [
+    {
+      "id": "mostrarCarta",
+      "title": "Show your best card after opening a pack",
+      "icon": "fad fa-cards",
+      "value": true
+    }
+  ]
+}
