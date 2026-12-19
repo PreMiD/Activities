@@ -90,12 +90,16 @@ function setGame(presenceData: PresenceData, showMatchDetails: boolean): void {
 
   if (self?.classList.contains('dead')) {
     presenceData.details = 'Watching the rest of the game'
+    // Capture the placement as soon as elimination is observed, even
+    // while match details are hidden, so toggling the setting later
+    // cannot record a reordered list position.
+    if (selfIndex >= 0)
+      finalPlacement ??= `Finished ${ordinal(selfIndex + 1)}/${players.length}`
     if (!showMatchDetails) {
       if (stage)
         presenceData.state = `Stage ${stage}`
     }
-    else if (selfIndex >= 0) {
-      finalPlacement ??= `Finished ${ordinal(selfIndex + 1)}/${players.length}`
+    else if (finalPlacement) {
       presenceData.state = finalPlacement
     }
     return
