@@ -47,7 +47,7 @@ function getPlayerPoster(video: HTMLVideoElement): string | undefined {
   ]
   for (const candidate of candidates) {
     const url = toUrl(candidate)
-    if (url)
+    if (url && !/logo|favicon|icon|placeholder|default/i.test(url))
       return url
   }
 }

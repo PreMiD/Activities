@@ -40,21 +40,32 @@ const EPISODE_PATTERNS: RegExp[] = [
   /\bSeason\s*(\d{1,2})\D{0,6}?Episode\s*(\d{1,4})\b/i,
 ]
 
-let iframeVideo: (VideoInfo & { receivedAt: number }) | null = null
+let iframeVideo: (VideoInfo & { frame: string, receivedAt: number }) | null = null
 let lastHref = document.location.href
-let lastFrame: { href: string, receivedAt: number } | undefined
-let staleFrame: { href: string, until: number } | undefined
+// When each player (iframe address) last reported, and the length of what it was playing.
+const frameReports = new Map<string, { receivedAt: number, duration: number }>()
+// Players that were reporting when the address changed. They're ignored for a few seconds while
+// the page swaps them out, unless they start playing something else (e.g. the next episode).
+let staleFrames = new Map<string, { until: number, duration: number }>()
 
-// When the address changes, data from the previous page is dropped, and the player that
-// was playing a moment ago is ignored for a few seconds while the page swaps it out.
+function sameLength(a: number, b: number): boolean {
+  return a === b || (Number.isNaN(a) && Number.isNaN(b))
+}
+
 function dropDataFromPreviousPage(): void {
   if (document.location.href === lastHref)
     return
   lastHref = document.location.href
   iframeVideo = null
-  staleFrame = lastFrame && Date.now() - lastFrame.receivedAt < 3000
-    ? { href: lastFrame.href, until: Date.now() + 15000 }
-    : undefined
+
+  const now = Date.now()
+  staleFrames = new Map()
+  for (const [frame, report] of frameReports) {
+    if (now - report.receivedAt < 3000)
+      staleFrames.set(frame, { until: now + 15000, duration: report.duration })
+    else if (now - report.receivedAt > 60000)
+      frameReports.delete(frame)
+  }
 }
 
 presence.on('iFrameData', (data: unknown) => {
@@ -63,37 +74,44 @@ presence.on('iFrameData', (data: unknown) => {
   if (typeof video?.currentTime !== 'number' || typeof video.paused !== 'boolean')
     return
 
+  const now = Date.now()
   const frame = typeof video.frame === 'string'
     ? video.frame
     : ''
-  if (staleFrame && frame === staleFrame.href && Date.now() < staleFrame.until)
-    return
-  lastFrame = {
-    href: frame,
-    receivedAt: Date.now(),
-  }
+  const duration = typeof video.duration === 'number'
+    ? video.duration
+    : Number.NaN
 
-  // Several iframes can report at once; don't let a paused one replace a playing one.
+  const stale = staleFrames.get(frame)
+  if (stale && now < stale.until) {
+    if (sameLength(stale.duration, duration))
+      return
+    staleFrames.delete(frame)
+  }
+  frameReports.set(frame, { receivedAt: now, duration })
+
+  // Several players can report at once; a paused one doesn't replace a different player that
+  // is playing. A pause from the same player always goes through.
   if (
     iframeVideo
+    && iframeVideo.frame !== frame
     && !iframeVideo.paused
     && video.paused
-    && Date.now() - iframeVideo.receivedAt < 2000
+    && now - iframeVideo.receivedAt < 2000
   ) {
     return
   }
 
   iframeVideo = {
     currentTime: video.currentTime,
-    duration: typeof video.duration === 'number'
-      ? video.duration
-      : Number.NaN,
+    duration,
     paused: video.paused,
     live: Boolean(video.live),
     poster: typeof video.poster === 'string'
       ? video.poster
       : undefined,
-    receivedAt: Date.now(),
+    frame,
+    receivedAt: now,
   }
 })
 
@@ -122,8 +140,8 @@ function getVideo(): VideoInfo | undefined {
     return iframeVideo
 }
 
-function getMeta(name: string): string | undefined {
-  return document.querySelector<HTMLMetaElement>(`meta[property="${name}"], meta[name="${name}"]`)
+function getMeta(name: string, doc: Document = document): string | undefined {
+  return doc.querySelector<HTMLMetaElement>(`meta[property="${name}"], meta[name="${name}"]`)
     ?.content
     ?.trim() || undefined
 }
@@ -139,7 +157,12 @@ function toNumber(value: string | null | undefined): number | undefined {
 }
 
 function prettify(slug: string): string {
-  const text = decodeURIComponent(slug).replace(/[-_+]+/g, ' ').trim()
+  let decoded = slug
+  try {
+    decoded = decodeURIComponent(slug)
+  }
+  catch {}
+  const text = decoded.replace(/[-_+]+/g, ' ').trim()
   return text.replace(/\b\w/g, char => char.toUpperCase())
 }
 
@@ -260,16 +283,18 @@ function normalizeLabel(text: string): string {
 }
 
 // True when `label` is this title, e.g. alt="Hershey (2025) poster" for "Hershey".
-function namesTitle(label: string | null | undefined, title: string): boolean {
-  const a = normalizeLabel(label ?? '')
+function namesTitle(label: unknown, title: string): boolean {
+  if (typeof label !== 'string')
+    return false
+  const a = normalizeLabel(label)
   return !!a && a === normalizeLabel(title)
 }
 
-function toAbsolute(url: string | null | undefined): string | undefined {
-  if (!url || url.startsWith('data:'))
+function toAbsolute(url: unknown, base: string = document.location.href): string | undefined {
+  if (typeof url !== 'string' || !url || url.startsWith('data:'))
     return undefined
   try {
-    const absolute = new URL(url, document.location.href)
+    const absolute = new URL(url, base)
     // Image optimizer links (e.g. /_next/image?url=...) wrap the real image; use that instead.
     const inner = absolute.searchParams.get('url')
     if (inner && /^https?:\/\//.test(inner))
@@ -281,27 +306,83 @@ function toAbsolute(url: string | null | undefined): string | undefined {
   }
 }
 
+// The address relative links in `doc` are resolved against: its <base>, else the page address.
+function getBaseUrl(doc: Document, pageUrl: string): string {
+  const base = doc.querySelector<HTMLBaseElement>('base[href]')?.getAttribute('href')
+  return toAbsolute(base, pageUrl) ?? pageUrl
+}
+
 // Reads the image the page is asking for, not the one still on screen: when the page
 // switches titles without reloading, currentSrc keeps the old picture until the new one loads.
-function getImageUrl(image: HTMLImageElement): string | undefined {
+function getImageUrl(image: HTMLImageElement, base: string = getBaseUrl(document, document.location.href)): string | undefined {
   const srcset = image.getAttribute('srcset') ?? image.getAttribute('data-srcset')
   if (srcset) {
-    const largest = srcset
-      .split(/,\s+/)
-      .map((entry) => {
-        const [url, size] = entry.trim().split(/\s+/)
-        return { url, size: Number.parseFloat(size ?? '1') || 1 }
-      })
+    // "a.jpg 1x, b.jpg 2x" or "a.jpg 640w,b.jpg 1280w"; URLs can contain commas themselves.
+    const largest = Array.from(srcset.matchAll(/([^\s,]\S*)\s+(\d+(?:\.\d+)?)[wx]/g))
+      .map(([, url, size]) => ({
+        url,
+        size: Number.parseFloat(size ?? '0'),
+      }))
       .sort((a, b) => b.size - a.size)[0]
-    const url = toAbsolute(largest?.url)
+    const url = toAbsolute(largest?.url, base)
     if (url)
       return url
   }
 
-  return toAbsolute(image.getAttribute('src'))
-    ?? toAbsolute(image.getAttribute('data-src'))
-    ?? toAbsolute(image.getAttribute('data-lazy-src'))
-    ?? toAbsolute(image.currentSrc)
+  return toAbsolute(image.getAttribute('src'), base)
+    ?? toAbsolute(image.getAttribute('data-src'), base)
+    ?? toAbsolute(image.getAttribute('data-lazy-src'), base)
+    ?? toAbsolute(image.currentSrc, base)
+}
+
+interface LabelledImage {
+  label?: string
+  url?: string
+}
+
+function readPageImages(doc: Document, base: string): LabelledImage[] {
+  return Array.from(doc.querySelectorAll<HTMLImageElement>('img[alt]'))
+    .map(image => ({
+      label: image.alt,
+      url: getImageUrl(image, base),
+    }))
+}
+
+function readStructuredImages(doc: Document, base: string): LabelledImage[] {
+  const images: LabelledImage[] = []
+  for (const script of doc.querySelectorAll<HTMLScriptElement>('script[type="application/ld+json"]')) {
+    try {
+      const data: unknown = JSON.parse(script.textContent ?? '')
+      for (const item of Array.isArray(data)
+        ? data
+        : [data]) {
+        if (!item || typeof item !== 'object')
+          continue
+        const { name, image } = item as { name?: unknown, image?: unknown }
+        const first: unknown = Array.isArray(image)
+          ? image[0]
+          : image
+        const url = first && typeof first === 'object'
+          ? (first as { url?: unknown }).url
+          : first
+        images.push({
+          label: typeof name === 'string'
+            ? name
+            : undefined,
+          url: toAbsolute(url, base),
+        })
+      }
+    }
+    catch {}
+  }
+  return images
+}
+
+function readShareImage(doc: Document, base: string): LabelledImage {
+  return {
+    label: getMeta('og:title', doc) ?? getMeta('twitter:title', doc),
+    url: toAbsolute(getMeta('og:image', doc) ?? getMeta('twitter:image', doc), base),
+  }
 }
 
 // Which title each poster image was first seen with. When the page switches titles without
@@ -309,65 +390,20 @@ function getImageUrl(image: HTMLImageElement): string | undefined {
 // while; an image that already belonged to another title is never used for the current one.
 const imageOwners = new Map<string, string>()
 
-function getShareImages(): (string | undefined)[] {
-  const images: (string | undefined)[] = [
-    getMeta('og:image'),
-    getMeta('twitter:image'),
-  ]
-  for (const script of document.querySelectorAll<HTMLScriptElement>('script[type="application/ld+json"]')) {
-    try {
-      const data = JSON.parse(script.textContent ?? '') as { name?: string, image?: string | string[] | { url?: string } }
-      const image = Array.isArray(data.image)
-        ? data.image[0]
-        : data.image
-      images.push(typeof image === 'string'
-        ? image
-        : image?.url)
-    }
-    catch {}
+// Records images whose source names this title (or the player's poster) and returns the first
+// usable one that belongs to it.
+function pickOwned(urls: (string | undefined)[], title: string): string | undefined {
+  for (const url of urls) {
+    if (url && !imageOwners.has(url))
+      imageOwners.set(url, title)
   }
-  return images
-}
-
-// Picks a poster for the current title from, in order: page images labelled with the title,
-// the video player's own poster, and the page's share tags when they name the title.
-interface LabelledImage {
-  label?: string
-  url?: string
+  return urls.find(url => isUsableImage(url) && imageOwners.get(url) === title)
 }
 
 // Labelled images from a fresh copy of a page, keyed by address. The open page keeps the
 // previous title's share tags when the site switches titles without reloading; the fresh copy
 // is what a refresh would show. Each address is loaded at most once.
 const freshPages = new Map<string, LabelledImage[] | null>()
-
-function readLabelledImages(doc: Document): LabelledImage[] {
-  const images: LabelledImage[] = []
-  for (const image of doc.querySelectorAll<HTMLImageElement>('img[alt]')) {
-    images.push({
-      label: image.alt,
-      url: getImageUrl(image),
-    })
-  }
-  for (const script of doc.querySelectorAll<HTMLScriptElement>('script[type="application/ld+json"]')) {
-    try {
-      const data = JSON.parse(script.textContent ?? '') as { name?: string, image?: string | string[] | { url?: string } }
-      const image = Array.isArray(data.image)
-        ? data.image[0]
-        : data.image
-      images.push({
-        label: data.name,
-        url: typeof image === 'string'
-          ? image
-          : image?.url,
-      })
-    }
-    catch {}
-  }
-  const meta = (name: string) => doc.querySelector<HTMLMetaElement>(`meta[property="${name}"], meta[name="${name}"]`)?.content?.trim()
-  images.push({ label: meta('og:title') ?? meta('twitter:title'), url: meta('og:image') ?? meta('twitter:image') })
-  return images
-}
 
 function getFreshPageImages(href: string): LabelledImage[] | null {
   const cached = freshPages.get(href)
@@ -381,8 +417,15 @@ function getFreshPageImages(href: string): LabelledImage[] | null {
         ? response.text()
         : '')
       .then((html) => {
-        if (html)
-          freshPages.set(href, readLabelledImages(new DOMParser().parseFromString(html, 'text/html')))
+        if (!html)
+          return
+        const doc = new DOMParser().parseFromString(html, 'text/html')
+        const base = getBaseUrl(doc, href)
+        freshPages.set(href, [
+          ...readPageImages(doc, base),
+          ...readStructuredImages(doc, base),
+          readShareImage(doc, base),
+        ])
       })
       .catch(() => {})
   }
@@ -390,58 +433,33 @@ function getFreshPageImages(href: string): LabelledImage[] | null {
   return null
 }
 
+// Picks a poster for the current title from, in order: page images labelled with the title,
+// the video player's own poster, structured data and share tags that name the title, and
+// finally (on movie/series pages) a fresh copy of the page.
 function getPoster(title: string | undefined, playerPoster?: string, onMediaPage = false): string | undefined {
   if (!title)
     return undefined
 
-  const candidates: (string | undefined)[] = []
+  const base = getBaseUrl(document, document.location.href)
+  const matching = (images: LabelledImage[]) => images
+    .filter(image => namesTitle(image.label, title))
+    .map(image => image.url)
 
-  for (const image of document.querySelectorAll<HTMLImageElement>('img[alt]')) {
-    if (namesTitle(image.alt, title))
-      candidates.push(getImageUrl(image))
-  }
-
-  candidates.push(playerPoster)
-
-  for (const script of document.querySelectorAll<HTMLScriptElement>('script[type="application/ld+json"]')) {
-    try {
-      const data = JSON.parse(script.textContent ?? '') as { name?: string, image?: string | string[] | { url?: string } }
-      const image = Array.isArray(data.image)
-        ? data.image[0]
-        : data.image
-      if (namesTitle(data.name, title)) {
-        candidates.push(typeof image === 'string'
-          ? image
-          : image?.url)
-      }
-    }
-    catch {}
-  }
-
-  if (namesTitle(getMeta('og:title') ?? getMeta('twitter:title'), title))
-    candidates.push(getMeta('og:image') ?? getMeta('twitter:image'))
-
-  for (const url of [
-    ...candidates,
-    ...getShareImages(),
-  ]) {
-    if (url && !imageOwners.has(url))
-      imageOwners.set(url, title)
-  }
-
-  const found = candidates.find(url => isUsableImage(url) && imageOwners.get(url) === title)
+  const found = pickOwned([
+    ...matching(readPageImages(document, base)),
+    toAbsolute(playerPoster, base),
+    ...matching(readStructuredImages(document, base)),
+    ...matching([
+      readShareImage(document, base),
+    ]),
+  ], title)
   if (found || !onMediaPage)
     return found
 
-  // Nothing on the open page: use the fresh copy of this page once it has loaded.
   const fresh = getFreshPageImages(document.location.href)
-    ?.filter(image => namesTitle(image.label, title))
-    .map(image => image.url)
-  for (const url of fresh ?? []) {
-    if (url && !imageOwners.has(url))
-      imageOwners.set(url, title)
-  }
-  return fresh?.find(url => isUsableImage(url) && imageOwners.get(url) === title)
+  return fresh
+    ? pickOwned(matching(fresh), title)
+    : undefined
 }
 
 function getSearchQuery(): string | undefined {
