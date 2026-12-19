@@ -1,0 +1,42 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "name": "davipbr15",
+    "id": "624021039181201429"
+  },
+  "service": "Pokemon Auto Chess",
+  "description": {
+    "en": "Pokemon Auto Chess is a free, open-source auto battler fan game. Draft a team of Pokemon, build synergies and battle other players online in your browser."
+  },
+  "url": "pokemon-auto-chess.com",
+  "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*pokemon-auto-chess[.]com[/]",
+  "version": "1.0.0",
+  "logo": "https://i.imgur.com/ICF5CJF.png",
+  "thumbnail": "https://i.imgur.com/xP5kq5t.png",
+  "color": "#F5891C",
+  "category": "games",
+  "tags": [
+    "pokemon",
+    "auto-chess",
+    "auto-battler",
+    "multiplayer"
+  ],
+  "settings": [
+    {
+      "id": "showBrowsing",
+      "title": "Show Browsing Details",
+      "description": "Show lobby and browsing details outside matches",
+      "icon": "fad fa-eye",
+      "value": true
+    },
+    {
+      "id": "showMatchDetails",
+      "title": "Show Match Details",
+      "description": "Show stage, position and life during matches",
+      "icon": "fas fa-trophy",
+      "value": true
+    }
+  ],
+  "clientId": "1583728022647738412"
+}
