@@ -11,6 +11,10 @@ const browsingTimestamp = Math.floor(Date.now() / 1000)
 let lastPath = ''
 let sectionTimestamp = browsingTimestamp
 
+// Final placement captured at elimination, so later changes to the
+// player list cannot move it while spectating
+let finalPlacement: string | undefined
+
 function ordinal(n: number): string {
   const rest = n % 100
   if (rest >= 11 && rest <= 13)
@@ -86,12 +90,18 @@ function setGame(presenceData: PresenceData, showMatchDetails: boolean): void {
 
   if (self?.classList.contains('dead')) {
     presenceData.details = 'Watching the rest of the game'
-    if (showMatchDetails && selfIndex >= 0)
-      presenceData.state = `Finished ${ordinal(selfIndex + 1)}/${players.length}`
+    if (!showMatchDetails) {
+      if (stage)
+        presenceData.state = `Stage ${stage}`
+    }
+    else if (selfIndex >= 0) {
+      finalPlacement ??= `Finished ${ordinal(selfIndex + 1)}/${players.length}`
+      presenceData.state = finalPlacement
+    }
     return
   }
 
-  presenceData.details = opponent
+  presenceData.details = opponent && showMatchDetails
     ? `Battling ${opponent}`
     : 'In game'
 
@@ -131,6 +141,7 @@ presence.on('UpdateData', async () => {
   if (path !== lastPath) {
     lastPath = path
     sectionTimestamp = Math.floor(Date.now() / 1000)
+    finalPlacement = undefined
   }
 
   const [showBrowsing, showMatchDetails] = await Promise.all([
