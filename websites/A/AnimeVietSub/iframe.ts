@@ -43,7 +43,7 @@ window.addEventListener('message', (event) => {
 })
 
 function getMainVideo(): HTMLVideoElement | null {
-  const videos = [...document.querySelectorAll<HTMLVideoElement>('video')]
+  const videos = Array.from(document.querySelectorAll<HTMLVideoElement>('video'))
     .filter(video => Number.isFinite(video.duration) && video.duration > 0)
   if (!videos.length)
     return null

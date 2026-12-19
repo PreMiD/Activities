@@ -21,6 +21,7 @@ let settingPrivacy = false
 let privacyButtonShown = true
 let lastBroadcastPrivacy: boolean | null = null
 let lastBroadcastPrivacyButtonShown: boolean | null = null
+let sessionPrivacyOverride: StoredPrivacy | null = null
 
 function storageGet(key: string): string | null {
   try {
@@ -31,11 +32,14 @@ function storageGet(key: string): string | null {
   }
 }
 
-function storageSet(key: string, value: string): void {
+function storageSet(key: string, value: string): boolean {
   try {
     localStorage.setItem(key, value)
+    return true
   }
-  catch {}
+  catch {
+    return false
+  }
 }
 
 function storageRemove(key: string): void {
@@ -46,15 +50,15 @@ function storageRemove(key: string): void {
 }
 
 function readStoredPrivacy(): StoredPrivacy | null {
+  if (sessionPrivacyOverride)
+    return sessionPrivacyOverride
   const stored = parseStoredPrivacy(storageGet(privacyStorageKey))
   if (stored)
     return stored
 
   const migrated = migrateLegacyOverrides(storageGet(legacyPrivacyStorageKey))
-  if (migrated) {
-    storageSet(privacyStorageKey, JSON.stringify(migrated))
+  if (migrated && storageSet(privacyStorageKey, JSON.stringify(migrated)))
     storageRemove(legacyPrivacyStorageKey)
-  }
   return migrated
 }
 
@@ -67,8 +71,10 @@ async function refreshPrivacy(): Promise<boolean> {
   privacyButtonShown = buttonShown ?? true
 
   const resolved = resolvePrivacy(settingPrivacy, readStoredPrivacy())
-  if (!resolved.stored)
+  if (!resolved.stored) {
+    sessionPrivacyOverride = null
     storageRemove(privacyStorageKey)
+  }
   privateMode = resolved.privateMode
   return privateMode
 }
@@ -83,7 +89,7 @@ function sendPrivacyState(target: Window, origin: string): void {
 }
 
 function broadcastPrivacyState(force = false): void {
-  const frameWindows = [...document.querySelectorAll('iframe')]
+  const frameWindows = Array.from(document.querySelectorAll('iframe'))
     .map(frame => frame.contentWindow)
   const liveFrames = new Set(frameWindows)
   for (const frame of privacyFrames.keys()) {
@@ -99,30 +105,49 @@ function broadcastPrivacyState(force = false): void {
 
   lastBroadcastPrivacy = privateMode
   lastBroadcastPrivacyButtonShown = privacyButtonShown
-  for (const [frame, origin] of privacyFrames)
-    sendPrivacyState(frame, origin)
+  for (const [frame, origin] of privacyFrames) {
+    try {
+      sendPrivacyState(frame, origin)
+    }
+    catch {
+      privacyFrames.delete(frame)
+    }
+  }
 }
 
 async function togglePrivacyMode(): Promise<void> {
   await refreshPrivacy()
   privateMode = !privateMode
-  storageSet(privacyStorageKey, JSON.stringify({
+  const override: StoredPrivacy = {
     privateMode,
     basedOnSetting: settingPrivacy,
-  } satisfies StoredPrivacy))
+  }
+  if (!storageSet(privacyStorageKey, JSON.stringify(override)))
+    sessionPrivacyOverride = override
   if (privacyButtonShown)
     ensurePrivacyButton(document, privateMode, () => void togglePrivacyMode())
   broadcastPrivacyState(true)
 }
 
+function isTrustedPlayerFrame(frame: HTMLIFrameElement): boolean {
+  if (frame.closest('#player, #media-player, #video-player, .watch-player, .play-video'))
+    return true
+  const rect = frame.getBoundingClientRect()
+  return frame.hasAttribute('allowfullscreen')
+    && rect.width >= 300
+    && rect.height >= 150
+}
+
 window.addEventListener('message', (event) => {
   if (!isPrivacyCommandMessage(event.data) || !event.source)
     return
+  if (!event.origin || event.origin === 'null')
+    return
 
-  const pageFrames = [...document.querySelectorAll('iframe')]
-  const isKnownFrame = pageFrames
-    .some(frame => frame.contentWindow === event.source)
-  if (!isKnownFrame)
+  const pageFrames = Array.from(document.querySelectorAll('iframe'))
+  const senderFrame = pageFrames
+    .find(frame => frame.contentWindow === event.source)
+  if (!senderFrame || !isTrustedPlayerFrame(senderFrame))
     return
 
   const target = event.source as Window
@@ -273,7 +298,7 @@ function getAnimePoster(): string | undefined {
 }
 
 function getMainVideo(): HTMLVideoElement | null {
-  const videos = [...document.querySelectorAll<HTMLVideoElement>('video')]
+  const videos = Array.from(document.querySelectorAll<HTMLVideoElement>('video'))
     .filter(video => Number.isFinite(video.duration) && video.duration > 0)
   if (!videos.length)
     return null
