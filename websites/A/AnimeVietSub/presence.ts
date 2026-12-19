@@ -1,5 +1,5 @@
-import { ActivityType, Assets, StatusDisplayType } from 'premid'
 import type { StoredPrivacy } from './privacy.js'
+import { ActivityType, Assets, StatusDisplayType } from 'premid'
 import {
   isPrivacyCommandMessage,
   migrateLegacyOverrides,
@@ -83,9 +83,9 @@ function sendPrivacyState(target: Window, origin: string): void {
 }
 
 function broadcastPrivacyState(force = false): void {
-  const liveFrames = new Set(
-    [...document.querySelectorAll('iframe')].map(frame => frame.contentWindow),
-  )
+  const frameWindows = [...document.querySelectorAll('iframe')]
+    .map(frame => frame.contentWindow)
+  const liveFrames = new Set(frameWindows)
   for (const frame of privacyFrames.keys()) {
     if (!liveFrames.has(frame))
       privacyFrames.delete(frame)
@@ -119,7 +119,8 @@ window.addEventListener('message', (event) => {
   if (!isPrivacyCommandMessage(event.data) || !event.source)
     return
 
-  const isKnownFrame = [...document.querySelectorAll('iframe')]
+  const pageFrames = [...document.querySelectorAll('iframe')]
+  const isKnownFrame = pageFrames
     .some(frame => frame.contentWindow === event.source)
   if (!isKnownFrame)
     return
@@ -276,10 +277,13 @@ function getMainVideo(): HTMLVideoElement | null {
     .filter(video => Number.isFinite(video.duration) && video.duration > 0)
   if (!videos.length)
     return null
-  return videos.sort((a, b) =>
-    Number(!b.paused) - Number(!a.paused)
-    || (b.offsetWidth * b.offsetHeight) - (a.offsetWidth * a.offsetHeight),
-  )[0] ?? null
+  const sorted = videos.sort((a, b) => {
+    const playingDiff = Number(!b.paused) - Number(!a.paused)
+    const areaDiff = (b.offsetWidth * b.offsetHeight)
+      - (a.offsetWidth * a.offsetHeight)
+    return playingDiff || areaDiff
+  })
+  return sorted[0] ?? null
 }
 
 function mediaTimestamps(
@@ -288,7 +292,9 @@ function mediaTimestamps(
   playbackRate = 1,
 ): [number, number] {
   const now = Date.now() / 1000
-  const rate = playbackRate > 0 ? playbackRate : 1
+  let rate = 1
+  if (playbackRate > 0)
+    rate = playbackRate
   return [
     Math.floor(now - currTime / rate),
     Math.floor(now + (duration - currTime) / rate),
@@ -323,11 +329,11 @@ function getEpisodeName(): string | null {
 
 function isMovieAnime(title: string | null, episode: string | null): boolean {
   const ep = (episode ?? '').trim()
-  if (/^(xem\s+)?(tập\s*)?(full|movie)$/i.test(ep) || /\bxem\s+full\b/i.test(ep) || /\bmovie\b/i.test(ep))
+  if (/^(?:xem\s+)?(?:tập\s*)?(?:full|movie)$/i.test(ep) || /\bxem\s+full\b/i.test(ep) || /\bmovie\b/i.test(ep))
     return true
   if (/tap-full|\/full[-.]/i.test(document.location.pathname))
     return true
-  const singleEpisode = !ep || /^(tập\s*)?0*1$/i.test(ep) || /^(xem\s+)?(tập\s*)?full$/i.test(ep)
+  const singleEpisode = !ep || /^(?:tập\s*)?0*1$/i.test(ep) || /^(?:xem\s+)?(?:tập\s*)?full$/i.test(ep)
   return singleEpisode
     && /\bthe movie\b|\bmovie\b|phim điện ảnh/i.test(title ?? '')
 }
@@ -492,7 +498,10 @@ async function updateData(): Promise<void> {
     presenceData.largeImageKey = poster ?? ActivityAssets.Logo
     if (title) {
       presenceData.details = title
-      presenceData.state = isMovieAnime(title, null) ? 'Movie' : 'Đang xem'
+      if (isMovieAnime(title, null))
+        presenceData.state = 'Movie'
+      else
+        presenceData.state = 'Đang xem'
     }
     else {
       presenceData.details = 'Đang xem'

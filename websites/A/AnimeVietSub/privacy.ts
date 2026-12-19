@@ -75,7 +75,10 @@ export function migrateLegacyOverrides(
     if (!values.length || !values.every(value => typeof value === 'boolean'))
       return null
 
-    return { privateMode: values.some(Boolean), basedOnSetting: false }
+    return {
+      privateMode: values.some(Boolean),
+      basedOnSetting: false,
+    }
   }
   catch {
     return null

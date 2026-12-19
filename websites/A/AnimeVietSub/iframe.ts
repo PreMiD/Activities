@@ -47,10 +47,13 @@ function getMainVideo(): HTMLVideoElement | null {
     .filter(video => Number.isFinite(video.duration) && video.duration > 0)
   if (!videos.length)
     return null
-  return videos.sort((a, b) =>
-    Number(!b.paused) - Number(!a.paused)
-    || (b.offsetWidth * b.offsetHeight) - (a.offsetWidth * a.offsetHeight),
-  )[0] ?? null
+  const sorted = videos.sort((a, b) => {
+    const playingDiff = Number(!b.paused) - Number(!a.paused)
+    const areaDiff = (b.offsetWidth * b.offsetHeight)
+      - (a.offsetWidth * a.offsetHeight)
+    return playingDiff || areaDiff
+  })
+  return sorted[0] ?? null
 }
 
 iframe.on('UpdateData', async () => {
