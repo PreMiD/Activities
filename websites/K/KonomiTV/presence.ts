@@ -404,34 +404,54 @@ const BUNDLED = new Set<string>([
   'NID7-SID363',
 ])
 const logoCache = new Map<string, string | null>()
-const logoPending = new Map<string, Promise<string | null>>()
+const logoPending = new Map<string, Promise<string | null | undefined>>()
 
-async function resolveLogo(ch: ChannelInfo): Promise<string | null> {
+async function resolveLogo(ch: ChannelInfo): Promise<string | null | undefined> {
   const candidates = [ch.id]
   if (ch.type === 'GR' && ch.name.startsWith('NHK総合'))
     candidates.push('NID32736-SID1024')
   if (ch.type === 'GR' && ch.name.startsWith('NHKEテレ'))
     candidates.push('NID32737-SID1032')
   // ケーブルテレビのコミュニティチャンネルは地域ごとに ID が違うため、チャンネル名で決め打ち
-  const community = ['J:COMテレビ', 'J:COMチャンネル', 'イッツコムch10', 'イッツコムch11', 'スカパー！ナビ1', 'スカパー！ナビ2', 'eo光チャンネル', 'ZTV', 'BaycomCH', 'ベイコム12CH']
+  const community = [
+    'J:COMテレビ',
+    'J:COMチャンネル',
+    'イッツコムch10',
+    'イッツコムch11',
+    'スカパー！ナビ1',
+    'スカパー！ナビ2',
+    'eo光チャンネル',
+    'ZTV',
+    'BaycomCH',
+    'ベイコム12CH',
+  ]
     .find(n => ch.type === 'GR' && ch.name.startsWith(n))
   if (community)
     return `${LOGO_BASE}community-channels/${encodeURIComponent(community.replace(':', '：'))}.png`
   // スターデジオは 100 チャンネルすべて同じロゴ
   if (ch.type === 'SKY' && ch.service_id >= 400 && ch.service_id <= 499)
     candidates.push('NID1-SID400')
+  const direct = candidates.find(id => BUNDLED.has(id))
+  if (direct)
+    return `${LOGO_BASE}${direct}.png`
   if (ch.is_subchannel) {
     // サブチャンネルはメインチャンネル (同じネットワークで一番若いサービス ID) のロゴを使う
     const all = await fetchJson<Record<string, ChannelInfo[]>>('/api/channels')
-    const main = Object.values(all ?? {})
+    if (!all)
+      return undefined
+    const main = Object.values(all)
       .flat()
       .filter(c => c.network_id === ch.network_id)
-      .reduce<ChannelInfo | null>((min, c) => (!min || c.service_id < min.service_id ? c : min), null)
+      .reduce<ChannelInfo | null>((min, c) => (!min || c.service_id < min.service_id
+        ? c
+        : min), null)
     if (main)
       candidates.push(main.id)
   }
   const hit = candidates.find(id => BUNDLED.has(id))
-  return hit ? `${LOGO_BASE}${hit}.png` : null
+  return hit
+    ? `${LOGO_BASE}${hit}.png`
+    : null
 }
 
 async function getLogo(ch: ChannelInfo | null | undefined): Promise<string | null> {
@@ -446,19 +466,17 @@ async function getLogo(ch: ChannelInfo | null | undefined): Promise<string | nul
   }
   const url = await pending
   logoPending.delete(ch.id)
-  logoCache.set(ch.id, url)
-  return url
+  if (url !== undefined)
+    logoCache.set(ch.id, url)
+  return url ?? null
 }
-
-// API 結果のキャッシュ (チャンネル/録画ごと)
-let cacheKey = ''
-let cacheTime = 0
-let channelCache: ChannelInfo | null = null
-let videoCache: VideoInfo | null = null
 
 async function fetchJson<T>(path: string): Promise<T | null> {
   try {
-    const res = await fetch(`${location.origin}${path}`, { credentials: 'include' })
+    const res = await fetch(`${location.origin}${path}`, {
+      credentials: 'include',
+      signal: AbortSignal.timeout(10_000),
+    })
     if (!res.ok)
       return null
     return await res.json() as T
@@ -468,26 +486,56 @@ async function fetchJson<T>(path: string): Promise<T | null> {
   }
 }
 
-async function getChannel(id: string): Promise<ChannelInfo | null> {
-  const now = Date.now()
-  const end = channelCache?.program_present ? new Date(channelCache.program_present.end_time).getTime() : 0
-  // チャンネルが変わった・30秒経った・番組が終わった ときに取り直す
-  if (cacheKey !== `ch:${id}` || now - cacheTime > 30000 || (end && now > end)) {
-    channelCache = await fetchJson<ChannelInfo>(`/api/channels/${encodeURIComponent(id)}`)
-    cacheKey = `ch:${id}`
-    cacheTime = now
+let activeApiPath = ''
+
+function createApiLoader<T>(
+  resource: 'channels' | 'videos',
+  shouldRefresh: (data: T | null, age: number, now: number) => boolean,
+  timeFromRequestStart = false,
+) {
+  const pending = new Map<string, Promise<T | null>>()
+  let cache: { data: T | null, time: number } | undefined
+
+  return async (id: string): Promise<T | null> => {
+    const path = `/api/${resource}/${encodeURIComponent(id)}`
+    if (activeApiPath !== path) {
+      activeApiPath = path
+      cache = undefined
+    }
+
+    const inFlight = pending.get(path)
+    if (inFlight)
+      return inFlight
+
+    const now = Date.now()
+    if (cache && !shouldRefresh(cache.data, now - cache.time, now))
+      return cache.data
+
+    const request = fetchJson<T>(path)
+      .then((data) => {
+        if (activeApiPath === path) {
+          const time = timeFromRequestStart
+            ? now
+            : Date.now()
+          cache = { data, time }
+        }
+        return data
+      })
+      .finally(() => pending.delete(path))
+    pending.set(path, request)
+    return request
   }
-  return channelCache
 }
 
-async function getVideo(id: string): Promise<VideoInfo | null> {
-  if (cacheKey !== `vid:${id}`) {
-    videoCache = await fetchJson<VideoInfo>(`/api/videos/${encodeURIComponent(id)}`)
-    cacheKey = `vid:${id}`
-    cacheTime = Date.now()
-  }
-  return videoCache
-}
+const getChannel = createApiLoader<ChannelInfo>('channels', (channel, age, now) => {
+  const end = channel?.program_present
+    ? new Date(channel.program_present.end_time).getTime()
+    : 0
+  // 30秒経った・番組が終わった ときに取り直す
+  return age > 30000 || (age > 5000 && end > 0 && now > end)
+}, true)
+
+const getVideo = createApiLoader<VideoInfo>('videos', (video, age) => !video && age > 5000)
 
 const pageNames: Record<string, string> = {
   '/': 'ホーム',
@@ -504,12 +552,19 @@ const pageNames: Record<string, string> = {
   '/mypage/': 'マイページ',
 }
 
+let updateSequence = 0
+
 presence.on('UpdateData', async () => {
+  const sequence = ++updateSequence
+  const { href, pathname } = document.location
+  const isCurrent = () => sequence === updateSequence && href === document.location.href
   const [showTimestamp, showProgram, browsing] = await Promise.all([
     presence.getSetting<boolean>('timestamp'),
     presence.getSetting<boolean>('showProgram'),
     presence.getSetting<boolean>('browsing'),
   ])
+  if (!isCurrent())
+    return
 
   const presenceData: PresenceData = {
     name: 'KonomiTV',
@@ -518,7 +573,10 @@ presence.on('UpdateData', async () => {
     largeImageText: 'KonomiTV',
   }
 
-  const { pathname } = document.location
+  const publish = () => {
+    if (isCurrent())
+      presence.setActivity(presenceData)
+  }
   const video = document.querySelector<HTMLVideoElement>('video')
 
   // ***** テレビのライブ視聴 *****
@@ -526,7 +584,9 @@ presence.on('UpdateData', async () => {
   if (live) {
     const ch = await getChannel(live[1]!)
     const prog = ch?.program_present
-    presenceData.details = showProgram ? (prog?.title ?? 'テレビを視聴中') : 'テレビを視聴中'
+    presenceData.details = showProgram
+      ? (prog?.title ?? 'テレビを視聴中')
+      : 'テレビを視聴中'
     presenceData.state = ch?.name ?? live[1]
     const liveLogo = await getLogo(ch)
     if (liveLogo) {
@@ -543,7 +603,7 @@ presence.on('UpdateData', async () => {
       presenceData.startTimestamp = Math.floor(new Date(prog.start_time).getTime() / 1000)
       presenceData.endTimestamp = Math.floor(new Date(prog.end_time).getTime() / 1000)
     }
-    presence.setActivity(presenceData)
+    publish()
     return
   }
 
@@ -551,7 +611,9 @@ presence.on('UpdateData', async () => {
   const rec = pathname.match(/^\/videos\/watch\/([^/]+)/)
   if (rec) {
     const v = await getVideo(rec[1]!)
-    presenceData.details = showProgram ? (v?.title ?? '録画番組を視聴中') : '録画番組を視聴中'
+    presenceData.details = showProgram
+      ? (v?.title ?? '録画番組を視聴中')
+      : '録画番組を視聴中'
     presenceData.state = v?.channel?.name ?? '録画番組'
     const recLogo = await getLogo(v?.channel)
     if (recLogo) {
@@ -566,7 +628,7 @@ presence.on('UpdateData', async () => {
     }
     if (showTimestamp && video && !video.paused && Number.isFinite(video.duration))
       [presenceData.startTimestamp, presenceData.endTimestamp] = getTimestampsFromMedia(video)
-    presence.setActivity(presenceData)
+    publish()
     return
   }
 
@@ -575,7 +637,9 @@ presence.on('UpdateData', async () => {
     presence.clearActivity()
     return
   }
-  presenceData.details = pathname.startsWith('/settings') ? '設定' : (pageNames[pathname] ?? 'ブラウジング中')
+  presenceData.details = pathname.startsWith('/settings')
+    ? '設定'
+    : (pageNames[pathname] ?? 'ブラウジング中')
   if (pathname === '/tv/search' || pathname === '/videos/search') {
     presenceData.smallImageKey = Assets.Search
     presenceData.smallImageText = '検索中'
@@ -584,6 +648,7 @@ presence.on('UpdateData', async () => {
     presenceData.smallImageKey = Assets.Viewing
     presenceData.smallImageText = 'ブラウジング中'
   }
-  presenceData.startTimestamp = browsingTimestamp
-  presence.setActivity(presenceData)
+  if (showTimestamp)
+    presenceData.startTimestamp = browsingTimestamp
+  publish()
 })
