@@ -22,8 +22,6 @@ function togglePrivacy(): void {
   if (!privacyButtonShown)
     return
 
-  privateMode = !privateMode
-  ensurePrivacyButton(document, privateMode, togglePrivacy)
   sendPrivacyCommand('toggle')
 }
 
@@ -44,9 +42,24 @@ window.addEventListener('message', (event) => {
   syncPrivacyButton()
 })
 
+function getMainVideo(): HTMLVideoElement | null {
+  const videos = [...document.querySelectorAll<HTMLVideoElement>('video')]
+    .filter(video => Number.isFinite(video.duration) && video.duration > 0)
+  if (!videos.length)
+    return null
+  return videos.sort((a, b) =>
+    Number(!b.paused) - Number(!a.paused)
+    || (b.offsetWidth * b.offsetHeight) - (a.offsetWidth * a.offsetHeight),
+  )[0] ?? null
+}
+
 iframe.on('UpdateData', async () => {
-  const video = document.querySelector<HTMLVideoElement>('video')
-  if (video && !Number.isNaN(video.duration)) {
+  const video = getMainVideo()
+  if (!video) {
+    removePrivacyButton(document)
+    return
+  }
+  if (!video.ended) {
     if (hasPrivacyState) {
       syncPrivacyButton()
     }
@@ -59,6 +72,7 @@ iframe.on('UpdateData', async () => {
       duration: video.duration,
       currTime: video.currentTime,
       paused: video.paused,
+      playbackRate: video.playbackRate,
     })
   }
 })

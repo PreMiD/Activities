@@ -1,11 +1,11 @@
-import { ActivityType, Assets, getTimestamps, StatusDisplayType } from 'premid'
+import { ActivityType, Assets, StatusDisplayType } from 'premid'
+import type { StoredPrivacy } from './privacy.js'
 import {
-  getEpisodeKey,
-  getEpisodePrivacy,
   isPrivacyCommandMessage,
-  parsePrivacyOverrides,
+  migrateLegacyOverrides,
+  parseStoredPrivacy,
   PRIVACY_MESSAGE_SOURCE,
-  toggleEpisodePrivacy,
+  resolvePrivacy,
 } from './privacy.js'
 import { ensurePrivacyButton, removePrivacyButton } from './privacyUi.js'
 
@@ -13,127 +13,155 @@ const presence = new Presence({
   clientId: '1264754447276310599',
 })
 
-const privacyStorageKey = 'pmdAnimeVietSubPrivacyOverrides'
-const privacyFrames = new Set<Window>()
-let currentEpisodeKey = ''
-let currentEpisodePrivacy = false
-let currentPrivacyButtonShown = true
-let lastBroadcastEpisodeKey = ''
+const privacyStorageKey = 'pmdAnimeVietSubPrivacy:v2'
+const legacyPrivacyStorageKey = 'pmdAnimeVietSubPrivacyOverrides'
+const privacyFrames = new Map<Window, string>()
+let privateMode = false
+let settingPrivacy = false
+let privacyButtonShown = true
 let lastBroadcastPrivacy: boolean | null = null
 let lastBroadcastPrivacyButtonShown: boolean | null = null
 
-function readPrivacyOverrides() {
-  return parsePrivacyOverrides(localStorage.getItem(privacyStorageKey))
+function storageGet(key: string): string | null {
+  try {
+    return localStorage.getItem(key)
+  }
+  catch {
+    return null
+  }
 }
 
-function sendPrivacyState(
-  target: Window,
-  privateMode: boolean,
-  privacyButtonShown: boolean,
-): void {
+function storageSet(key: string, value: string): void {
+  try {
+    localStorage.setItem(key, value)
+  }
+  catch {}
+}
+
+function storageRemove(key: string): void {
+  try {
+    localStorage.removeItem(key)
+  }
+  catch {}
+}
+
+function readStoredPrivacy(): StoredPrivacy | null {
+  const stored = parseStoredPrivacy(storageGet(privacyStorageKey))
+  if (stored)
+    return stored
+
+  const migrated = migrateLegacyOverrides(storageGet(legacyPrivacyStorageKey))
+  if (migrated) {
+    storageSet(privacyStorageKey, JSON.stringify(migrated))
+    storageRemove(legacyPrivacyStorageKey)
+  }
+  return migrated
+}
+
+async function refreshPrivacy(): Promise<boolean> {
+  const [setting, buttonShown] = await Promise.all([
+    presence.getSetting<boolean>('privacy').catch(() => false),
+    presence.getSetting<boolean>('privacy-shown').catch(() => true),
+  ])
+  settingPrivacy = setting ?? false
+  privacyButtonShown = buttonShown ?? true
+
+  const resolved = resolvePrivacy(settingPrivacy, readStoredPrivacy())
+  if (!resolved.stored)
+    storageRemove(privacyStorageKey)
+  privateMode = resolved.privateMode
+  return privateMode
+}
+
+function sendPrivacyState(target: Window, origin: string): void {
   target.postMessage({
     source: PRIVACY_MESSAGE_SOURCE,
     type: 'state',
     privateMode,
     privacyButtonShown,
-  }, '*')
+  }, origin)
 }
 
-function broadcastPrivacyState(
-  privateMode: boolean,
-  privacyButtonShown: boolean,
-  force = false,
-): void {
+function broadcastPrivacyState(force = false): void {
+  const liveFrames = new Set(
+    [...document.querySelectorAll('iframe')].map(frame => frame.contentWindow),
+  )
+  for (const frame of privacyFrames.keys()) {
+    if (!liveFrames.has(frame))
+      privacyFrames.delete(frame)
+  }
+
   if (!force
-    && lastBroadcastEpisodeKey === currentEpisodeKey
     && lastBroadcastPrivacy === privateMode
     && lastBroadcastPrivacyButtonShown === privacyButtonShown) {
     return
   }
 
-  lastBroadcastEpisodeKey = currentEpisodeKey
   lastBroadcastPrivacy = privateMode
   lastBroadcastPrivacyButtonShown = privacyButtonShown
-  for (const frame of privacyFrames) {
-    try {
-      sendPrivacyState(frame, privateMode, privacyButtonShown)
-    }
-    catch {
-      privacyFrames.delete(frame)
-    }
-  }
+  for (const [frame, origin] of privacyFrames)
+    sendPrivacyState(frame, origin)
 }
 
-function toggleCurrentEpisodePrivacy(): void {
-  const overrides = toggleEpisodePrivacy(
-    false,
-    currentEpisodeKey,
-    readPrivacyOverrides(),
-  )
-  localStorage.setItem(privacyStorageKey, JSON.stringify(overrides))
-  currentEpisodePrivacy = getEpisodePrivacy(
-    false,
-    currentEpisodeKey,
-    overrides,
-  )
-  if (currentPrivacyButtonShown)
-    ensurePrivacyButton(document, currentEpisodePrivacy, toggleCurrentEpisodePrivacy)
-  broadcastPrivacyState(currentEpisodePrivacy, currentPrivacyButtonShown, true)
-}
-
-async function sendInitialPrivacyState(target: Window): Promise<void> {
-  currentPrivacyButtonShown = await presence.getSetting<boolean>('privacy-shown')
-  currentEpisodeKey = getEpisodeKey(document.location.pathname, document.location.search)
-  currentEpisodePrivacy = getEpisodePrivacy(
-    false,
-    currentEpisodeKey,
-    readPrivacyOverrides(),
-  )
-  sendPrivacyState(target, currentEpisodePrivacy, currentPrivacyButtonShown)
+async function togglePrivacyMode(): Promise<void> {
+  await refreshPrivacy()
+  privateMode = !privateMode
+  storageSet(privacyStorageKey, JSON.stringify({
+    privateMode,
+    basedOnSetting: settingPrivacy,
+  } satisfies StoredPrivacy))
+  if (privacyButtonShown)
+    ensurePrivacyButton(document, privateMode, () => void togglePrivacyMode())
+  broadcastPrivacyState(true)
 }
 
 window.addEventListener('message', (event) => {
-  if (!isPrivacyCommandMessage(event.data) || !event.source || !isWatchPage())
+  if (!isPrivacyCommandMessage(event.data) || !event.source)
+    return
+
+  const isKnownFrame = [...document.querySelectorAll('iframe')]
+    .some(frame => frame.contentWindow === event.source)
+  if (!isKnownFrame)
     return
 
   const target = event.source as Window
-  privacyFrames.add(target)
+  privacyFrames.set(target, event.origin)
 
-  if (event.data.type === 'request-state') {
-    void sendInitialPrivacyState(target)
-    return
-  }
-
-  currentEpisodeKey = getEpisodeKey(document.location.pathname, document.location.search)
-
-  if (currentPrivacyButtonShown) {
-    const overrides = toggleEpisodePrivacy(
-      false,
-      currentEpisodeKey,
-      readPrivacyOverrides(),
-    )
-    localStorage.setItem(privacyStorageKey, JSON.stringify(overrides))
-  }
-
-  currentEpisodePrivacy = getEpisodePrivacy(
-    false,
-    currentEpisodeKey,
-    readPrivacyOverrides(),
-  )
-  sendPrivacyState(target, currentEpisodePrivacy, currentPrivacyButtonShown)
+  void (async () => {
+    if (event.data.type === 'toggle' && privacyButtonShown && isWatchPage())
+      await togglePrivacyMode()
+    else
+      await refreshPrivacy()
+    sendPrivacyState(target, event.origin)
+  })()
 })
 
-let browsingTimestamp = Number.parseInt(sessionStorage.getItem('PMD_browsing_time') || '0', 10)
-if (!browsingTimestamp || Number.isNaN(browsingTimestamp)) {
-  browsingTimestamp = Math.floor(Date.now() / 1000)
-  sessionStorage.setItem('PMD_browsing_time', browsingTimestamp.toString())
+function loadBrowsingTimestamp(): number {
+  const now = Math.floor(Date.now() / 1000)
+  try {
+    const stored = Number.parseInt(
+      sessionStorage.getItem('PMD_browsing_time') || '0',
+      10,
+    )
+    if (stored > 0 && stored <= now)
+      return stored
+    sessionStorage.setItem('PMD_browsing_time', now.toString())
+  }
+  catch {}
+  return now
 }
 
-let iFrameData: {
+const browsingTimestamp = loadBrowsingTimestamp()
+
+interface IFrameData {
   currTime: number
   duration: number
   paused: boolean
-} | null = null
+  playbackRate: number
+  receivedAt: number
+}
+
+let iFrameData: IFrameData | null = null
 
 enum ActivityAssets {
   Logo = 'https://cdn.rcd.gg/PreMiD/websites/A/AnimeVietSub/assets/logo.png',
@@ -145,8 +173,17 @@ presence.on(
     currTime: number
     duration: number
     paused: boolean
+    playbackRate?: number
   }) => {
-    iFrameData = data
+    if (Number.isFinite(data.duration) && data.duration > 0) {
+      iFrameData = {
+        currTime: data.currTime,
+        duration: data.duration,
+        paused: data.paused,
+        playbackRate: data.playbackRate || 1,
+        receivedAt: Date.now(),
+      }
+    }
   },
 )
 
@@ -176,20 +213,28 @@ function getAnimeTitle(): string | null {
 
   return null
 }
-function getAnimePoster(): string | undefined {
-  const metaSelectors = [
-    'meta[property="og:image"]',
-    'meta[itemprop="image"]',
-    'meta[name="twitter:image"]',
-    'link[rel="image_src"]',
-  ]
-
-  for (const selector of metaSelectors) {
-    const meta = document.querySelector(selector)
-    const content = meta?.getAttribute('content') || meta?.getAttribute('href')
-    if (content)
-      return content
+function normalizeImageUrl(raw: string | null | undefined): string | undefined {
+  if (!raw)
+    return undefined
+  try {
+    const url = new URL(raw, document.location.href)
+    return url.protocol === 'http:' || url.protocol === 'https:'
+      ? url.href
+      : undefined
   }
+  catch {
+    return undefined
+  }
+}
+
+function getAnimePoster(): string | undefined {
+  const candidates: (string | null | undefined)[] = []
+
+  const posterImages = document.querySelectorAll<HTMLImageElement>(
+    'img[src*="/poster/"], img[data-src*="/poster/"]',
+  )
+  for (const img of posterImages)
+    candidates.push(img.currentSrc || img.src, img.dataset.src)
 
   const imgSelectors = [
     '.Objf img',
@@ -201,14 +246,53 @@ function getAnimePoster(): string | undefined {
     '.detail-poster img',
     '#poster img',
   ]
-
   for (const selector of imgSelectors) {
     const img = document.querySelector<HTMLImageElement>(selector)
-    if (img?.src)
-      return img.src
+    if (img)
+      candidates.push(img.currentSrc || img.src, img.dataset.src)
   }
 
+  const metaSelectors = [
+    'meta[property="og:image"]',
+    'meta[itemprop="image"]',
+    'meta[name="twitter:image"]',
+    'link[rel="image_src"]',
+  ]
+  for (const selector of metaSelectors) {
+    const meta = document.querySelector(selector)
+    candidates.push(meta?.getAttribute('content') || meta?.getAttribute('href'))
+  }
+
+  for (const candidate of candidates) {
+    const url = normalizeImageUrl(candidate)
+    if (url)
+      return url
+  }
   return undefined
+}
+
+function getMainVideo(): HTMLVideoElement | null {
+  const videos = [...document.querySelectorAll<HTMLVideoElement>('video')]
+    .filter(video => Number.isFinite(video.duration) && video.duration > 0)
+  if (!videos.length)
+    return null
+  return videos.sort((a, b) =>
+    Number(!b.paused) - Number(!a.paused)
+    || (b.offsetWidth * b.offsetHeight) - (a.offsetWidth * a.offsetHeight),
+  )[0] ?? null
+}
+
+function mediaTimestamps(
+  currTime: number,
+  duration: number,
+  playbackRate = 1,
+): [number, number] {
+  const now = Date.now() / 1000
+  const rate = playbackRate > 0 ? playbackRate : 1
+  return [
+    Math.floor(now - currTime / rate),
+    Math.floor(now + (duration - currTime) / rate),
+  ]
 }
 
 function getEpisodeName(): string | null {
@@ -229,13 +313,23 @@ function getEpisodeName(): string | null {
       return el.textContent.trim()
   }
 
-  // Fallback: Extract from URL (e.g., /tap-07-113601.html)
   const urlMatch = document.location.pathname.match(/(?:tap|ep|episode)-?(\d+)/i)
   if (urlMatch && urlMatch[1]) {
     return `Tập ${urlMatch[1]}`
   }
 
   return null
+}
+
+function isMovieAnime(title: string | null, episode: string | null): boolean {
+  const ep = (episode ?? '').trim()
+  if (/^(xem\s+)?(tập\s*)?(full|movie)$/i.test(ep) || /\bxem\s+full\b/i.test(ep) || /\bmovie\b/i.test(ep))
+    return true
+  if (/tap-full|\/full[-.]/i.test(document.location.pathname))
+    return true
+  const singleEpisode = !ep || /^(tập\s*)?0*1$/i.test(ep) || /^(xem\s+)?(tập\s*)?full$/i.test(ep)
+  return singleEpisode
+    && /\bthe movie\b|\bmovie\b|phim điện ảnh/i.test(title ?? '')
 }
 
 function isWatchPage(): boolean {
@@ -250,7 +344,6 @@ function isWatchPage(): boolean {
   if (/[?&]tap=/i.test(href))
     return true
 
-  // Detect player explicitly (avoiding simple iframes which might just be trailers)
   if (document.querySelector('.watch-player, #media-player, #player, .play-video, #video-player')) {
     return true
   }
@@ -263,17 +356,21 @@ function isDetailPage(): boolean {
   return /^\/phim\//.test(pathname)
 }
 
-presence.on('UpdateData', async () => {
+async function updateData(): Promise<void> {
   const presenceData: PresenceData = {
     type: ActivityType.Watching,
     largeImageKey: ActivityAssets.Logo,
     startTimestamp: browsingTimestamp,
   }
 
+  const [buttonsSetting, displayTypeSetting] = await Promise.all([
+    presence.getSetting<boolean>('buttons').catch(() => true),
+    presence.getSetting<number>('displayType').catch(() => 1),
+    refreshPrivacy(),
+  ])
+  const buttons = buttonsSetting ?? true
+  const displayType = displayTypeSetting ?? 1
   const { pathname, href } = document.location
-  const buttons = await presence.getSetting<boolean>('buttons')
-  const privacyButtonShown = await presence.getSetting<boolean>('privacy-shown')
-  const displayType = await presence.getSetting<number>('displayType')
   const watchPage = isWatchPage()
   const detailPage = isDetailPage()
 
@@ -282,37 +379,32 @@ presence.on('UpdateData', async () => {
     ? StatusDisplayType.Name
     : StatusDisplayType.Details
 
-  currentPrivacyButtonShown = privacyButtonShown
-  currentEpisodeKey = getEpisodeKey(pathname, document.location.search)
-  currentEpisodePrivacy = watchPage
-    ? getEpisodePrivacy(false, currentEpisodeKey, readPrivacyOverrides())
-    : false
+  if (!watchPage)
+    removePrivacyButton(document)
 
   if (watchPage) {
     delete presenceData.startTimestamp
 
     if (privacyButtonShown)
-      ensurePrivacyButton(document, currentEpisodePrivacy, toggleCurrentEpisodePrivacy)
+      ensurePrivacyButton(document, privateMode, () => void togglePrivacyMode())
     else
       removePrivacyButton(document)
-    broadcastPrivacyState(currentEpisodePrivacy, privacyButtonShown)
+    broadcastPrivacyState()
 
     const title = getAnimeTitle()
     const episode = getEpisodeName()
     const poster = getAnimePoster()
 
-    if (poster) {
-      presenceData.largeImageKey = poster
-    }
-    else {
-      delete presenceData.largeImageKey
-    }
+    presenceData.largeImageKey = poster ?? ActivityAssets.Logo
 
     if (title)
       presenceData.details = title
 
     let stateText = ''
-    if (episode) {
+    if (isMovieAnime(title, episode)) {
+      stateText = 'Movie'
+    }
+    else if (episode) {
       const epStr = episode.trim()
       let epFormatted = ''
       if (/^\d+$/.test(epStr)) {
@@ -343,13 +435,18 @@ presence.on('UpdateData', async () => {
     if (stateText)
       presenceData.state = stateText
 
-    const video = document.querySelector<HTMLVideoElement>('video')
+    const video = getMainVideo()
+    const freshIFrameData = iFrameData
+      && Date.now() - iFrameData.receivedAt < 5000
+      ? iFrameData
+      : null
 
-    if (video && !Number.isNaN(video.duration)) {
+    if (video) {
       if (!video.paused) {
-        [presenceData.startTimestamp, presenceData.endTimestamp] = getTimestamps(
-          Math.floor(video.currentTime),
-          Math.floor(video.duration),
+        [presenceData.startTimestamp, presenceData.endTimestamp] = mediaTimestamps(
+          video.currentTime,
+          video.duration,
+          video.playbackRate,
         )
         presenceData.smallImageKey = Assets.Play
         presenceData.smallImageText = 'Đang phát'
@@ -361,11 +458,12 @@ presence.on('UpdateData', async () => {
         delete presenceData.endTimestamp
       }
     }
-    else if (iFrameData) {
-      if (!iFrameData.paused) {
-        [presenceData.startTimestamp, presenceData.endTimestamp] = getTimestamps(
-          Math.floor(iFrameData.currTime),
-          Math.floor(iFrameData.duration),
+    else if (freshIFrameData) {
+      if (!freshIFrameData.paused) {
+        [presenceData.startTimestamp, presenceData.endTimestamp] = mediaTimestamps(
+          freshIFrameData.currTime,
+          freshIFrameData.duration,
+          freshIFrameData.playbackRate,
         )
         presenceData.smallImageKey = Assets.Play
         presenceData.smallImageText = 'Đang phát'
@@ -391,15 +489,10 @@ presence.on('UpdateData', async () => {
     const title = getAnimeTitle()
     const poster = getAnimePoster()
 
-    if (poster) {
-      presenceData.largeImageKey = poster
-    }
-    else {
-      delete presenceData.largeImageKey
-    }
+    presenceData.largeImageKey = poster ?? ActivityAssets.Logo
     if (title) {
       presenceData.details = title
-      presenceData.state = 'Đang xem'
+      presenceData.state = isMovieAnime(title, null) ? 'Movie' : 'Đang xem'
     }
     else {
       presenceData.details = 'Đang xem'
@@ -443,23 +536,31 @@ presence.on('UpdateData', async () => {
     }
   }
 
-  if (currentEpisodePrivacy && (watchPage || detailPage)) {
+  if (privateMode) {
     presenceData.details = 'Đang xem Anime'
     delete presenceData.state
     presenceData.largeImageKey = ActivityAssets.Logo
     delete presenceData.smallImageKey
     delete presenceData.smallImageText
-
-    if (watchPage) {
-      delete presenceData.startTimestamp
-      delete presenceData.endTimestamp
-    }
-
+    delete presenceData.startTimestamp
+    delete presenceData.endTimestamp
     delete presenceData.buttons
   }
+
+  if (typeof presenceData.details === 'string')
+    presenceData.details = presenceData.details.slice(0, 128)
+  if (typeof presenceData.state === 'string')
+    presenceData.state = presenceData.state.slice(0, 128)
 
   if (presenceData.details)
     presence.setActivity(presenceData)
   else
     presence.clearActivity()
+}
+
+presence.on('UpdateData', async () => {
+  try {
+    await updateData()
+  }
+  catch {}
 })

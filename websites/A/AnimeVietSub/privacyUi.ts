@@ -42,7 +42,7 @@ const pictureInPictureControlSelectors = [
   '[title*="Picture-in-Picture"]',
 ]
 
-const actionControlClass = /(?:^|[-_])(?:settings?|picture|pip|fullscreen|quality|captions?|subtitles?|overflow|menu)(?:$|[-_])/i
+const actionControlClass = /(?:^|[-_])(?:settings?|picture|pip|fullscreen|quality|captions?|subtitles?|overflow|menu|hidden|disabled)(?:$|[-_])/i
 
 const eyeIcon = `
   <svg data-private="false" aria-hidden="true" viewBox="0 0 576 512">
@@ -89,7 +89,6 @@ function getPlayerHost(video: HTMLVideoElement): HTMLElement | null {
 function getControlBar(document: Document, host: HTMLElement | null): HTMLElement | null {
   for (const selector of controlBarSelectors) {
     const controls = host?.querySelector<HTMLElement>(selector)
-      ?? document.querySelector<HTMLElement>(selector)
     if (controls)
       return controls
   }
@@ -114,7 +113,9 @@ function getDirectControl(
 ): HTMLElement | null {
   while (control?.parentElement && control.parentElement !== controls)
     control = control.parentElement
-  return control?.parentElement === controls ? control : null
+  return control?.parentElement === controls
+    ? control
+    : null
 }
 
 function mountPrivacyButton(
@@ -157,15 +158,18 @@ function syncPrivacyButtonAppearance(
   button: HTMLButtonElement,
   nativeControl: HTMLElement | null,
 ): void {
-  const nativeClasses = nativeControl?.className
-    .split(/\s+/)
-    .filter(className => className && !actionControlClass.test(className))
-    ?? []
+  const nativeClasses = typeof nativeControl?.className === 'string'
+    ? nativeControl.className
+        .split(/\s+/)
+        .filter(className => className && !actionControlClass.test(className))
+    : []
 
-  button.className = [...new Set([
-    ...nativeClasses,
-    'pmd-avs-privacy-button',
-  ])].join(' ')
+  button.className = [
+    ...new Set([
+      ...nativeClasses,
+      'pmd-avs-privacy-button',
+    ]),
+  ].join(' ')
 }
 
 export function setPrivacyButtonState(button: HTMLButtonElement, privateMode: boolean): void {

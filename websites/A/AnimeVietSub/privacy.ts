@@ -1,5 +1,3 @@
-export type PrivacyOverrides = Record<string, boolean>
-
 export const PRIVACY_MESSAGE_SOURCE = 'premid-animevietsub-privacy'
 
 export interface PrivacyCommandMessage {
@@ -13,8 +11,6 @@ export interface PrivacyStateMessage {
   privateMode: boolean
   privacyButtonShown: boolean
 }
-
-const unsafeKeys = new Set(['__proto__', 'constructor', 'prototype'])
 
 export function isPrivacyCommandMessage(value: unknown): value is PrivacyCommandMessage {
   if (!value || typeof value !== 'object')
@@ -36,49 +32,52 @@ export function isPrivacyStateMessage(value: unknown): value is PrivacyStateMess
     && typeof message.privacyButtonShown === 'boolean'
 }
 
-export function parsePrivacyOverrides(raw: string | null): PrivacyOverrides {
-  try {
-    const parsed: unknown = JSON.parse(raw ?? '{}')
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed))
-      return {}
+export interface StoredPrivacy {
+  privateMode: boolean
+  basedOnSetting: boolean
+}
 
-    const overrides: PrivacyOverrides = {}
-    for (const [key, value] of Object.entries(parsed)) {
-      if (unsafeKeys.has(key) || typeof value !== 'boolean')
-        return {}
-      overrides[key] = value
-    }
-    return overrides
+export function parseStoredPrivacy(raw: string | null): StoredPrivacy | null {
+  try {
+    const parsed: unknown = JSON.parse(raw ?? 'null')
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed))
+      return null
+
+    const { privateMode, basedOnSetting } = parsed as Partial<StoredPrivacy>
+    return typeof privateMode === 'boolean'
+      && typeof basedOnSetting === 'boolean'
+      ? { privateMode, basedOnSetting }
+      : null
   }
   catch {
-    return {}
+    return null
   }
 }
 
-export function getEpisodeKey(pathname: string, search: string): string {
-  const normalizedPath = pathname.replace(/\/+$/, '') || '/'
-  const episode = new URLSearchParams(search).get('tap')
-
-  return episode
-    ? `${normalizedPath}?tap=${encodeURIComponent(episode)}`
-    : normalizedPath
+export function resolvePrivacy(
+  settingPrivacy: boolean,
+  stored: StoredPrivacy | null,
+): { privateMode: boolean, stored: StoredPrivacy | null } {
+  if (!stored || stored.basedOnSetting !== settingPrivacy)
+    return { privateMode: settingPrivacy, stored: null }
+  return { privateMode: stored.privateMode, stored }
 }
 
-export function getEpisodePrivacy(
-  globalPrivacy: boolean,
-  episodeKey: string,
-  overrides: PrivacyOverrides,
-): boolean {
-  return overrides[episodeKey] ?? globalPrivacy
-}
+export function migrateLegacyOverrides(
+  raw: string | null,
+): StoredPrivacy | null {
+  try {
+    const parsed: unknown = JSON.parse(raw ?? 'null')
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed))
+      return null
 
-export function toggleEpisodePrivacy(
-  globalPrivacy: boolean,
-  episodeKey: string,
-  overrides: PrivacyOverrides,
-): PrivacyOverrides {
-  return {
-    ...overrides,
-    [episodeKey]: !getEpisodePrivacy(globalPrivacy, episodeKey, overrides),
+    const values = Object.values(parsed)
+    if (!values.length || !values.every(value => typeof value === 'boolean'))
+      return null
+
+    return { privateMode: values.some(Boolean), basedOnSetting: false }
+  }
+  catch {
+    return null
   }
 }
