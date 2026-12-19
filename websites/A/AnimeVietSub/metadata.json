@@ -7,8 +7,8 @@
   },
   "service": "AnimeVietSub",
   "description": {
-    "en": "Watch your favorite anime online with Vietnamese subtitles!",
-    "vi": "Xem anime yêu thích của bạn trực tuyến với phụ đề tiếng Việt!"
+    "en": "Watch anime online with Vietnamese subtitles!",
+    "vi": "Xem anime trực tuyến với phụ đề tiếng Việt!"
   },
   "url": "animevietsub.name",
   "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*animevietsub[s]?[.][a-z]+[/]",
@@ -33,7 +33,7 @@
     },
     {
       "id": "privacy",
-      "title": "Privacy Mode (hide anime title)",
+      "title": "Privacy Mode",
       "icon": "fad fa-eye-low-vision",
       "value": false
     },
