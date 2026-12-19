@@ -312,19 +312,51 @@ function getBaseUrl(doc: Document, pageUrl: string): string {
   return toAbsolute(base, pageUrl) ?? pageUrl
 }
 
+// Splits a srcset ("a.jpg 1x, b.jpg 2x", "a.jpg 640w,b.jpg 1280w", or just "a.jpg") into
+// candidates in one pass. A candidate without a size counts as 1x; commas inside URLs are kept.
+function parseSrcset(srcset: string): { url: string, size: number }[] {
+  const candidates: { url: string, size: number }[] = []
+  const tokens = srcset.trim().split(/\s+/)
+  for (let i = 0; i < tokens.length; i++) {
+    let url = (tokens[i] ?? '').replace(/^,+/, '')
+    if (!url)
+      continue
+    if (url.endsWith(',')) {
+      candidates.push({
+        url: url.replace(/,+$/, ''),
+        size: 1,
+      })
+      continue
+    }
+    // The size, possibly glued to the next URL by a comma ("1x,b.jpg").
+    const descriptor = tokens[i + 1]?.match(/^(\d+(?:\.\d+)?)[wx](,.*)?$/)
+    if (descriptor) {
+      candidates.push({
+        url,
+        size: Number.parseFloat(descriptor[1] ?? '1'),
+      })
+      if (descriptor[2] && descriptor[2] !== ',')
+        tokens[i + 1] = descriptor[2]
+      else
+        i++
+    }
+    else {
+      url = url.replace(/,+$/, '')
+      candidates.push({ url, size: 1 })
+    }
+  }
+  return candidates
+}
+
 // Reads the image the page is asking for, not the one still on screen: when the page
 // switches titles without reloading, currentSrc keeps the old picture until the new one loads.
 function getImageUrl(image: HTMLImageElement, base: string = getBaseUrl(document, document.location.href)): string | undefined {
   const srcset = image.getAttribute('srcset') ?? image.getAttribute('data-srcset')
   if (srcset) {
-    // "a.jpg 1x, b.jpg 2x" or "a.jpg 640w,b.jpg 1280w"; URLs can contain commas themselves.
-    const largest = Array.from(srcset.matchAll(/([^\s,]\S*)\s+(\d+(?:\.\d+)?)[wx]/g))
-      .map(([, url, size]) => ({
-        url,
-        size: Number.parseFloat(size ?? '0'),
-      }))
-      .sort((a, b) => b.size - a.size)[0]
-    const url = toAbsolute(largest?.url, base)
+    const url = parseSrcset(srcset)
+      .sort((a, b) => b.size - a.size)
+      .map(candidate => toAbsolute(candidate.url, base))
+      .find(Boolean)
     if (url)
       return url
   }
