@@ -14,7 +14,9 @@ presence.on('UpdateData', async () => {
     presenceData.details = 'In a Game'
 
     // this is done because classNames are randomized
-    const possibleScoreDiv = [...document.querySelectorAll('div div')] // score display is in two divs
+    const possibleScoreDiv = [
+      ...document.querySelectorAll('div div'),
+    ] // score display is in two divs
       .filter(d => d.innerHTML.match(/<div/g)?.length === 3) // score display has 3 divs inside it
       .find(d =>
         d?.firstElementChild?.nextElementSibling?.innerHTML.includes(':'),
@@ -124,5 +126,5 @@ presence.on('UpdateData', async () => {
 
   if (presenceData.details)
     presence.setActivity(presenceData)
-  else presence.setActivity()
+  else presence.clearActivity()
 })

@@ -162,7 +162,9 @@ presence.on('UpdateData', async () => {
     ]
   }
   if (page) {
-    presenceData.state = page.length > 128 ? `${page.slice(0, 120)}...` : (page as string)
+    presenceData.state = page.length > 128
+      ? `${page.slice(0, 120)}...`
+      : (page as string)
   }
 
   /**
@@ -197,7 +199,7 @@ presence.on('UpdateData', async () => {
    *
    */
   if (!presenceData.details) {
-    presence.setActivity()
+    presence.clearActivity()
   }
   else {
     if (showTimestamp)

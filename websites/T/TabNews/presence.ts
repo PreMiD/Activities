@@ -75,7 +75,9 @@ presence.on('UpdateData', async () => {
         switch (thirdLevelPath) {
           case 'pagina': {
             presenceData.details = `Vendo perfil de ${
-              !privacyMode ? secondLevelPath : 'Anônimo'
+              !privacyMode
+                ? secondLevelPath
+                : 'Anônimo'
             }`
             presenceData.state = `Página ${fourLevelPath}`
             break
@@ -112,5 +114,5 @@ presence.on('UpdateData', async () => {
 
   if (presenceData.details)
     presence.setActivity(presenceData)
-  else presence.setActivity()
+  else presence.clearActivity()
 })

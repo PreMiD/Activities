@@ -10,7 +10,9 @@ function getQuery() {
   const queryString = location.search.split('?', 2)
   const query = queryString && queryString.length > 0 && queryString[1]
     ? queryString[1].split('&').reduce((l, r) => {
-        const entry = r ? r.split('=', 2) : null
+        const entry = r
+          ? r.split('=', 2)
+          : null
         if (entry === null)
           return l
         return Object.assign(l, { [entry[0]!]: entry[1] })
@@ -178,17 +180,17 @@ presence.on('UpdateData', async () => {
     if (result && !result?.details) {
       result.details = strings.browsing
 
-      presence.setActivity()
+      presence.clearActivity()
     }
     else if (result) {
       presence.setActivity(result)
     }
     else {
-      presence.setActivity()
+      presence.clearActivity()
     }
   }
 
   if (!presenceData.details)
-    presence.setActivity()
+    presence.clearActivity()
   else presence.setActivity(presenceData)
 })

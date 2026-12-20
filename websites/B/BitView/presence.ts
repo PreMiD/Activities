@@ -113,7 +113,9 @@ presence.on('UpdateData', async () => {
     presenceData.largeImageKey = getChannelAvatar()
     presenceData.smallImageKey = ActivityAssets.Logo
     presenceData.smallImageText = `${getChannelSuscribers()} Suscribers`
-    presenceData.buttons = [{ label: 'View Channel', url: href }]
+    presenceData.buttons = [
+      { label: 'View Channel', url: href },
+    ]
     presenceData.startTimestamp = browsingTimestamp
   }
   else if (pathname.includes('results')) {
@@ -155,5 +157,5 @@ presence.on('UpdateData', async () => {
 
   if (presenceData.details)
     presence.setActivity(presenceData)
-  else presence.setActivity()
+  else presence.clearActivity()
 })

@@ -51,15 +51,21 @@ presence.on('UpdateData', async () => {
     },
   }
   const { pathname, search, href, hostname } = document.location
-  const [cover, timestamp, privacy] = await Promise.all([
+  const [cover, timestamp, privacy, privategist, buttons] = await Promise.all([
     presence.getSetting<boolean>('cover'),
     presence.getSetting<boolean>('timestamp'),
     presence.getSetting<boolean>('privacy'),
+    presence.getSetting<boolean>('privategist'),
+    presence.getSetting<boolean>('buttons'),
   ])
 
   for (const [path, data] of Object.entries(pages)) {
-    if (pathname.includes(`/${path}`))
-      presenceData = { ...presenceData, ...data } as PresenceData
+    if (pathname.includes(`/${path}`)) {
+      presenceData = {
+        ...presenceData,
+        ...data,
+      } as PresenceData
+    }
   }
   if (hostname === 'github.com') {
     switch (true) {
@@ -75,7 +81,9 @@ presence.on('UpdateData', async () => {
           ?.textContent
           ?.split('·')[0]
           ?.trim()
-        presenceData.buttons = [{ label: 'View Profile', url: href }]
+        presenceData.buttons = [
+          { label: 'View Profile', url: href },
+        ]
         if (cover) {
           presenceData.largeImageKey = `${
             document.querySelector<HTMLImageElement>('img.avatar-user')?.src
@@ -95,7 +103,9 @@ presence.on('UpdateData', async () => {
           target: pathname.split('/')[4],
           id: pathname.split('/')[4],
         }
-        presenceData.buttons = [{ label: 'View Repository', url: href }]
+        presenceData.buttons = [
+          { label: 'View Repository', url: href },
+        ]
         if (cover && !privacy) {
           presenceData.largeImageKey = `https://avatars.githubusercontent.com/u/${
             document.querySelector<HTMLMetaElement>(
@@ -168,7 +178,9 @@ presence.on('UpdateData', async () => {
                 document.querySelector('bdi[data-testid="issue-title"]')
                   ?.textContent
               }`
-              presenceData.buttons = [{ label: 'View Issue', url: href }]
+              presenceData.buttons = [
+                { label: 'View Issue', url: href },
+              ]
             }
           }
           else {
@@ -207,7 +219,9 @@ presence.on('UpdateData', async () => {
           } - ${
             document.querySelector('[href="#top"]')?.textContent?.trim()
           }`
-          presenceData.buttons = [{ label: 'View Pull Request', url: href }]
+          presenceData.buttons = [
+            { label: 'View Pull Request', url: href },
+          ]
         }
         else if (pathname.endsWith('/discussions')) {
           if (privacy) {
@@ -234,7 +248,9 @@ presence.on('UpdateData', async () => {
             document.querySelector<HTMLHeadingElement>('h1.gh-header-title')
               ?.textContent
           }`
-          presenceData.buttons = [{ label: 'View Discussion', url: href }]
+          presenceData.buttons = [
+            { label: 'View Discussion', url: href },
+          ]
         }
         else if (
           pathname.includes('/pulse')
@@ -343,7 +359,9 @@ presence.on('UpdateData', async () => {
           .querySelector('span.p-nickname')
           ?.textContent
           ?.trim()
-        presenceData.buttons = [{ label: 'View Profile', url: href }]
+        presenceData.buttons = [
+          { label: 'View Profile', url: href },
+        ]
         if (cover) {
           presenceData.largeImageKey = `${
             document.querySelector<HTMLImageElement>(
@@ -365,10 +383,19 @@ presence.on('UpdateData', async () => {
           owner: pathname.split('/')[1],
           name: document.querySelector('[itemprop = \'name\'] > a')?.innerHTML,
         }
-        presenceData.buttons = [{ label: 'View Gist', url: href }]
-        presenceData.details = `Browsing gist ${gist.name} by ${gist.owner}`
+        const isPrivateGist = !!document.querySelector('.Label')
+        presenceData.buttons = isPrivateGist && !privategist
+          ? undefined
+          : [
+              { label: 'View Gist', url: href },
+            ]
+        presenceData.details = isPrivateGist && !privategist
+          ? 'Viewing a private gist'
+          : `Browsing gist ${gist.name} by ${gist.owner}`
     }
   }
+  if (!buttons)
+    delete presenceData.buttons
   if (timestamp)
     presenceData.startTimestamp = browsingTimestamp
   presence.setActivity(presenceData)

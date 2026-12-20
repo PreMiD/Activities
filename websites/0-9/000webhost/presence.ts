@@ -96,8 +96,12 @@ presence.on('UpdateData', async () => {
       }
 
       for (const [path, data] of Object.entries(pages)) {
-        if (pathname.includes(path))
-          presenceData = { ...presenceData, ...data } as PresenceData
+        if (pathname.includes(path)) {
+          presenceData = {
+            ...presenceData,
+            ...data,
+          } as PresenceData
+        }
       }
 
       if (!presenceData.details) {
@@ -122,5 +126,5 @@ presence.on('UpdateData', async () => {
     delete presenceData.buttons
   if (presenceData.details)
     presence.setActivity(presenceData)
-  else presence.setActivity()
+  else presence.clearActivity()
 })

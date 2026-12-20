@@ -12,7 +12,9 @@ function parseQueryString(queryString?: string) {
   for (const indexQuery in queries) {
     const indexPair = indexQuery.split('=')
     params[decodeURIComponent(indexPair[0] ?? '')] = decodeURIComponent(
-      indexPair.length > 1 ? indexPair[1] ?? '' : '',
+      indexPair.length > 1
+        ? indexPair[1] ?? ''
+        : '',
     )
   }
   return params
@@ -160,7 +162,7 @@ presence.on('UpdateData', async () => {
   }
 
   if (!presenceData.details) {
-    presence.setActivity()
+    presence.clearActivity()
   }
   else {
     presenceData.state ??= 'Navigating...'

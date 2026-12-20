@@ -114,7 +114,7 @@ presence.on('UpdateData', async () => {
 
   if (presenceData.details)
     presence.setActivity(presenceData)
-  else presence.setActivity()
+  else presence.clearActivity()
 })
 
 document.addEventListener('mouseover', (e) => {
@@ -133,5 +133,7 @@ function getScrollPercentage() {
   const { scrollHeight } = document.body
   const percentage = (scrollY / (scrollHeight - innerHeight)) * 100
 
-  return percentage === 0 ? 0 : percentage || 100
+  return percentage === 0
+    ? 0
+    : percentage || 100
 }

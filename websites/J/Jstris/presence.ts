@@ -133,7 +133,7 @@ presence.on('UpdateData', async () => {
 
   if (presenceData.details)
     presence.setActivity(presenceData)
-  else presence.setActivity()
+  else presence.clearActivity()
 })
 
 function getUsername() {
@@ -153,7 +153,9 @@ function parseQuery(search: string) {
   return JSON.parse(
     `{"${search.replaceAll('&', '","').replaceAll('=', '":"')}"}`,
     (key, value) => {
-      return key === '' ? value : decodeURIComponent(value)
+      return key === ''
+        ? value
+        : decodeURIComponent(value)
     },
   )
 }

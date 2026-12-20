@@ -63,7 +63,9 @@ presence.on('UpdateData', async () => {
             mainState = 'Species'
             if (chosenItemContainer) {
               subState = `${
-                /Female_thumb/.test(chosenItemImage?.src ?? '') ? 'Female' : 'Male'
+                /Female_thumb/.test(chosenItemImage?.src ?? '')
+                  ? 'Female'
+                  : 'Male'
               } ${
                 chosenItemContainer?.parentElement?.nextElementSibling?.textContent
               }`
@@ -261,5 +263,5 @@ presence.on('UpdateData', async () => {
 
   if (presenceData.details)
     presence.setActivity(presenceData)
-  else presence.setActivity()
+  else presence.clearActivity()
 })

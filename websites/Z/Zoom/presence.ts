@@ -72,7 +72,9 @@ presence.on('UpdateData', async () => {
         }
         if (memberCount()) {
           presenceData.state = `${memberCount()} user${
-            memberCount()! > 1 ? 's' : ''
+            memberCount()! > 1
+              ? 's'
+              : ''
           } in room`
         }
         presenceData.startTimestamp = browsingTimestamp
@@ -83,7 +85,7 @@ presence.on('UpdateData', async () => {
   }
   if (presenceData.details)
     presence.setActivity(presenceData)
-  else presence.setActivity()
+  else presence.clearActivity()
 })
 
 function videoEnabled() {
@@ -101,5 +103,7 @@ function memberCount() {
   const counter = document.querySelector<HTMLSpanElement>(
     '.footer-button__number-counter',
   )?.textContent
-  return counter === null ? null : Number(counter)
+  return counter === null
+    ? null
+    : Number(counter)
 }

@@ -629,7 +629,9 @@ presence.on('UpdateData', async () => {
           return false
         return new RegExp(match[1]!, match[2]).test(filename ?? '')
       }) ?? ''
-    ] ?? (syntaxMode in langMap ? langMap[syntaxMode] : null)
+    ] ?? (syntaxMode in langMap
+      ? langMap[syntaxMode]
+      : null)
 
     if (lastFile !== filepath) {
       lastFile = filepath!
@@ -683,6 +685,6 @@ presence.on('UpdateData', async () => {
   }
 
   if (!presenceData.largeImageKey)
-    presence.setActivity()
+    presence.clearActivity()
   else presence.setActivity(presenceData)
 })

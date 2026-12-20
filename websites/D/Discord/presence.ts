@@ -507,7 +507,10 @@ presence.on('UpdateData', async () => {
                 .replace('=', '/')
                 .match(k)
             ) {
-              presenceData = { ...presenceData, ...v } as PresenceData
+              presenceData = {
+                ...presenceData,
+                ...v,
+              } as PresenceData
               if (!presenceData.smallImageKey) {
                 presenceData.smallImageKey = Assets.Reading
                 presenceData.smallImageText = strings.browse
@@ -557,7 +560,10 @@ presence.on('UpdateData', async () => {
                 .replace('=', '/')
                 .match(k)
             ) {
-              presenceData = { ...presenceData, ...v } as PresenceData
+              presenceData = {
+                ...presenceData,
+                ...v,
+              } as PresenceData
               if (!presenceData.smallImageKey) {
                 presenceData.smallImageKey = Assets.Reading
                 presenceData.smallImageText = strings.browse
@@ -618,7 +624,10 @@ presence.on('UpdateData', async () => {
                 .replace('=', '/')
                 .match(k)
             ) {
-              presenceData = { ...presenceData, ...v } as PresenceData
+              presenceData = {
+                ...presenceData,
+                ...v,
+              } as PresenceData
               if (!presenceData.smallImageKey) {
                 presenceData.smallImageKey = Assets.Reading
                 presenceData.smallImageText = strings.browse
@@ -680,7 +689,10 @@ presence.on('UpdateData', async () => {
                 .replace('=', '/')
                 .match(k)
             ) {
-              presenceData = { ...presenceData, ...v } as PresenceData
+              presenceData = {
+                ...presenceData,
+                ...v,
+              } as PresenceData
               if (!presenceData.smallImageKey) {
                 presenceData.smallImageKey = Assets.Reading
                 presenceData.smallImageText = strings.browse
@@ -748,7 +760,10 @@ presence.on('UpdateData', async () => {
                 .replace('=', '/')
                 .match(k)
             ) {
-              presenceData = { ...presenceData, ...v } as PresenceData
+              presenceData = {
+                ...presenceData,
+                ...v,
+              } as PresenceData
               if (!presenceData.smallImageKey) {
                 presenceData.smallImageKey = Assets.Reading
                 presenceData.smallImageText = strings.browse
@@ -771,5 +786,5 @@ presence.on('UpdateData', async () => {
 
   if (presenceData.details)
     presence.setActivity(presenceData)
-  else presence.setActivity()
+  else presence.clearActivity()
 })

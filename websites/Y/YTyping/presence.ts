@@ -85,13 +85,16 @@ async function generatePresenceData() {
       }
 
       if (showButtons) {
-        presenceData.buttons = [{
-          url: href,
-          label: 'YTypingを開く',
-        }, {
-          url: `https://youtu.be/${map.videoId}`,
-          label: 'YouTubeで聴く',
-        }]
+        presenceData.buttons = [
+          {
+            url: href,
+            label: 'YTypingを開く',
+          },
+          {
+            url: `https://youtu.be/${map.videoId}`,
+            label: 'YouTubeで聴く',
+          },
+        ]
       }
 
       if (showCurrentSong) {
@@ -100,8 +103,8 @@ async function generatePresenceData() {
 
       if (showTypingState) {
         const playingNotifyText = document.querySelector('#playing_notify')?.textContent
-        const typeCount = document.querySelector('[label=\'type\']')?.textContent ?? 0
-        const kpm = document.querySelector('[label=\'kpm\']')?.textContent ?? 0
+        const typeCount = document.querySelector('#type .value span')?.textContent ?? 0
+        const kpm = document.querySelector('#kpm .value span')?.textContent ?? 0
 
         if (playingNotifyText?.includes('Replay')) {
           presenceData.state = 'リプレイ視聴中'
@@ -122,7 +125,9 @@ async function generatePresenceData() {
       const isPaused = _video.paused
 
       const presenceData: PresenceData = {
-        largeImageKey: showCover && videoId ? videoThubnail : largeImageKey,
+        largeImageKey: showCover && videoId
+          ? videoThubnail
+          : largeImageKey,
         type: isPaused ? ActivityType.Playing : ActivityType.Listening,
       }
 
@@ -149,10 +154,12 @@ async function generatePresenceData() {
       }
 
       if (showButtons) {
-        presenceData.buttons = [{
-          url: `https://youtu.be/${videoId}`,
-          label: 'YouTubeで聴く',
-        }]
+        presenceData.buttons = [
+          {
+            url: `https://youtu.be/${videoId}`,
+            label: 'YouTubeで聴く',
+          },
+        ]
       }
 
       return presenceData

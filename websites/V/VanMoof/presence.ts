@@ -111,7 +111,9 @@ presence.on('UpdateData', async () => {
             const bikeName = document.querySelectorAll('.m-info__top-title')[1]?.textContent
 
             presenceData.state = `Managing Bike${
-              bikeName ? `: ${bikeName}` : ''
+              bikeName
+                ? `: ${bikeName}`
+                : ''
             }`
           }
 
@@ -318,5 +320,5 @@ presence.on('UpdateData', async () => {
 
   if (presenceData.details)
     presence.setActivity(presenceData)
-  else presence.setActivity()
+  else presence.clearActivity()
 })

@@ -70,7 +70,9 @@ presence.on('UpdateData', async () => {
       }
       case 'search': {
         const q = query.get('q')
-        presenceData.details = `Searching${q ? ` for ${q}` : ''}`
+        presenceData.details = `Searching${q
+          ? ` for ${q}`
+          : ''}`
 
         break
       }
@@ -163,7 +165,7 @@ presence.on('UpdateData', async () => {
 
   if (presenceData.details)
     presence.setActivity(presenceData)
-  else presence.setActivity()
+  else presence.clearActivity()
 })
 
 const shortenedURLs: Record<string, string> = {}

@@ -144,7 +144,9 @@ presence.on('UpdateData', () => {
     || document.location.pathname.includes('/vi/')
   ) {
     const titleParts = document.title?.split('-') ?? []
-    const title = titleParts.length > 0 ? titleParts[0]?.trim() ?? '' : ''
+    const title = titleParts.length > 0
+      ? titleParts[0]?.trim() ?? ''
+      : ''
     presenceData.details = `Annonce ${title}`
 
     const adsPrice = getAdPrice()
@@ -174,5 +176,5 @@ presence.on('UpdateData', () => {
 
   if (presenceData.details)
     presence.setActivity(presenceData)
-  else presence.setActivity()
+  else presence.clearActivity()
 })

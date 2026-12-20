@@ -145,7 +145,9 @@ presence.on('UpdateData', () => {
 
                   presenceData.details = 'Viewing cart'
                   presenceData.state = `Total: ${priceText} ${
-                    saving ? `(${savingText} saved)` : ''
+                    saving
+                      ? `(${savingText} saved)`
+                      : ''
                   }`
 
                   break
@@ -160,5 +162,5 @@ presence.on('UpdateData', () => {
 
   if (presenceData.details)
     presence.setActivity(presenceData)
-  else presence.setActivity()
+  else presence.clearActivity()
 })

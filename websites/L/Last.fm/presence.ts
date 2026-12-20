@@ -135,8 +135,12 @@ presence.on('UpdateData', async () => {
   }
 
   for (const [path, data] of Object.entries(pages)) {
-    if (location.pathname.match(path))
-      presenceData = { ...presenceData, ...data } as PresenceData
+    if (location.pathname.match(path)) {
+      presenceData = {
+        ...presenceData,
+        ...data,
+      } as PresenceData
+    }
   }
 
   if (
@@ -195,5 +199,5 @@ presence.on('UpdateData', async () => {
     delete presenceData.startTimestamp
   if (presenceData.details)
     presence.setActivity(presenceData)
-  else presence.setActivity()
+  else presence.clearActivity()
 })

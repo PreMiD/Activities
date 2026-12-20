@@ -35,7 +35,9 @@ presence.on('UpdateData', async () => {
           ?.textContent
           ?.split('\'')[1]
       }`
-    presenceData.state = sortElement ? `Gesorteerd op: ${sortElement}` : ''
+    presenceData.state = sortElement
+      ? `Gesorteerd op: ${sortElement}`
+      : ''
     presence.setActivity(presenceData)
     return
   }
@@ -119,7 +121,9 @@ presence.on('UpdateData', async () => {
               ?.textContent
               ?.split('\'')[1]
           }`
-      presenceData.state = sortElement ? `Gesorteerd op: ${sortElement}` : ''
+      presenceData.state = sortElement
+        ? `Gesorteerd op: ${sortElement}`
+        : ''
       presenceData.buttons = [
         {
           label: 'Bekijk Content',
@@ -139,5 +143,5 @@ presence.on('UpdateData', async () => {
 
   if (presenceData.details)
     presence.setActivity(presenceData)
-  else presence.setActivity()
+  else presence.clearActivity()
 })

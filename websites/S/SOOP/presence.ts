@@ -4,16 +4,14 @@ const presence = new Presence({
   clientId: '1325035374430519392',
 })
 async function getStrings() {
-  return presence.getStrings(
-    {
-      play: 'general.playing',
-      pause: 'general.paused',
-      live: 'general.live',
-      browse: 'general.browsing',
-      watchStream: 'general.buttonWatchStream',
-      watchVideo: 'general.buttonWatchVideo',
-    },
-  )
+  return presence.getStrings({
+    play: 'general.playing',
+    pause: 'general.paused',
+    live: 'general.live',
+    browse: 'general.browsing',
+    watchStream: 'general.buttonWatchStream',
+    watchVideo: 'general.buttonWatchVideo',
+  })
 }
 const browsingTimestamp = Math.floor(Date.now() / 1000)
 
@@ -53,8 +51,10 @@ presence.on('UpdateData', async () => {
 
   switch (hostname.split('.')[0]) {
     case 'play': {
-      presenceData.details = document.querySelector('span#infoTitle')?.textContent
-      presenceData.state = document.querySelector('a#infoNickName')?.textContent
+      presenceData.details
+        = document.querySelector('span#infoTitle')?.textContent
+      presenceData.state
+        = document.querySelector('a#infoNickName')?.textContent
       presenceData.largeImageKey = showStreamerLogo
         ? document.querySelector<HTMLImageElement>('#bjThumbnail img')?.src
         : ActivityAssets.Logo
@@ -69,7 +69,9 @@ presence.on('UpdateData', async () => {
           )
       }
 
-      presenceData.buttons = [{ url: href, label: strings.watchStream }]
+      presenceData.buttons = [
+        { url: href, label: strings.watchStream },
+      ]
       break
     }
     case 'vod': {
@@ -96,7 +98,9 @@ presence.on('UpdateData', async () => {
           ? strings.pause
           : strings.play
 
-        presenceData.buttons = [{ url: href, label: strings.watchVideo }];
+        presenceData.buttons = [
+          { url: href, label: strings.watchVideo },
+        ];
 
         [presenceData.startTimestamp, presenceData.endTimestamp] = getTimestampsFromMedia(video)
 

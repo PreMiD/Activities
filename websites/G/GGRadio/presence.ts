@@ -50,7 +50,9 @@ presence.on('UpdateData', async () => {
         .replace('%artist%', artist ?? '')
     }
 
-    presenceData.smallImageKey = document.querySelector('#play') !== null ? Assets.Pause : Assets.Play
+    presenceData.smallImageKey = document.querySelector('#play') !== null
+      ? Assets.Pause
+      : Assets.Play
 
     if (title === 'Welcome back!') {
       presenceData.details = 'Loading player...'
@@ -106,5 +108,5 @@ presence.on('UpdateData', async () => {
 
   if (presenceData.details)
     presence.setActivity(presenceData)
-  else presence.setActivity()
+  else presence.clearActivity()
 })

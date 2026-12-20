@@ -64,7 +64,9 @@ presence.on('UpdateData', async () => {
     'en_au',
     'en_nz',
   ]
-  const urlpNum = langs.includes(urlpath[1]!) ? 2 : 1
+  const urlpNum = langs.includes(urlpath[1]!)
+    ? 2
+    : 1
   const presenceData: PresenceData = {
     largeImageKey: logoArr[logo] ?? ActivityAssets.LogoRed,
   }
@@ -327,5 +329,5 @@ presence.on('UpdateData', async () => {
 
   if (presenceData.details)
     presence.setActivity(presenceData)
-  else presence.setActivity()
+  else presence.clearActivity()
 })

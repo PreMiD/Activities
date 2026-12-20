@@ -1,29 +1,36 @@
 {
-  "$schema": "https://schemas.premid.app/metadata/1.16",
+  "$schema": "https://schemas.premid.app/metadata/1.17",
   "apiVersion": 1,
   "author": {
     "id": "1180088441459978261",
     "name": "KohnoseLami"
   },
-  "contributors": [],
+  "contributors": [
+    {
+      "id": "754572586914021468",
+      "name": "0120r"
+    }
+  ],
   "service": "Claude",
   "description": {
-    "en": "Claude is a family of large language models developed by Anthropic. The first model was released in March 2023.\n\nThe Claude 3 family, released in March 2024, consists of three models: Haiku optimized for speed, Sonnet balancing capabilities and performance, and Opus designed for complex reasoning tasks. These models can process both text and images, with Claude 3 Opus demonstrating enhanced capabilities in areas like mathematics, programming, and logical reasoning compared to previous versions.",
-    "ja": "Claude（クロード）とは、Anthropic社が開発した大規模言語モデルを用いた対話型生成AIである。2023年3月14日に一般公開され、以降複数のバージョンがリリースされている。\n\n2024年3月に公開されたClaude 3 OpusはメンサのIQテストでIQスコア101を記録した。「フレンドリーで熱心な同僚」をコンセプトの一つとしている。"
+    "en": "Claude is an artificial intelligence, trained by Anthropic using Constitutional AI to be safe, accurate, and secure — the trusted assistant for you to do your best work.",
+    "fr": "Claude est une intelligence artificielle entraînée par Anthropic avec Constitutional AI pour être sûre, précise et sécurisée : l'assistant de confiance pour vous aider à donner le meilleur de vous-même dans votre travail.",
+    "ja": "Claudeは、安全性・正確性・セキュリティを備えるよう、AnthropicがConstitutional AIを用いて訓練した人工知能です。あなたが最高の仕事をするための、信頼できるアシスタントです。"
   },
   "url": "claude.ai",
   "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*claude[.]ai[/]",
-  "version": "1.1.1",
+  "version": "1.1.6",
   "logo": "https://cdn.rcd.gg/PreMiD/websites/C/Claude/assets/logo.png",
   "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/C/Claude/assets/thumbnail.jpeg",
   "color": "#DA7756",
   "category": "other",
   "tags": [
     "ai",
-    "language",
-    "human-like",
-    "conversations",
-    "multi-purpose"
+    "assistant",
+    "chat",
+    "chatbot",
+    "llm",
+    "anthropic"
   ],
   "settings": [
     {

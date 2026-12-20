@@ -179,8 +179,11 @@ presence.on('UpdateData', async () => {
                     if (childElement?.tagName.toLowerCase() !== 'i') {
                       const { childNodes } = childElement!
                       for (const childNode of childNodes) {
-                        if (childNode.nodeType === Node.TEXT_NODE)
-                          text += (i > 0 ? ' > ' : '') + childNode.textContent
+                        if (childNode.nodeType === Node.TEXT_NODE) {
+                          text += (i > 0
+                            ? ' > '
+                            : '') + childNode.textContent
+                        }
                       }
                     }
                   }
@@ -324,11 +327,13 @@ function memberActivity(
       else {
         presenceData.details = strings.viewMember
         presenceData.state = document
-          .querySelector('meta[name="og:profile:username"]')
+          .querySelector('meta[property="profile:username"]')
           ?.getAttribute('content')
-        presenceData.largeImageKey = document
-          .querySelector('meta[name="og:image:secure_url"]')
+        const avatarFilename = document
+          .querySelector('meta[property="og:image:secure_url"]')
           ?.getAttribute('content')
+        if (avatarFilename)
+          presenceData.largeImageKey = `https://static.planetminecraft.com/files/avatar/${avatarFilename}`
       }
     }
   }
