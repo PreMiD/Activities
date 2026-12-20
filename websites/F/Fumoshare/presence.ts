@@ -322,11 +322,6 @@ presence.on('UpdateData', async () => {
       }
     }
   }
-  // Route: Admin Panel (no page details shown)
-  else if (pathname.startsWith('/admin')) {
-    presenceData.details = 'In the Admin Panel'
-    presenceData.state = 'Working Behind the Scenes'
-  }
   // Route: Login
   else if (pathname.startsWith('/login')) {
     presenceData.details = 'Logging In'
@@ -337,11 +332,6 @@ presence.on('UpdateData', async () => {
     presenceData.details = 'Setting Up Account'
     presenceData.state = 'Choosing a Username'
   }
-  // Route: Account Linking
-  else if (pathname.startsWith('/link-account')) {
-    presenceData.details = 'Linking Discord Account'
-    presenceData.state = 'Connecting Accounts'
-  }
   // Route: App Install
   else if (pathname.startsWith('/install')) {
     presenceData.details = 'Getting the App'
@@ -350,11 +340,6 @@ presence.on('UpdateData', async () => {
     if (showButtons) {
       presenceData.buttons = [{ label: 'Get the App', url: 'https://fumoshare.com/install' }]
     }
-  }
-  // Route: Maintenance
-  else if (pathname.startsWith('/maintenance')) {
-    presenceData.details = 'Site Under Maintenance'
-    presenceData.state = 'Checking Back Soon'
   }
   // Fallback
   else {
