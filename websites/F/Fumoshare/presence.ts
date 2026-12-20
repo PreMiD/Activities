@@ -39,9 +39,7 @@ presence.on('UpdateData', async () => {
     presenceData.details = 'Browsing Community Feed'
     presenceData.state = 'Exploring Fumoshare'
     if (showButtons) {
-      presenceData.buttons = [
-        { label: 'Explore Feed', url: 'https://fumoshare.com/feed' },
-      ]
+      presenceData.buttons = [{ label: 'Explore Feed', url: 'https://fumoshare.com/feed' }]
     }
   }
   // Route: Feed
@@ -63,9 +61,7 @@ presence.on('UpdateData', async () => {
     }
 
     if (showButtons) {
-      presenceData.buttons = [
-        { label: 'Open Feed', url: href },
-      ]
+      presenceData.buttons = [{ label: 'Open Feed', url: href }]
     }
   }
   // Route: Single Post
@@ -78,38 +74,36 @@ presence.on('UpdateData', async () => {
       presenceData.state = 'Browsing photo'
     }
     else {
-      presenceData.details = authorName
-        ? `Viewing post by @${authorName}`
-        : 'Viewing a Post'
+      presenceData.details = authorName ? `Viewing post by @${authorName}` : 'Viewing a Post'
       const title = cleanTitle(document.title)
-      presenceData.state = title && title !== 'Fumoshare'
-        ? title.slice(0, 128)
-        : 'Admiring a Fumo'
+      presenceData.state = title && title !== 'Fumoshare' ? title.slice(0, 128) : 'Admiring a Fumo'
     }
 
     if (showButtons) {
-      presenceData.buttons = [
-        { label: 'View Post', url: href },
-      ]
+      presenceData.buttons = [{ label: 'View Post', url: href }]
     }
   }
   // Route: FumoDex
   else if (pathname === '/fumodex') {
     const searchParam = searchParams.get('q') || searchParams.get('search')
-    const searchInput = document.querySelector<HTMLInputElement>('input[type="search"], input[name="q"]')
-    const query = privacy
-      ? undefined
-      : (searchParam || searchInput?.value)
+    const searchInput = document.querySelector<HTMLInputElement>(
+      'input[type="search"], input[name="q"]',
+    )
+    const query = privacy ? undefined : searchParam || searchInput?.value
 
     presenceData.details = 'Browsing FumoDex'
-    presenceData.state = query
-      ? `Searching: "${query}"`
-      : 'Plushie Catalog'
+    presenceData.state = query ? `Searching: "${query}"` : 'Plushie Catalog'
 
     if (showButtons) {
-      presenceData.buttons = [
-        { label: 'Browse FumoDex', url: 'https://fumoshare.com/fumodex' },
-      ]
+      presenceData.buttons = [{ label: 'Browse FumoDex', url: 'https://fumoshare.com/fumodex' }]
+    }
+  }
+  else if (pathname === '/fumodex/leaderboard') {
+    presenceData.details = 'Viewing Leaderboard'
+    presenceData.state = 'Top Fumo Collectors'
+
+    if (showButtons) {
+      presenceData.buttons = [{ label: 'View Leaderboard', url: href }]
     }
   }
   else if (pathname.startsWith('/fumodex/')) {
@@ -118,9 +112,8 @@ presence.on('UpdateData', async () => {
     const fumoName = heading || pageTitle
 
     presenceData.details = 'Viewing FumoDex'
-    presenceData.state = fumoName && fumoName !== 'FumoDex'
-      ? fumoName.slice(0, 128)
-      : 'Plushie Details'
+    presenceData.state
+      = fumoName && fumoName !== 'FumoDex' ? fumoName.slice(0, 128) : 'Plushie Details'
 
     if (showButtons) {
       presenceData.buttons = [
@@ -135,9 +128,7 @@ presence.on('UpdateData', async () => {
     presenceData.state = 'Gift Fumo Releases & Batches'
 
     if (showButtons) {
-      presenceData.buttons = [
-        { label: 'Check Preorders', url: 'https://fumoshare.com/radar' },
-      ]
+      presenceData.buttons = [{ label: 'Check Preorders', url: 'https://fumoshare.com/radar' }]
     }
   }
   // Route: Global Sighting Map
@@ -146,9 +137,7 @@ presence.on('UpdateData', async () => {
     presenceData.state = 'Fumo sightings worldwide'
 
     if (showButtons) {
-      presenceData.buttons = [
-        { label: 'Explore Map', url: 'https://fumoshare.com/map' },
-      ]
+      presenceData.buttons = [{ label: 'Explore Map', url: 'https://fumoshare.com/map' }]
     }
   }
   // Route: Articles
@@ -157,17 +146,14 @@ presence.on('UpdateData', async () => {
     presenceData.state = 'News & Community Guides'
 
     if (showButtons) {
-      presenceData.buttons = [
-        { label: 'Read Articles', url: 'https://fumoshare.com/articles' },
-      ]
+      presenceData.buttons = [{ label: 'Read Articles', url: 'https://fumoshare.com/articles' }]
     }
   }
   else if (pathname.startsWith('/articles/')) {
-    const articleTitle = document.querySelector('h1')?.textContent?.trim() || cleanTitle(document.title)
+    const articleTitle
+      = document.querySelector('h1')?.textContent?.trim() || cleanTitle(document.title)
     presenceData.details = 'Reading an Article'
-    presenceData.state = articleTitle
-      ? articleTitle.slice(0, 128)
-      : 'Community Article'
+    presenceData.state = articleTitle ? articleTitle.slice(0, 128) : 'Community Article'
 
     if (showButtons) {
       presenceData.buttons = [
@@ -180,21 +166,17 @@ presence.on('UpdateData', async () => {
   else if (pathname.startsWith('/profile/') || pathname.startsWith('/user/')) {
     const userSlug = pathname.split('/')[2]
     const displayName = document.querySelector('h1')?.textContent?.trim()
-    const username = displayName || (userSlug
-      ? `@${userSlug}`
-      : undefined)
+    const username = displayName || (userSlug ? `@${userSlug}` : undefined)
 
     presenceData.details = 'Viewing Profile'
     presenceData.state = privacy
       ? 'Collector Profile'
-      : (username
-          ? `${username}'s Collection`
-          : 'Collector Profile')
+      : username
+        ? `${username}'s Collection`
+        : 'Collector Profile'
 
     if (showButtons) {
-      presenceData.buttons = [
-        { label: 'View Profile', url: href },
-      ]
+      presenceData.buttons = [{ label: 'View Profile', url: href }]
     }
   }
   // Route: FumoMaker
@@ -203,9 +185,7 @@ presence.on('UpdateData', async () => {
     presenceData.state = 'Designing in FumoMaker'
 
     if (showButtons) {
-      presenceData.buttons = [
-        { label: 'Try FumoMaker', url: 'https://fumoshare.com/fumomaker' },
-      ]
+      presenceData.buttons = [{ label: 'Try FumoMaker', url: 'https://fumoshare.com/fumomaker' }]
     }
   }
   // Route: FumoSnap
@@ -214,20 +194,18 @@ presence.on('UpdateData', async () => {
     presenceData.state = 'Editing with FumoSnap'
 
     if (showButtons) {
-      presenceData.buttons = [
-        { label: 'Open FumoSnap', url: 'https://fumoshare.com/fumosnap' },
-      ]
+      presenceData.buttons = [{ label: 'Open FumoSnap', url: 'https://fumoshare.com/fumosnap' }]
     }
   }
-  // Route: Stories
-  else if (pathname.startsWith('/stories')) {
-    presenceData.details = 'Watching Fumo Stories'
-    presenceData.state = '24h Ephemeral Stories'
+  // Route: Fumuseum
+  else if (pathname.startsWith('/museum')) {
+    presenceData.details = 'Visiting the Fumuseum'
+    presenceData.state = pathname.startsWith('/museum/challenges')
+      ? 'Museum Challenges'
+      : 'Browsing Museum Wings'
 
     if (showButtons) {
-      presenceData.buttons = [
-        { label: 'Watch Stories', url: 'https://fumoshare.com/feed' },
-      ]
+      presenceData.buttons = [{ label: 'Visit the Museum', url: 'https://fumoshare.com/museum' }]
     }
   }
   // Route: FumoCards
@@ -236,9 +214,7 @@ presence.on('UpdateData', async () => {
     presenceData.state = 'Collecting & Trading'
 
     if (showButtons) {
-      presenceData.buttons = [
-        { label: 'Open FumoCards', url: href },
-      ]
+      presenceData.buttons = [{ label: 'Open FumoCards', url: href }]
     }
   }
   // Route: Calendar
@@ -247,9 +223,7 @@ presence.on('UpdateData', async () => {
     presenceData.state = 'Preorders & Releases'
 
     if (showButtons) {
-      presenceData.buttons = [
-        { label: 'Open Calendar', url: href },
-      ]
+      presenceData.buttons = [{ label: 'Open Calendar', url: href }]
     }
   }
   // Route: Notifications
@@ -264,15 +238,22 @@ presence.on('UpdateData', async () => {
   else if (pathname.startsWith('/saved')) {
     presenceData.details = 'Viewing Saved Posts'
   }
-  // Route: FumoPlace
-  else if (pathname.startsWith('/fumoplace')) {
-    presenceData.details = 'Exploring FumoPlace'
-    presenceData.state = 'Fumo Spots & Places'
+  // Route: Fumo Rooms
+  else if (pathname.startsWith('/rooms')) {
+    presenceData.details = 'Exploring Fumo Rooms'
+    presenceData.state = 'Themed Photo Rooms'
 
     if (showButtons) {
-      presenceData.buttons = [
-        { label: 'Open FumoPlace', url: href },
-      ]
+      presenceData.buttons = [{ label: 'Open Rooms', url: 'https://fumoshare.com/rooms' }]
+    }
+  }
+  // Route: Village
+  else if (pathname.startsWith('/village')) {
+    presenceData.details = 'Visiting the Village'
+    presenceData.state = 'Fumo Village Game'
+
+    if (showButtons) {
+      presenceData.buttons = [{ label: 'Open Village', url: 'https://fumoshare.com/village' }]
     }
   }
   // Route: Guidelines
@@ -285,39 +266,68 @@ presence.on('UpdateData', async () => {
     presenceData.details = 'Reading Publishing Info'
     presenceData.state = 'How Publishing Works'
   }
+  // Route: Privacy Policy
+  else if (pathname.startsWith('/privacy')) {
+    presenceData.details = 'Reading Privacy Policy'
+    presenceData.state = 'Data & Cookies'
+  }
+  // Route: Terms of Service
+  else if (pathname.startsWith('/terms')) {
+    presenceData.details = 'Reading Terms of Service'
+    presenceData.state = 'Usage Rules'
+  }
   // Route: Credits
   else if (pathname.startsWith('/credits')) {
     presenceData.details = 'Viewing Credits'
   }
-  // Route: Rules
-  else if (pathname.startsWith('/rules')) {
-    presenceData.details = 'Reading Community Rules'
-    presenceData.state = 'Guidelines & Etiquette'
+  // Route: Chat
+  else if (pathname.startsWith('/chat')) {
+    presenceData.details = 'Chatting on Fumoshare'
 
-    if (showButtons) {
-      presenceData.buttons = [
-        { label: 'Read Rules', url: 'https://fumoshare.com/rules' },
-      ]
+    if (pathname.startsWith('/chat/')) {
+      const chatPartner = pathname.split('/')[2]
+      presenceData.state
+        = privacy || !chatPartner ? 'In a Private Conversation' : `Chatting with @${chatPartner}`
+    }
+    else {
+      presenceData.state = 'Browsing Conversations'
     }
   }
-  // Route: Leaderboard
-  else if (pathname.includes('/leaderboard')) {
-    presenceData.details = 'Viewing Leaderboard'
-    presenceData.state = 'Top Fumo Collectors'
+  // Route: Tier Lists
+  else if (pathname.startsWith('/tierlist')) {
+    if (pathname === '/tierlist/new') {
+      presenceData.details = 'Creating a Tier List'
+      presenceData.state = 'Ranking Fumos'
+    }
+    else if (pathname.startsWith('/tierlist/')) {
+      const tierListTitle = cleanTitle(document.title)
+      presenceData.details = 'Viewing a Tier List'
+      presenceData.state
+        = tierListTitle && tierListTitle !== 'Fumoshare'
+          ? tierListTitle.slice(0, 128)
+          : 'Community Rankings'
 
-    if (showButtons) {
-      presenceData.buttons = [
-        { label: 'View Leaderboard', url: href },
-      ]
+      if (showButtons) {
+        presenceData.buttons = [{ label: 'View Tier List', url: href }]
+      }
+    }
+    else {
+      presenceData.details = 'Browsing Tier Lists'
+      presenceData.state = 'Community Rankings'
+
+      if (showButtons) {
+        presenceData.buttons = [
+          { label: 'Browse Tier Lists', url: 'https://fumoshare.com/tierlist' },
+        ]
+      }
     }
   }
   // Fallback
   else {
     const pageTitle = cleanTitle(document.title)
     presenceData.details = 'Browsing Fumoshare'
-    presenceData.state = pageTitle && pageTitle !== 'Fumoshare'
-      ? pageTitle.slice(0, 128)
-      : 'Fumo Plushie Community'
+    presenceData.state
+      = pageTitle && pageTitle !== 'Fumoshare' ? pageTitle.slice(0, 128) : 'Fumo Plushie Community'
   }
 
   presence.setActivity(presenceData)
