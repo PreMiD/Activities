@@ -12,12 +12,9 @@
     "id": "Baca Komik di Shinigami Komik ID.",
     "vi": "Đọc truyện tranh tại Shinigami Komik ID."
   },
-  "url": [
-    "shinigami.bio",
-    "shinigami.asia"
-  ],
+  "url": "shinigami.bio",
   "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*shinigami[.](bio|asia)[/]",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "logo": "https://cdn.rcd.gg/PreMiD/websites/S/Shinigami%20Komik%20ID/assets/logo.jpg",
   "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/S/Shinigami%20Komik%20ID/assets/thumbnail.png",
   "color": "#807F81",

@@ -12,7 +12,6 @@
   "url": [
     "www.heroku.com",
     "blog.heroku.com",
-    "brand.heroku.com",
     "dashboard.heroku.com",
     "data.heroku.com",
     "devcenter.heroku.com",
@@ -21,7 +20,7 @@
     "status.heroku.com"
   ],
   "regExp": "^https?[:][/][/](www|blog|brand|dashboard|data|devcenter|elements|help|status)[.]heroku[.]com[/]",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "logo": "https://cdn.rcd.gg/PreMiD/websites/H/Heroku/assets/logo.png",
   "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/H/Heroku/assets/thumbnail.png",
   "color": "#211746",
