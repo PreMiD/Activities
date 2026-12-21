@@ -26,7 +26,9 @@ presence.on('UpdateData', async () => {
       presenceData.largeImageText = metadata.album
 
     // The <audio> element isn't in the DOM, so read the player bar's clock
-    const [current, duration] = [...document.querySelectorAll('span.tabular-nums.w-8')]
+    const [current, duration] = [
+      ...document.querySelectorAll('span.tabular-nums.w-8'),
+    ]
       .map(el => timestampFromFormat(el.textContent?.trim() ?? ''))
 
     if (playing && duration) {
