@@ -38,6 +38,7 @@ type RouteName
     | 'catalog'
     | 'user'
     | 'top-views'
+    | 'calendar'
     | 'collections'
     | 'reviews'
     | 'team'
@@ -49,6 +50,7 @@ type RouteName
     | 'messages'
     | 'downloads'
     | 'cards'
+    | 'forum'
 
 let iFrameVideo: IFrameVideo | null = null
 let currentDub: string
@@ -67,11 +69,11 @@ presence.on('UpdateData', async () => {
   /**
    * `[2]` - route, but when reading manga or ranobe it becomes a slug
    *
-   * `[3]` - usually a slug (often it's already a title id), but in specific cases it becomes an additional path
+   * `[3]` - usually a slug (often it's already an id), but in specific cases it becomes an additional path or a specific pathname part
    *
-   * `[4]` - additional path (watch, form, ...); manga and ranobe only: volume number
+   * `[4]` - additional path (watch, form, ...); note: volume number, discussion id, album id, trade market type
    *
-   * `[5]` - manga and ranobe only: chapter number
+   * `[5]` - note: chapter number, card id, lot id
    */
   const pathnameParts = pathname.split('/')
   const route = <RouteName>pathnameParts[2] ?? ''
@@ -181,13 +183,18 @@ presence.on('UpdateData', async () => {
         break
       }
       case 'catalog': {
-        presenceData.details = 'В каталоге'
+        presenceData.details = 'Просматривает каталог'
         presenceData.state = 'Что ждёт нас сегодня?'
         break
       }
+      case 'calendar': {
+        presenceData.details = 'Просматривает календарь релизов'
+        presenceData.state = 'Что выйдет завтра?'
+        break
+      }
       case 'top-views': {
-        presenceData.details = 'В топе по просмотрам'
-        presenceData.state = 'Любуется популярными тайтлами'
+        presenceData.details = 'Просматривает топ по просмотрам'
+        presenceData.state = 'Изучает популярные тайтлы'
         break
       }
       case 'messages': {
@@ -297,33 +304,41 @@ presence.on('UpdateData', async () => {
         break
       }
       case 'news': {
-        if (pathnameParts[3]) {
-          if (isPrivacyMode(privacySetting)) {
-            setPrivacyMode(presenceData)
-            break
+        const slug = pathnameParts[3]
+
+        if (slug) {
+          if (slug === 'new') {
+            presenceData.details = 'Добавляет новость'
+            presenceData.state = 'Будет что почитать'
           }
+          else {
+            if (isPrivacyMode(privacySetting)) {
+              setPrivacyMode(presenceData)
+              break
+            }
 
-          const avatar = document
-            .querySelector('.user-inline')
-            ?.querySelector<HTMLImageElement>('.avatar.is-rounded')
-            ?.src
-          const username = document.querySelector(
-            '.user-inline__username',
-          )?.textContent
-          const title = document.querySelector('h1')?.textContent
+            const avatar = document
+              .querySelector('.user-inline')
+              ?.querySelector<HTMLImageElement>('.avatar.is-rounded')
+              ?.src
+            const username = document.querySelector(
+              '.user-inline__username',
+            )?.textContent
+            const title = document.querySelector('h1')?.textContent
 
-          if (avatar && username && title) {
-            presenceData.details = 'Читает новость'
-            presenceData.state = `${title} от ${username}`
-            presenceData.largeImageKey = switchLogo(siteId)
-            presenceData.smallImageKey = avatar
-            presenceData.smallImageText = username
-            presenceData.buttons = [
-              {
-                label: 'Открыть новость',
-                url: cleanUrl(href),
-              },
-            ]
+            if (avatar && username && title) {
+              presenceData.details = 'Читает новость'
+              presenceData.state = `${title} от ${username}`
+              presenceData.largeImageKey = switchLogo(siteId)
+              presenceData.smallImageKey = avatar
+              presenceData.smallImageText = username
+              presenceData.buttons = [
+                {
+                  label: 'Открыть новость',
+                  url: cleanUrl(href),
+                },
+              ]
+            }
           }
         }
         else {
@@ -400,6 +415,9 @@ presence.on('UpdateData', async () => {
                 break
               case 'people':
                 collectionType = 'людям'
+                break
+              case 'cards':
+                collectionType = 'картам'
                 break
             }
 
@@ -566,33 +584,191 @@ presence.on('UpdateData', async () => {
         break
       }
       case 'cards': {
-        const slug = pathnameParts[3]
+        const cardPathnamePart = pathnameParts[3]
 
-        if (slug) {
-          const { data } = await lib.getCard(slug, siteId)
-          const { name: cardName, cover: cardCover, media, rank } = data
-          const { name: mediaName, rus_name, cover: mediaCover } = media[0]!
+        if (cardPathnamePart) {
+          switch (cardPathnamePart) {
+            case 'new': {
+              presenceData.details = 'Добавляет карточку'
+              presenceData.state = 'Опять собирать коллекцию...'
+              break
+            }
+            case 'creator-top': {
+              presenceData.details = 'Просматривает топ создателей карт'
+              presenceData.state = 'Так вот кто за ними стоит!'
+              break
+            }
+            case 'albums': {
+              if (isPrivacyMode(privacySetting)) {
+                setPrivacyMode(presenceData)
+                break
+              }
 
-          if (isPrivacyMode(privacySetting)) {
-            setPrivacyMode(presenceData)
-            break
+              const id = pathnameParts[4]
+
+              if (id) {
+                const { data } = await lib.getCardAlbum(id, siteId)
+                const { cards_count: cardCount, album: albumData } = data
+
+                if (isPrivacyMode(privacySetting)) {
+                  setPrivacyMode(presenceData)
+                  break
+                }
+
+                presenceData.details = `Просматривает альбом ${albumData.name}`
+                presenceData.state = `Содержит карт: ${cardCount}`
+                presenceData.largeImageKey = albumData.cover.adjusted
+                presenceData.smallImageKey = switchLogo(siteId)
+                presenceData.buttons = [
+                  {
+                    label: 'Открыть альбом',
+                    url: cleanUrl(href),
+                  },
+                ]
+              }
+              else {
+                presenceData.details = 'Просматривает альбомы карт'
+                presenceData.state = 'Соберу каждый!'
+              }
+              break
+            }
+            case 'trade': {
+              presenceData.details = 'Просматривает торговую площадку'
+              presenceData.state = 'Обменяемся карточками?'
+              break
+            }
+            case 'trade-market': {
+              if (isPrivacyMode(privacySetting)) {
+                setPrivacyMode(presenceData)
+                break
+              }
+
+              const type = pathnameParts[4]
+              switch (type) {
+                case 'cards': {
+                  const id = pathnameParts[5]!
+                  const { data } = await lib.getCardTrade(id, siteId)
+                  const { name, cover } = data.card
+                  const { active_lots_count: lotCount, buy_requests_count: requestCount } = data.summary
+
+                  presenceData.details = `Просматривает карту ${name} на торговой площадке`
+                  presenceData.state = `Предложений: ${lotCount}, запросов: ${requestCount}`
+                  presenceData.largeImageKey = cover.adjusted
+                  presenceData.smallImageKey = switchLogo(siteId)
+                  presenceData.buttons = [
+                    {
+                      label: 'Открыть карту',
+                      url: cleanUrl(href),
+                    },
+                  ]
+                  break
+                }
+                case 'lots': {
+                  if (isPrivacyMode(privacySetting)) {
+                    setPrivacyMode(presenceData)
+                    break
+                  }
+
+                  const id = pathnameParts[5]!
+                  const { data } = await lib.getCardTradeLot(id, siteId)
+                  const { author } = data
+
+                  presenceData.details = `Совершает обмен с ${author.username}`
+                  presenceData.state = `Лот #${id}`
+                  presenceData.largeImageKey = switchLogo(siteId)
+                  presenceData.smallImageKey = author.avatar.adjusted
+                  presenceData.smallImageText = author.username
+                  presenceData.buttons = [
+                    {
+                      label: 'Открыть лот',
+                      url: cleanUrl(href),
+                    },
+                  ]
+                  break
+                }
+              }
+              break
+            }
+            default: {
+              if (isPrivacyMode(privacySetting)) {
+                setPrivacyMode(presenceData)
+                break
+              }
+
+              const { data } = await lib.getCard(cardPathnamePart, siteId)
+              const { name: cardName, cover: cardCover, media, rank } = data
+
+              if (media.length) {
+                const { name: mediaName, rus_name, cover: mediaCover } = media[0]!
+
+                presenceData.details = `Просматривает карту ${cardName} (${rank.label})`
+                presenceData.state = `Из тайтла ${rus_name || mediaName}`
+                presenceData.largeImageKey = cardCover.adjusted
+                presenceData.smallImageKey = mediaCover.adjusted
+              }
+              else {
+                presenceData.details = `Просматривает карту ${cardName}`
+                presenceData.state = `${rank.label}`
+                presenceData.largeImageKey = cardCover.adjusted
+                presenceData.smallImageKey = switchLogo(siteId)
+              }
+
+              presenceData.buttons = [
+                {
+                  label: 'Открыть карту',
+                  url: cleanUrl(href),
+                },
+              ]
+              break
+            }
           }
-
-          presenceData.details = `Просматривает ${rank.name}-ранг карточку ${cardName}`
-          presenceData.state = `Из тайтла ${rus_name || mediaName}`
-          presenceData.largeImageKey = cardCover.adjusted
-          presenceData.smallImageKey = mediaCover.adjusted
-          presenceData.buttons = [
-            {
-              label: 'Открыть карточку',
-              url: cleanUrl(href),
-            },
-          ]
         }
         else {
-          presenceData.details = 'Просматривает карточки'
-          presenceData.state = 'А какая самая редкая?'
+          presenceData.details = 'Просматривает карты'
+          presenceData.state = 'Какая самая редкая?'
           presenceData.largeImageText = switchLogo(siteId)
+        }
+        break
+      }
+      case 'forum': {
+        const forumPathnamePart = pathnameParts[3]
+
+        switch (forumPathnamePart) {
+          case 'discussion': {
+            if (isPrivacyMode(privacySetting)) {
+              setPrivacyMode(presenceData)
+              break
+            }
+
+            const id = pathnameParts[4]!
+            const { data } = await lib.getDiscussion(id, siteId)
+            const { title, user, answered, votes, views } = data
+
+            presenceData.details = `Просматривает тему ${title} на форуме от ${user.username}`
+            presenceData.state = `Ответов: ${answered}, лайков: ${votes.up}, просмотров: ${views}`
+            presenceData.largeImageKey = switchLogo(siteId)
+            presenceData.smallImageKey = user.avatar.adjusted
+            presenceData.smallImageText = user.username
+            presenceData.buttons = [
+              {
+                label: 'Открыть тему',
+                url: cleanUrl(href),
+              },
+            ]
+            break
+          }
+          case 'discussion-create': {
+            presenceData.details = 'Создаёт тему'
+            presenceData.state = 'Что хочет обсудить?'
+            presenceData.largeImageKey = switchLogo(siteId)
+            break
+          }
+          default: {
+            presenceData.details = 'На форуме'
+            presenceData.state = 'Что обсуждают сегодня?'
+            presenceData.largeImageText = switchLogo(siteId)
+            break
+          }
         }
         break
       }

@@ -85,6 +85,8 @@ presence.on('UpdateData', async () => {
   // ***** ゲーム詳細 (g123.jp/game/:slug) *****
   if (slug) {
     presenceData.details = 'ゲーム詳細を閲覧中'
+    presenceData.smallImageKey = Assets.Viewing
+    presenceData.smallImageText = 'ゲーム詳細を閲覧中'
     const game = showGame
       ? getGameName()
       : null
@@ -99,11 +101,15 @@ presence.on('UpdateData', async () => {
       presenceData.smallImageText = 'ランキングを閲覧中'
     }
     else {
-      presenceData.details = 'ゲームを探しています'
+      presenceData.details = 'ゲーム一覧を閲覧中'
+      presenceData.smallImageKey = Assets.Viewing
+      presenceData.smallImageText = 'ゲーム一覧を閲覧中'
     }
   }
   else {
     presenceData.details = 'トップページを閲覧中'
+    presenceData.smallImageKey = Assets.Viewing
+    presenceData.smallImageText = 'トップページを閲覧中'
   }
   presence.setActivity(presenceData)
 })

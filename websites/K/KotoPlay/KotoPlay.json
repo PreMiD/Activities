@@ -1,0 +1,30 @@
+{
+  "KotoPlay.azList": {
+    "description": "A-Z alphabetical anime directory",
+    "message": "A-Z List"
+  },
+  "KotoPlay.community": {
+    "description": "Community discussion board page",
+    "message": "Community"
+  },
+  "KotoPlay.latestRelease": {
+    "description": "Recently released anime episodes",
+    "message": "Latest Episodes"
+  },
+  "KotoPlay.schedule": {
+    "description": "Anime airing release schedule page",
+    "message": "Release Schedule"
+  },
+  "KotoPlay.subscriptions": {
+    "description": "User's subscribed/saved anime list page",
+    "message": "My List"
+  },
+  "KotoPlay.view": {
+    "description": "{0} will be replaced by \"KotoPlay\", \"MAL\", or \"AniList\"",
+    "message": "View on {0}"
+  },
+  "KotoPlay.watch2gether": {
+    "description": "Watch2gether synchronized watch party page",
+    "message": "Watch2gether"
+  }
+}
