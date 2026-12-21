@@ -151,7 +151,9 @@ async function getSettings(): Promise<Settings> {
     showTimestamps,
   ] = await Promise.all([
     presence.getSetting<string>('lang').catch(() => detectLanguage()),
-    presence.getSetting<boolean>('privacy').catch(() => settingsCache?.privacy ?? false),
+    // A failed read must not turn Privacy Mode off: keep the last value, or
+    // stay private until a read succeeds. An explicit false still turns it off.
+    presence.getSetting<boolean>('privacy').catch(() => settingsCache?.privacy ?? true),
     presence.getSetting<boolean>('showCover').catch(() => true),
     presence.getSetting<boolean>('showBrowsingStatus').catch(() => true),
     presence.getSetting<boolean>('showSmallImages').catch(() => true),
@@ -789,7 +791,6 @@ const API_TTL = 5 * 60 * 1000
 
 const API_FAILURE_TTL = 10 * 60 * 1000
 
-let apiWatchInfo: ApiWatchInfo | null = null
 let apiAccessToken: string | null = null
 let apiTokenExpiry = 0
 let apiRefresh: Promise<string | null> | null = null
@@ -1054,13 +1055,14 @@ async function fetchWatchInfo(contentId: string): Promise<ApiWatchInfo | null> {
 function posterFor(
   contentId: string | null,
   settings: Settings,
+  watchInfo: ApiWatchInfo | null,
 ): string {
   if (!settings.showCover || settings.privacy) {
     return ActivityAssets.Logo
   }
 
   return upscaleImage(
-    apiWatchInfo?.poster
+    watchInfo?.poster
     ?? mediaInfoFor(contentId)?.poster
     ?? findFallbackPoster(),
   )
@@ -1209,13 +1211,14 @@ function durationFromEndClock(currentTime: number): number | null {
 function resolveDuration(
   mediaElement: HTMLMediaElement,
   contentId: string | null,
+  watchInfo: ApiWatchInfo | null,
 ): number | null {
   const cached = contentId
     ? durationCache.get(contentId)
     : undefined
   const candidates = [
     mediaElement.duration,
-    apiWatchInfo?.duration,
+    watchInfo?.duration,
     cached,
     ...mediaElements()
       .filter(element => element !== mediaElement)
@@ -1260,6 +1263,7 @@ function applyPlaybackIcons(
   settings: Settings,
   paused: boolean,
   contentId: string | null,
+  watchInfo: ApiWatchInfo | null,
 ) {
   if (settings.showSmallImages) {
     presenceData.smallImageKey = paused ? Assets.Pause : Assets.Play
@@ -1277,7 +1281,7 @@ function applyPlaybackIcons(
   const currentTime = playbackPosition(mediaElement, paused, contentId)
   presenceData.startTimestamp = now - Math.floor(currentTime)
 
-  const duration = resolveDuration(mediaElement, contentId)
+  const duration = resolveDuration(mediaElement, contentId, watchInfo)
 
   // Discord hides the bar when the end is already past, so keep it future.
   if (duration && duration > currentTime + 1) {
@@ -1290,19 +1294,20 @@ async function buildPlaybackPresence(
   contentId: string | null,
   settings: Settings,
   messages: Messages,
+  watchInfo: ApiWatchInfo | null,
 ): Promise<MediaPresenceData> {
   const paused = playbackIsPaused(mediaElement, contentId)
   const info = mediaInfoFor(contentId)
-  const title = apiWatchInfo?.title ?? titleFor(contentId)
+  const title = watchInfo?.title ?? titleFor(contentId)
   const parsed = title
     ? parseEpisodeTitle(title)
     : {}
-  const seriesTitle = apiWatchInfo?.seriesTitle ?? info?.seriesTitle ?? parsed.seriesTitle
-  const season = apiWatchInfo?.season ?? info?.season ?? parsed.season
-  const episode = apiWatchInfo?.episode ?? info?.episode ?? parsed.episode
+  const seriesTitle = watchInfo?.seriesTitle ?? info?.seriesTitle ?? parsed.seriesTitle
+  const season = watchInfo?.season ?? info?.season ?? parsed.season
+  const episode = watchInfo?.episode ?? info?.episode ?? parsed.episode
   const isEpisode = seriesTitle != null || season != null
 
-  const poster = posterFor(contentId, settings)
+  const poster = posterFor(contentId, settings, watchInfo)
   const presenceData: MediaPresenceData = {
     type: ActivityType.Watching,
     largeImageKey: poster,
@@ -1312,7 +1317,7 @@ async function buildPlaybackPresence(
     presenceData.details = paused
       ? resolvedStrings.pause
       : isEpisode ? resolvedStrings.watchingSeries : resolvedStrings.watchingMovie
-    applyPlaybackIcons(presenceData, mediaElement, settings, paused, contentId)
+    applyPlaybackIcons(presenceData, mediaElement, settings, paused, contentId, watchInfo)
     return presenceData
   }
 
@@ -1336,7 +1341,7 @@ async function buildPlaybackPresence(
     presenceData.state = seriesTitle
   }
 
-  applyPlaybackIcons(presenceData, mediaElement, settings, paused, contentId)
+  applyPlaybackIcons(presenceData, mediaElement, settings, paused, contentId, watchInfo)
 
   return presenceData
 }
@@ -1486,6 +1491,7 @@ async function updatePresence() {
     return
   }
 
+  const href = document.location.href
   const contentId = contentIdFromPath(WATCH_PATH)
   const mediaElement = currentMediaElement()
   // A slow request must not hold the card back: fall back to the page data.
@@ -1495,13 +1501,17 @@ async function updatePresence() {
   if (run !== updateRun) {
     return
   }
-  apiWatchInfo = watchInfo
+  // The page can change during the request: start over for the new page.
+  if (document.location.href !== href) {
+    void updatePresence()
+    return
+  }
 
   let presenceData: PresenceData | null = null
   let isWatching = false
 
   if (mediaElement && WATCH_PATH.test(document.location.pathname)) {
-    presenceData = await buildPlaybackPresence(mediaElement, contentId, settings, messages)
+    presenceData = await buildPlaybackPresence(mediaElement, contentId, settings, messages, watchInfo)
     isWatching = true
   }
 
@@ -1510,6 +1520,10 @@ async function updatePresence() {
   }
 
   if (run !== updateRun) {
+    return
+  }
+  if (document.location.href !== href) {
+    void updatePresence()
     return
   }
 
