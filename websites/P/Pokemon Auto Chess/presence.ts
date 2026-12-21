@@ -144,6 +144,12 @@ presence.on('UpdateData', async () => {
     presence.getSetting<boolean>('showMatchDetails'),
   ])
 
+  // Discard this update if the player navigated while the settings
+  // were loading; the next update handles the new route
+  const currentPath = document.location.pathname.replace(/\/$/, '') || '/'
+  if (currentPath !== path)
+    return
+
   switch (path) {
     case '/game': {
       presenceData.startTimestamp = sectionTimestamp
