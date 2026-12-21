@@ -1,7 +1,7 @@
 import { Assets } from 'premid'
 import { expect, test } from 'premid/test'
 
-const LOGO = 'https://images.weserv.nl/?url=auraa.lol/icon.svg&w=512&h=512&fit=contain&output=png&filename=logo.png'
+const LOGO = 'https://i.imgur.com/3fATl44.png'
 
 async function nextPresence(
   next: () => Promise<PresenceData | undefined>,

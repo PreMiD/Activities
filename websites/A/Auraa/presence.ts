@@ -7,7 +7,7 @@ const presence = new Presence({
 const browsingTimestamp = Math.floor(Date.now() / 1000)
 
 enum ActivityAssets {
-  Logo = 'https://images.weserv.nl/?url=auraa.lol/icon.svg&w=512&h=512&fit=contain&output=png&filename=logo.png',
+  Logo = 'https://i.imgur.com/3fATl44.png',
 }
 
 const reservedPaths = new Set([

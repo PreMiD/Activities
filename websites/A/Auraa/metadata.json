@@ -13,8 +13,8 @@
   "url": "auraa.lol",
   "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*auraa[.]lol[/]",
   "version": "1.0.0",
-  "logo": "https://images.weserv.nl/?url=auraa.lol/icon.svg&w=512&h=512&fit=contain&output=png&filename=logo.png",
-  "thumbnail": "https://images.weserv.nl/?url=auraa.lol/icon.svg&w=1200&h=630&fit=contain&bg=121010&output=png&filename=thumbnail.png",
+  "logo": "https://i.imgur.com/3fATl44.png",
+  "thumbnail": "https://i.imgur.com/UsO3FBx.png",
   "color": "#c8f031",
   "category": "socials",
   "tags": [
