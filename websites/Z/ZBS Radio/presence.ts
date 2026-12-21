@@ -1,4 +1,3 @@
-
 import { Assets } from 'premid'
 
 const presence = new Presence({
@@ -42,7 +41,7 @@ let lastFetchFailed = false
 async function fetchStations(): Promise<void> {
   try {
     const response = await fetch(API_URL, {
-      cache: 'no-store'
+      cache: 'no-store',
     })
 
     if (!response.ok)
@@ -61,9 +60,9 @@ async function fetchStations(): Promise<void> {
 function getActiveAudio(): HTMLAudioElement | undefined {
   return Array.from(document.querySelectorAll('audio'))
     .find(audio =>
-      !audio.paused &&
-      !audio.ended &&
-      audio.currentTime > 0
+      !audio.paused
+      && !audio.ended
+      && audio.currentTime > 0,
     )
 }
 
@@ -81,20 +80,20 @@ function normaliseUrl(value?: string): string {
 }
 
 function findPlayingStation(
-  audio: HTMLAudioElement
+  audio: HTMLAudioElement,
 ): RadioStation | undefined {
   const source = normaliseUrl(audio.currentSrc || audio.src)
 
   if (!source)
     return undefined
 
-  return stations.find(station => {
+  return stations.find((station) => {
     const streamUrls = [
       station.station.listen_url,
-      ...(station.mounts || []).map(mount => mount.url)
+      ...(station.mounts || []).map(mount => mount.url),
     ]
 
-    return streamUrls.some(url => {
+    return streamUrls.some((url) => {
       const candidate = normaliseUrl(url)
       return candidate && candidate === source
     })
@@ -149,8 +148,8 @@ presence.on('UpdateData', async () => {
     smallImageText: 'Playing live radio',
 
     startTimestamp: Math.floor(
-      Date.now() / 1000 - (station.now_playing.elapsed || 0)
-    )
+      Date.now() / 1000 - (station.now_playing.elapsed || 0),
+    ),
   }
 
   presence.setActivity(presenceData)
