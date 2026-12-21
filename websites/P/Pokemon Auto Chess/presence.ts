@@ -4,16 +4,12 @@ const presence = new Presence({
   clientId: '1583728022647738412',
 })
 
-const LOGO = 'https://i.imgur.com/ICF5CJF.png'
+const LOGO = 'https://cdn.rcd.gg/PreMiD/websites/P/Pokemon%20Auto%20Chess/assets/logo.png'
 const browsingTimestamp = Math.floor(Date.now() / 1000)
 
 // Reset the elapsed timer whenever the player moves to another screen
 let lastPath = ''
 let sectionTimestamp = browsingTimestamp
-
-// Final placement captured at elimination, so later changes to the
-// player list cannot move it while spectating
-let finalPlacement: string | undefined
 
 function ordinal(n: number): string {
   const rest = n % 100
@@ -90,22 +86,12 @@ function setGame(presenceData: PresenceData, showMatchDetails: boolean): void {
 
   if (self?.classList.contains('dead')) {
     presenceData.details = 'Watching the rest of the game'
-    // Capture the placement as soon as elimination is observed, even
-    // while match details are hidden, so toggling the setting later
-    // cannot record a reordered list position.
-    if (selfIndex >= 0)
-      finalPlacement ??= `Finished ${ordinal(selfIndex + 1)}/${players.length}`
-    if (!showMatchDetails) {
-      if (stage)
-        presenceData.state = `Stage ${stage}`
-    }
-    else if (finalPlacement) {
-      presenceData.state = finalPlacement
-    }
+    if (showMatchDetails && selfIndex >= 0)
+      presenceData.state = `Finished ${ordinal(selfIndex + 1)}/${players.length}`
     return
   }
 
-  presenceData.details = opponent && showMatchDetails
+  presenceData.details = opponent
     ? `Battling ${opponent}`
     : 'In game'
 
@@ -129,23 +115,17 @@ function setAfterGame(presenceData: PresenceData): void {
   presenceData.state = getText('.after-menu .player-rank span')
 }
 
-function setLogoText(presenceData: PresenceData): void {
-  presenceData.largeImageText = 'Pokemon Auto Chess'
-}
-
 presence.on('UpdateData', async () => {
   const presenceData: PresenceData = {
     type: ActivityType.Playing,
     largeImageKey: LOGO,
     startTimestamp: browsingTimestamp,
   }
-  setLogoText(presenceData)
   const path = document.location.pathname.replace(/\/$/, '') || '/'
 
   if (path !== lastPath) {
     lastPath = path
     sectionTimestamp = Math.floor(Date.now() / 1000)
-    finalPlacement = undefined
   }
 
   const [showBrowsing, showMatchDetails] = await Promise.all([
