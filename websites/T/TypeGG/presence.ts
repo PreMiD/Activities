@@ -23,6 +23,7 @@ import {
   quoteText,
   racingKey,
   racingState,
+  readOffCard,
   resultKey,
   rounded,
   shouldRefreshRacing,
@@ -233,9 +234,10 @@ function isScrolledToLeaderboard(): boolean {
 
 // Races already matched to a result, and quotes finished, while this page is open
 const matchedRaces = new Set<string>()
-// Results already read off the result card, by quote and speed, so the API fallback never
-// takes one of those races for a later one
-const cardResults = new Set<string>()
+// Results read off the result card, by quote and speed, with when they were read. The API
+// fallback skips a race with the same quote and speed that finished by then, so it never
+// takes one of those for a later race.
+const cardResults = new Map<string, number>()
 const finishedHere = new Set<string>()
 // How long to keep asking the API for a finished race's pp
 const RESULT_WAIT_MS = 60_000
@@ -452,7 +454,8 @@ function setRace(data: PresenceData, mode: RaceMode, settings: Settings, ownUser
         // go to Discord as one update
         links.hold = !onCard.ready && waited < CARD_WAIT_MS
         if (onCard.pp !== undefined || onCard.tag) {
-          cardResults.add(resultKey(quoteId, getResultStat('Speed')))
+          const key = resultKey(quoteId, getResultStat('Speed'))
+          cardResults.set(key, cardResults.get(key) ?? Date.now())
           memory.result = {
             pp: onCard.pp,
             personalBest: false,
@@ -467,7 +470,7 @@ function setRace(data: PresenceData, mode: RaceMode, settings: Settings, ownUser
           const skip = new Set(matchedRaces)
           if (memory.earlierBest?.raceId)
             skip.add(memory.earlierBest.raceId)
-          if (latest && !cardResults.has(resultKey(latest.quoteId, latest.wpm)) && isSameRace(latest, {
+          if (latest && !readOffCard(cardResults.get(resultKey(latest.quoteId, latest.wpm)), latest.timestamp) && isSameRace(latest, {
             quoteId,
             wpm: getResultStat('Speed'),
             skip,

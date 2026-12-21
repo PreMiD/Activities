@@ -424,6 +424,13 @@ export function resultKey(quoteId: string, wpm: string | number | undefined): st
     : '?'}`
 }
 
+// Whether an API race is one whose result was already read off the card: same quote and
+// speed, and finished by the time the card was read. TypeGG's clock and this computer's
+// can differ by a few seconds, and races are further apart than that.
+export function readOffCard(readAt: number | undefined, finished: string): boolean {
+  return readAt !== undefined && Date.parse(finished) <= readAt + 5000
+}
+
 // Whether the newest race on a profile is the one that just finished. The API takes a
 // moment to list a race, and until then it still shows an older one: the best you had
 // before, or a race already matched on this page. Those are skipped, and the speed has to

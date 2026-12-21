@@ -23,6 +23,7 @@ import {
   RACING_REFRESH_MS,
   racingKey,
   racingState,
+  readOffCard,
   resultKey,
   rounded,
   shouldRefreshRacing,
@@ -384,6 +385,15 @@ describe('race text', () => {
     expect(resultKey('q', '114.18 WPM')).toBe(resultKey('q', 114.18))
     expect(resultKey('q', '114.18 WPM')).not.toBe(resultKey('q', 114.2))
     expect(resultKey('q', undefined)).toBe('q:?')
+  })
+
+  it('skips an API race already read off the card, but not a later one at the same speed', () => {
+    const readAt = Date.parse('2026-12-21T15:00:01Z')
+    // The race the card showed, finished a moment before the card was read
+    expect(readOffCard(readAt, '2026-12-21T15:00:00Z')).toBe(true)
+    // A later race on the same quote at the same speed
+    expect(readOffCard(readAt, '2026-12-21T15:00:40Z')).toBe(false)
+    expect(readOffCard(undefined, '2026-12-21T15:00:00Z')).toBe(false)
   })
 
   it('reads the pp off the result card', () => {
