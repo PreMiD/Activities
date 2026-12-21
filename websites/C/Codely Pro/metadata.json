@@ -8,7 +8,7 @@
   "service": "Codely Pro",
   "description": {
     "en": "Courses on SOLID principles, Domain-Driven Design, Hexagonal Architecture, Docker, CQRS, Microservices, Kubernetes, Testing, Front-end and much more.",
-    "es": "Sube de nivel. Haz código más mantenible, escalable y testable 🤟"
+    "es": "Cursos de principios SOLID, Domain-Driven Design, Arquitectura Hexagonal, Docker, CQRS, Microservicios, Kubernetes, Testing, Front-end y mucho más."
   },
   "url": "pro.codely.com",
   "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*pro[.]codely[.]com[/]",
