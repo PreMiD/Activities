@@ -25,7 +25,7 @@ presence.on('UpdateData', async () => {
       details: activity.details,
       state: activity.state,
       startTimestamp: activity.startedAt,
-      largeImageKey: 'https://www.highwayhesi.com/icon-512.png',
+      largeImageKey: 'https://i.imgur.com/QBIqL12.png',
     })
   }
   catch {
