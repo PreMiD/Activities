@@ -58,8 +58,10 @@ activity spends updates carefully to keep the ones that matter instant:
 ## Where the data comes from
 
 - The page itself, for everything about the race you're in.
-- TypeGG's [public API](https://api.typegg.io/v1/docs) for quote sources and covers,
-  profiles, the daily quote, your earlier best on a quote, and the pp of your last race. Every request is cached
+- TypeGG's [public API](https://api.typegg.io/v1/docs) for quote sources, covers and
+  text, profiles, the daily quote, your earlier best on a quote, and the pp of your last
+  race. The text matters on long quotes: the page only holds about ten lines at a time,
+  while progress counts from the start of the whole quote. Every request is cached
   (quotes for an hour, profiles for 5 minutes) and a slow request never holds up an
   update.
 - Avatars are TypeGG's own 256x256 thumbnails, which come already cropped square. Any
@@ -105,7 +107,7 @@ these first.
 | Typing area, finished when disabled | `#typegame-input`, `#typegame-view`                                         |
 | Racers and how far they've typed    | `[data-lane-slot][data-lane-user][data-lane-ci]`, yours has `.lane-you`     |
 | Solo progress                       | `[data-lane-wpm][data-ci]`                                                  |
-| Quote length                        | `.quote-letters letter`                                                     |
+| Quote text (until the API answers)  | `.quote-letters letter`                                                     |
 | Live WPM                            | `.hud .hud-num-stat` (the first one)                                        |
 | Countdown                           | `[class*="countdown-display-"]`                                             |
 | Result                              | `.rt-row .rt-row-label` and `.rt-row-value`                                 |

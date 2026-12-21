@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { peekEarlierBest } from './api.js'
+import { earlierBestSoFar, peekEarlierBest } from './api.js'
 
 // TypeGG's answers to /users/{user}/quotes/{quote}, as seen from the real API
 function answer(status: number, body: unknown) {
@@ -41,6 +41,19 @@ describe('earlier best on a quote', () => {
     answer(200, { races: 1 })
     await settle(() => peekEarlierBest('someone', 'afaictt_7367', 'd'))
     await settle(() => peekEarlierBest('someone', 'afaictt_7367', 'd'))
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('reads the answer after the finish without asking again', async () => {
+    answer(200, {
+      races: 2,
+      bestRace: { raceId: 'r9' },
+    })
+    expect(earlierBestSoFar('someone', 'afaictt_7367', 'e')).toBeUndefined()
+    await settle(() => peekEarlierBest('someone', 'afaictt_7367', 'e'))
+    expect(earlierBestSoFar('someone', 'afaictt_7367', 'e')).toEqual({ raceId: 'r9' })
+    // Never asked for this race: nothing, and no request
+    expect(earlierBestSoFar('someone', 'afaictt_7367', 'never')).toBeUndefined()
     expect(fetch).toHaveBeenCalledTimes(1)
   })
 })

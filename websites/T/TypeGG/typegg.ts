@@ -49,6 +49,15 @@ export function rounded(value: string | number | undefined): number | undefined 
     : undefined
 }
 
+// TypeGG only puts about ten lines of a long quote on the page, and moves them along as
+// you type, while progress counts from the start of the whole quote. So the whole text
+// comes from the API, and the page stands in until it arrives (short quotes are whole there).
+export function quoteText(fromApi: string | undefined, onPage: string): string {
+  return fromApi && fromApi.length >= onPage.length
+    ? fromApi
+    : onPage
+}
+
 // Which word of the quote you're on, from how many characters you've typed.
 // "As far as I can tell", 7 typed (the "a" of "as") -> word 3 of 6
 export function wordProgress(text: string, typed: number): { word: number, of: number } | undefined {

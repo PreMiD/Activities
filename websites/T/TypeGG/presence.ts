@@ -1,7 +1,7 @@
 import type { EarlierBest } from './api.js'
 import type { BrowsingPage, Lane, Phase, QuoteSource, RaceMode, RacingLine } from './typegg.js'
 import { ActivityType, Assets, StatusDisplayType } from 'premid'
-import { avatarImage, coverImage, isLoading, peekDaily, peekEarlierBest, peekLatestRace, peekQuote, peekUser } from './api.js'
+import { avatarImage, coverImage, earlierBestSoFar, isLoading, peekDaily, peekEarlierBest, peekLatestRace, peekQuote, peekUser } from './api.js'
 import {
   clip,
   finishedState,
@@ -16,6 +16,7 @@ import {
   parseCount,
   parseTabTitle,
   profileSummary,
+  quoteText,
   racingKey,
   racingState,
   rounded,
@@ -246,8 +247,11 @@ function setRace(data: PresenceData, mode: RaceMode, settings: Settings, ownUser
   const memory = rememberRace(`${mode}:${path}`)
   const card = readQuoteCard()
 
-  // A different quote card means a new race in the same room
-  if (card.source && card.source.title !== memory.source?.title) {
+  // In a lobby or quickplay, a different quote card means a new race in the same room. The
+  // next quote can come from the same book, so the quote itself is compared too. Solo
+  // knows its quote from the address.
+  const newQuote = !!card.quoteId && card.quoteId !== memory.quoteId
+  if (mode !== 'solo' && card.source && (card.source.title !== memory.source?.title || newQuote)) {
     memory.source = card.source
     memory.coverUrl = card.coverUrl
     memory.quoteId = card.quoteId
@@ -255,12 +259,15 @@ function setRace(data: PresenceData, mode: RaceMode, settings: Settings, ownUser
     openedPage.at = Date.now()
   }
 
+  if (mode === 'solo')
+    memory.quoteId = getQuoteId(path)
+  // Also has the whole text of the quote, see quoteText
+  const quote = memory.quoteId
+    ? peekQuote(memory.quoteId)
+    : undefined
+
   let label = modeLabel(mode)
   if (mode === 'solo') {
-    memory.quoteId = getQuoteId(path)
-    const quote = memory.quoteId
-      ? peekQuote(memory.quoteId)
-      : undefined
     memory.source = quote?.source?.title
       ? {
           title: quote.source.title,
@@ -268,8 +275,8 @@ function setRace(data: PresenceData, mode: RaceMode, settings: Settings, ownUser
           type: quote.source.type,
           year: quote.source.publicationYear,
         }
-      : parseTabTitle(document.title) ?? memory.source
-    memory.coverUrl = quote?.source?.thumbnailUrl ?? memory.coverUrl
+      : parseTabTitle(document.title) ?? memory.source ?? card.source
+    memory.coverUrl = quote?.source?.thumbnailUrl ?? memory.coverUrl ?? card.coverUrl
     // The daily quote is played on its normal solo page, so it is recognised by its id
     const daily = peekDaily(utcDate(new Date()))
     if (daily?.quote?.quoteId && daily.quote.quoteId === memory.quoteId)
@@ -309,11 +316,15 @@ function setRace(data: PresenceData, mode: RaceMode, settings: Settings, ownUser
     return links
   }
 
-  const phase = getPhase()
+  let phase = getPhase()
+  // Between the countdown and GO there's a moment with neither on screen. It stays a
+  // countdown, rather than flash "Waiting for players..." and cost an update at the start.
+  if (phase === 'waiting' && memory.phase === 'countdown' && now() <= (memory.countdownEnd ?? 0) + 2)
+    phase = 'countdown'
   setPhase(memory, phase)
 
   const lanes = getLanes()
-  const text = getQuoteText()
+  const text = quoteText(quote?.text, getQuoteText())
   const length = text.length
   const solo = mode === 'solo'
   // Your place is locked in the moment you finish. Once the results are up, a lobby gets
@@ -377,7 +388,19 @@ function setRace(data: PresenceData, mode: RaceMode, settings: Settings, ownUser
       // Asked every few seconds until the race turns up, for a minute at most.
       if (ownUsername && quoteId && memory.finishedAt) {
         finishedHere.add(`${ownUsername}:${quoteId}`)
-        if (!memory.result && Date.now() - memory.finishedAt < RESULT_WAIT_MS) {
+        // The earlier-best lookup starts with the race and can answer after the finish
+        if (solo && memory.earlierKey)
+          memory.earlierBest = earlierBestSoFar(ownUsername, quoteId, memory.earlierKey)
+        const hadScore = hadEarlierScore({
+          finishedHereBefore: memory.finishedHereBefore ?? false,
+          earlierBest: memory.earlierBest,
+        })
+        const waited = Date.now() - memory.finishedAt
+        // Holds off while that answer is still out, rather than settle on no PB too early.
+        // If it was never asked (the page opened on the result) there's nothing to wait for.
+        const asked = !!memory.earlierKey
+        const ready = !solo || !asked || hadScore !== undefined || waited > RESULT_WAIT_MS / 2
+        if (ready && !memory.result && waited < RESULT_WAIT_MS) {
           const latest = peekLatestRace(ownUsername, `${quoteId}:${memory.finishedAt}`)
           const skip = new Set(matchedRaces)
           if (memory.earlierBest?.raceId)
@@ -390,14 +413,7 @@ function setRace(data: PresenceData, mode: RaceMode, settings: Settings, ownUser
             matchedRaces.add(latest.raceId)
             memory.result = {
               pp: latest.pp,
-              personalBest: isNewPersonalBest({
-                solo,
-                listedAsBest: true,
-                hadScore: hadEarlierScore({
-                  finishedHereBefore: memory.finishedHereBefore ?? false,
-                  earlierBest: memory.earlierBest,
-                }),
-              }),
+              personalBest: isNewPersonalBest({ solo, listedAsBest: true, hadScore }),
             }
           }
         }

@@ -17,6 +17,7 @@ export interface ApiUser {
 
 export interface ApiQuote {
   quoteId: string
+  text?: string
   source?: {
     title?: string
     author?: string
@@ -77,6 +78,11 @@ export function peek<T>(key: string, ttl: number, load: () => Promise<T | undefi
   return next.value
 }
 
+// What an earlier peek got, without asking again
+function cached<T>(key: string): T | undefined {
+  return (cache.get(key) as Entry<T> | undefined)?.value
+}
+
 // True while any request is still on its way
 export function isLoading(): boolean {
   for (const entry of cache.values()) {
@@ -116,8 +122,12 @@ export interface EarlierBest {
   raceId?: string
 }
 
+function earlierBestKey(username: string, quoteId: string, key: string): string {
+  return `best:${username.toLowerCase()}:${quoteId}:${key}`
+}
+
 export function peekEarlierBest(username: string, quoteId: string, key: string): EarlierBest | null | undefined {
-  return peek<EarlierBest | null>(`best:${username.toLowerCase()}:${quoteId}:${key}`, 30 * MINUTE, async () => {
+  return peek<EarlierBest | null>(earlierBestKey(username, quoteId, key), 30 * MINUTE, async () => {
     const response = await fetch(`${API}/users/${encodeURIComponent(username)}/quotes/${encodeURIComponent(quoteId)}`, {
       signal: AbortSignal.timeout(TIMEOUT_MS),
     })
@@ -130,6 +140,12 @@ export function peekEarlierBest(username: string, quoteId: string, key: string):
       ? { raceId: best.bestRace?.raceId }
       : null
   })
+}
+
+// The answer to a peekEarlierBest made during the race, if it has arrived. Never asks
+// again: after the finish TypeGG would answer with the race that just counted.
+export function earlierBestSoFar(username: string, quoteId: string, key: string): EarlierBest | null | undefined {
+  return cached<EarlierBest | null>(earlierBestKey(username, quoteId, key))
 }
 
 // The newest race on a profile. Public requests list every multiplayer race but only the

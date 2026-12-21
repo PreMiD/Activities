@@ -15,6 +15,7 @@ import {
   parseCount,
   parseTabTitle,
   profileSummary,
+  quoteText,
   RACING_REFRESH_MS,
   racingKey,
   racingState,
@@ -306,6 +307,16 @@ describe('race text', () => {
       listedAsBest: true,
       hadScore: hadEarlierScore({ finishedHereBefore: true, earlierBest: null }),
     })).toBe(true)
+  })
+
+  it('counts words over the whole quote, not the lines on the page', () => {
+    const whole = 'one two three four five six seven eight nine ten'
+    const onPage = 'six seven eight nine ten'
+    expect(quoteText(whole, onPage)).toBe(whole)
+    // Until the API answers, the page stands in
+    expect(quoteText(undefined, onPage)).toBe(onPage)
+    // 30 typed counts from the start of the whole quote: word 7 of 10, not past the end of 5
+    expect(wordProgress(quoteText(whole, onPage), 30)).toEqual({ word: 7, of: 10 })
   })
 
   it('stays under Discord\'s limit even with every part', () => {
