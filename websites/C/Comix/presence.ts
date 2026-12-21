@@ -11,6 +11,17 @@ enum ActivityAssets {
 
 let sessionStartTime: number | null = null
 
+function resolveImage(src?: string): string | undefined {
+  if (!src)
+    return undefined
+  try {
+    return new URL(src, document.location.origin).href
+  }
+  catch {
+    return undefined
+  }
+}
+
 presence.on('UpdateData', async () => {
   if (sessionStartTime === null)
     sessionStartTime = Math.floor(Date.now() / 1000)
@@ -42,7 +53,7 @@ presence.on('UpdateData', async () => {
     : null
 
   const mangaName = manga?.title || 'Manga'
-  const mangaPoster = manga?.poster?.large || manga?.poster?.medium
+  const mangaPoster = resolveImage(manga?.poster?.large) || resolveImage(manga?.poster?.medium)
 
   const chapterNum = data?.read?.chapterNumber
   const isChapterPage = data?.page === 'read'
