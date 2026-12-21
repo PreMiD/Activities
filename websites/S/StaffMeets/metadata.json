@@ -36,6 +36,15 @@
       "value": false
     },
     {
+      "id": "cover",
+      "title": "Show Cover",
+      "icon": "fad fa-images",
+      "value": true,
+      "if": {
+        "privacy": false
+      }
+    },
+    {
       "id": "showRoleType",
       "title": "Show Employment Type",
       "icon": "fad fa-tags",

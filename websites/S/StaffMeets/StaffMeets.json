@@ -11,6 +11,10 @@
     "description": "Used as the label for the Discord button linking to the current job offer.",
     "message": "View Job Offer"
   },
+  "staffmeets.buttonViewProject": {
+    "description": "Used as the label for the Discord button linking to the current project page.",
+    "message": "View Project"
+  },
   "staffmeets.candidateProfile": {
     "description": "Displayed when the user is viewing or editing their candidate profile.",
     "message": "Candidate Profile"
@@ -55,6 +59,10 @@
     "description": "Displayed when the user is on the onboarding page.",
     "message": "Getting Started"
   },
+  "staffmeets.legalNotice": {
+    "description": "A legal page name (Legal Notice / Mentions légales).",
+    "message": "Legal Notice"
+  },
   "staffmeets.managingActivities": {
     "description": "Displayed as the state on the dashboard page.",
     "message": "Managing activities"
@@ -79,9 +87,9 @@
     "description": "Displayed when a recruiter is creating a new job posting.",
     "message": "New Job Posting"
   },
-  "staffmeets.previewingOffer": {
-    "description": "Displayed when the user is previewing a job offer.",
-    "message": "Previewing job offer"
+  "staffmeets.projectCommunity": {
+    "description": "Displayed as the state when viewing a project or community page.",
+    "message": "Community & openings"
   },
   "staffmeets.publishedListings": {
     "description": "Displayed as the state when a recruiter is viewing their published job postings.",
@@ -94,10 +102,6 @@
   "staffmeets.recruitmentOffer": {
     "description": "Fallback state when viewing a job offer without an organization name.",
     "message": "Recruitment offer"
-  },
-  "staffmeets.reviewingAnnouncement": {
-    "description": "Displayed as the state when previewing a job offer.",
-    "message": "Reviewing announcement"
   },
   "staffmeets.reviewingApplicants": {
     "description": "Displayed when a recruiter is reviewing applicants.",
@@ -135,6 +139,10 @@
     "description": "Employment type label for volunteer roles.",
     "message": "Volunteer"
   },
+  "staffmeets.viewingAProject": {
+    "description": "Displayed when viewing a project in privacy mode or when the project name is unavailable.",
+    "message": "Viewing a project"
+  },
   "staffmeets.viewingJobOffer": {
     "description": "Displayed when viewing a job offer in privacy mode or when the title is unavailable.",
     "message": "Viewing a job offer"
@@ -142,5 +150,9 @@
   "staffmeets.viewingOffer": {
     "description": "Displayed when viewing a specific job offer. {0} will be replaced with the job title.",
     "message": "Viewing offer: {0}"
+  },
+  "staffmeets.viewingProject": {
+    "description": "Displayed when viewing a specific project or community page. {0} will be replaced with the project name.",
+    "message": "Viewing project: {0}"
   }
 }

@@ -1,4 +1,11 @@
-import { Assets } from 'premid'
+import type StaffMeetsStrings from './StaffMeets.json'
+import { Assets, StatusDisplayType } from 'premid'
+
+declare global {
+  interface StringKeys {
+    staffmeets: keyof typeof StaffMeetsStrings
+  }
+}
 
 const presence = new Presence({
   clientId: '1550487889195049100',
@@ -13,8 +20,18 @@ enum ActivityAssets {
 interface JobData {
   title?: string
   org?: string
+  orgUrl?: string
+  logo?: string
   employmentType?: string
 }
+
+interface ProjectData {
+  name?: string
+  logo?: string
+}
+
+const INACCESSIBLE_PREFIXES = ['/admin', '/api', '/invite', '/preview']
+const ERROR_PAGE_REGEX = /^(?:401|403|404|500|502|503)\b|\b(?:page not found|not found|page introuvable|access denied|accès refusé|unauthorized|forbidden)\b/i
 
 async function getStrings() {
   return presence.getStrings({
@@ -36,6 +53,9 @@ async function getStrings() {
     forOrganization: 'staffmeets.forOrganization',
     forOrganizationWithType: 'staffmeets.forOrganizationWithType',
     recruitmentOffer: 'staffmeets.recruitmentOffer',
+    viewingAProject: 'staffmeets.viewingAProject',
+    viewingProject: 'staffmeets.viewingProject',
+    projectCommunity: 'staffmeets.projectCommunity',
     dashboard: 'staffmeets.dashboard',
     managingActivities: 'staffmeets.managingActivities',
     candidateSpace: 'staffmeets.candidateSpace',
@@ -54,11 +74,11 @@ async function getStrings() {
     creatingAnnouncement: 'staffmeets.creatingAnnouncement',
     gettingStarted: 'staffmeets.gettingStarted',
     settingUpAccount: 'staffmeets.settingUpAccount',
-    previewingOffer: 'staffmeets.previewingOffer',
-    reviewingAnnouncement: 'staffmeets.reviewingAnnouncement',
     signingIn: 'staffmeets.signingIn',
     connectingDiscord: 'staffmeets.connectingDiscord',
+    legalNotice: 'staffmeets.legalNotice',
     buttonViewOffer: 'staffmeets.buttonViewOffer',
+    buttonViewProject: 'staffmeets.buttonViewProject',
     buttonBrowseJobs: 'staffmeets.buttonBrowseJobs',
     typeVolunteer: 'staffmeets.typeVolunteer',
     typeFullTime: 'staffmeets.typeFullTime',
@@ -72,6 +92,63 @@ type Strings = Awaited<ReturnType<typeof getStrings>>
 
 function formatString(template: string, ...values: string[]): string {
   return template.replace(/\{(\d+)\}/g, (match, index) => values[Number(index)] ?? match)
+}
+
+function isValidImageUrl(url: unknown): url is string {
+  if (typeof url !== 'string' || !/^https:\/\//.test(url) || url.endsWith('/og-image.png'))
+    return false
+
+  try {
+    const parsed = new URL(url)
+    // Discord Rich Presence cannot proxy external images hosted on Discord's own CDN
+    if (parsed.hostname === 'cdn.discordapp.com' || parsed.hostname === 'media.discordapp.net')
+      return false
+    return /\.(?:png|jpe?g|webp|gif)$/i.test(parsed.pathname)
+  }
+  catch {
+    return false
+  }
+}
+
+function isInaccessiblePage(path: string): boolean {
+  if (INACCESSIBLE_PREFIXES.some(prefix => path === prefix || path.startsWith(`${prefix}/`)))
+    return true
+
+  if (document.getElementById('__next_error__'))
+    return true
+
+  const h1 = document.querySelector('h1')?.textContent?.trim() ?? ''
+  if (ERROR_PAGE_REGEX.test(h1) || ERROR_PAGE_REGEX.test(document.title))
+    return true
+
+  return false
+}
+
+function getJsonLdEntities(): Record<string, any>[] {
+  const entities: Record<string, any>[] = []
+  const jsonLdScripts = document.querySelectorAll<HTMLScriptElement>(
+    'script[type="application/ld+json"]',
+  )
+
+  for (const script of jsonLdScripts) {
+    try {
+      const data = JSON.parse(script.textContent ?? '')
+      if (Array.isArray(data?.['@graph'])) {
+        for (const item of data['@graph']) {
+          if (item && typeof item === 'object')
+            entities.push(item)
+        }
+      }
+      else if (data && typeof data === 'object') {
+        entities.push(data)
+      }
+    }
+    catch {
+      // Ignore invalid JSON-LD content
+    }
+  }
+
+  return entities
 }
 
 function normalizeEmploymentType(raw: string | undefined, strings: Strings): string | undefined {
@@ -93,36 +170,60 @@ function normalizeEmploymentType(raw: string | undefined, strings: Strings): str
   return raw
 }
 
-function getJobData(strings: Strings): JobData | null {
-  const jsonLdScripts = document.querySelectorAll<HTMLScriptElement>(
-    'script[type="application/ld+json"]',
-  )
+function getOgImage(): string | undefined {
+  const content = document.querySelector<HTMLMetaElement>('meta[property="og:image"]')?.content
+  return isValidImageUrl(content)
+    ? content
+    : undefined
+}
 
-  for (const script of jsonLdScripts) {
-    try {
-      const data = JSON.parse(script.textContent ?? '')
-      if (data?.['@type'] === 'JobPosting') {
-        const title = typeof data.title === 'string'
-          ? data.title.trim()
-          : undefined
-        const org = typeof data.hiringOrganization?.name === 'string'
-          ? data.hiringOrganization.name.trim()
-          : undefined
-        const employmentType = typeof data.employmentType === 'string'
-          ? normalizeEmploymentType(data.employmentType, strings)
-          : undefined
-        if (title || org)
-          return { title, org, employmentType }
-      }
-    }
-    catch {
-      // Ignore invalid JSON-LD content
+function getJobData(strings: Strings): JobData | null {
+  for (const entity of getJsonLdEntities()) {
+    if (entity['@type'] === 'JobPosting') {
+      const title = typeof entity.title === 'string'
+        ? entity.title.trim()
+        : undefined
+      const org = typeof entity.hiringOrganization?.name === 'string'
+        ? entity.hiringOrganization.name.trim()
+        : undefined
+      const orgUrl = typeof entity.hiringOrganization?.sameAs === 'string' && /^https:\/\//.test(entity.hiringOrganization.sameAs)
+        ? entity.hiringOrganization.sameAs
+        : undefined
+      const logo = isValidImageUrl(entity.hiringOrganization?.logo)
+        ? entity.hiringOrganization.logo
+        : getOgImage()
+      const employmentType = typeof entity.employmentType === 'string'
+        ? normalizeEmploymentType(entity.employmentType, strings)
+        : undefined
+      if (title || org)
+        return { title, org, orgUrl, logo, employmentType }
     }
   }
 
   const h1 = document.querySelector('h1')?.textContent?.trim()
-  if (h1)
-    return { title: h1 }
+  if (h1 && !ERROR_PAGE_REGEX.test(h1))
+    return { title: h1, logo: getOgImage() }
+
+  return null
+}
+
+function getProjectData(): ProjectData | null {
+  for (const entity of getJsonLdEntities()) {
+    if (entity['@type'] === 'Organization') {
+      const name = typeof entity.name === 'string'
+        ? entity.name.trim()
+        : undefined
+      const logo = isValidImageUrl(entity.logo)
+        ? entity.logo
+        : getOgImage()
+      if (name)
+        return { name, logo }
+    }
+  }
+
+  const h1 = document.querySelector('h1')?.textContent?.trim()
+  if (h1 && !ERROR_PAGE_REGEX.test(h1))
+    return { name: h1, logo: getOgImage() }
 
   return null
 }
@@ -148,15 +249,22 @@ presence.on('UpdateData', async () => {
   const urlLocale = localeMatch?.[1] ?? 'en'
   const path = pathname.replace(/^\/[a-z]{2}(?:\/|$)/i, '/').replace(/\/$/, '') || '/'
 
-  const [strings, privacySetting, showRoleTypeSetting, timestampSetting, buttonsSetting] = await Promise.all([
+  if (isInaccessiblePage(path)) {
+    presence.clearActivity()
+    return
+  }
+
+  const [strings, privacySetting, coverSetting, showRoleTypeSetting, timestampSetting, buttonsSetting] = await Promise.all([
     getStrings(),
     presence.getSetting<boolean>('privacy').catch(() => false),
+    presence.getSetting<boolean>('cover').catch(() => true),
     presence.getSetting<boolean>('showRoleType').catch(() => true),
     presence.getSetting<boolean>('timestamp').catch(() => true),
     presence.getSetting<boolean>('buttons').catch(() => true),
   ])
 
   const privacy = privacySetting ?? false
+  const showCover = (coverSetting ?? true) && !privacy
   const showRoleType = (showRoleTypeSetting ?? true) && !privacy
   const showTimestamp = timestampSetting ?? true
   const showButtons = (buttonsSetting ?? true) && !privacy
@@ -186,6 +294,11 @@ presence.on('UpdateData', async () => {
       presenceData.smallImageText = strings.browsing
     }
 
+    if (!privacy) {
+      presenceData.detailsUrl = href
+      presenceData.largeImageUrl = href
+    }
+
     if (showButtons) {
       presenceData.buttons = [
         {
@@ -197,19 +310,33 @@ presence.on('UpdateData', async () => {
   }
   else if (path.startsWith('/jobs/')) {
     const job = getJobData(strings)
+    if (!job) {
+      presence.clearActivity()
+      return
+    }
+
     if (privacy) {
       presenceData.details = strings.viewingJobOffer
       presenceData.state = strings.recruitmentOffer
     }
     else {
-      presenceData.details = job?.title
+      presenceData.details = job.title
         ? formatString(strings.viewingOffer, job.title)
         : strings.viewingJobOffer
-      const typeDisplay = showRoleType ? job?.employmentType : undefined
-      if (job?.org) {
+      presenceData.statusDisplayType = StatusDisplayType.Details
+      presenceData.detailsUrl = href
+      presenceData.largeImageUrl = href
+
+      if (showCover && job.logo)
+        presenceData.largeImageKey = job.logo
+
+      const typeDisplay = showRoleType ? job.employmentType : undefined
+      if (job.org) {
         presenceData.state = typeDisplay
           ? formatString(strings.forOrganizationWithType, job.org, typeDisplay)
           : formatString(strings.forOrganization, job.org)
+        if (job.orgUrl)
+          presenceData.stateUrl = job.orgUrl
       }
       else {
         presenceData.state = strings.recruitmentOffer
@@ -231,46 +358,146 @@ presence.on('UpdateData', async () => {
     presenceData.smallImageKey = Assets.Viewing
     presenceData.smallImageText = strings.viewingJobOffer
   }
-  else if (path === '/dashboard') {
-    presenceData.details = strings.dashboard
-    presenceData.state = strings.managingActivities
-    presenceData.smallImageKey = Assets.Viewing
-    presenceData.smallImageText = strings.dashboard
-  }
-  else if (path.startsWith('/candidate')) {
-    presenceData.smallImageKey = Assets.Writing
-    presenceData.smallImageText = strings.writing
-    if (path.includes('/profile')) {
-      presenceData.details = strings.candidateProfile
-      presenceData.state = strings.editingProfile
+  else if (path.startsWith('/projects/')) {
+    const project = getProjectData()
+    if (!project) {
+      presence.clearActivity()
+      return
     }
-    else if (path.includes('/applications')) {
-      presenceData.details = strings.myApplications
-      presenceData.state = strings.trackingApplications
+
+    if (privacy) {
+      presenceData.details = strings.viewingAProject
+      presenceData.state = strings.projectCommunity
     }
     else {
-      presenceData.details = strings.candidateSpace
-      presenceData.state = strings.managingApplications
+      presenceData.details = project.name
+        ? formatString(strings.viewingProject, project.name)
+        : strings.viewingAProject
+      presenceData.state = strings.projectCommunity
+      presenceData.statusDisplayType = StatusDisplayType.Details
+      presenceData.detailsUrl = href
+      presenceData.largeImageUrl = href
+
+      if (showCover && project.logo)
+        presenceData.largeImageKey = project.logo
+
+      if (showButtons) {
+        presenceData.buttons = [
+          {
+            label: strings.buttonViewProject,
+            url: href,
+          },
+          {
+            label: strings.buttonBrowseJobs,
+            url: `${origin}/${urlLocale}/jobs`,
+          },
+        ]
+      }
     }
+    presenceData.smallImageKey = Assets.Viewing
+    presenceData.smallImageText = strings.viewingAProject
   }
-  else if (path.startsWith('/recruiter')) {
-    presenceData.smallImageKey = Assets.Writing
-    presenceData.smallImageText = strings.writing
-    if (path.includes('/jobs')) {
-      presenceData.details = strings.managingJobPostings
-      presenceData.state = strings.publishedListings
+  else if (path === '/dashboard' || path === '/app' || path.startsWith('/app/')) {
+    if (privacy) {
+      presenceData.details = strings.browsing
+      presenceData.smallImageKey = Assets.Viewing
+      presenceData.smallImageText = strings.browsing
+    }
+    else if (path.includes('/profile')) {
+      presenceData.details = strings.candidateProfile
+      presenceData.state = strings.editingProfile
+      presenceData.smallImageKey = Assets.Writing
+      presenceData.smallImageText = strings.writing
     }
     else if (path.includes('/applications')) {
-      presenceData.details = strings.reviewingApplicants
-      presenceData.state = strings.evaluatingCandidates
+      presenceData.details = path.includes('/recruiter')
+        ? strings.reviewingApplicants
+        : strings.myApplications
+      presenceData.state = path.includes('/recruiter')
+        ? strings.evaluatingCandidates
+        : strings.trackingApplications
+      presenceData.smallImageKey = Assets.Writing
+      presenceData.smallImageText = strings.writing
     }
     else if (path.includes('/create') || path.includes('/new')) {
       presenceData.details = strings.newJobPosting
       presenceData.state = strings.creatingAnnouncement
+      presenceData.smallImageKey = Assets.Writing
+      presenceData.smallImageText = strings.writing
     }
-    else {
+    else if (path.includes('/jobs')) {
+      presenceData.details = strings.managingJobPostings
+      presenceData.state = strings.publishedListings
+      presenceData.smallImageKey = Assets.Writing
+      presenceData.smallImageText = strings.writing
+    }
+    else if (path.includes('/recruiter')) {
       presenceData.details = strings.recruiterSpace
       presenceData.state = strings.managingListings
+      presenceData.smallImageKey = Assets.Writing
+      presenceData.smallImageText = strings.writing
+    }
+    else if (path.includes('/candidate')) {
+      presenceData.details = strings.candidateSpace
+      presenceData.state = strings.managingApplications
+      presenceData.smallImageKey = Assets.Writing
+      presenceData.smallImageText = strings.writing
+    }
+    else {
+      presenceData.details = strings.dashboard
+      presenceData.state = strings.managingActivities
+      presenceData.smallImageKey = Assets.Viewing
+      presenceData.smallImageText = strings.dashboard
+    }
+  }
+  else if (path.startsWith('/candidate')) {
+    if (privacy) {
+      presenceData.details = strings.browsing
+      presenceData.smallImageKey = Assets.Viewing
+      presenceData.smallImageText = strings.browsing
+    }
+    else {
+      presenceData.smallImageKey = Assets.Writing
+      presenceData.smallImageText = strings.writing
+      if (path.includes('/profile')) {
+        presenceData.details = strings.candidateProfile
+        presenceData.state = strings.editingProfile
+      }
+      else if (path.includes('/applications')) {
+        presenceData.details = strings.myApplications
+        presenceData.state = strings.trackingApplications
+      }
+      else {
+        presenceData.details = strings.candidateSpace
+        presenceData.state = strings.managingApplications
+      }
+    }
+  }
+  else if (path.startsWith('/recruiter')) {
+    if (privacy) {
+      presenceData.details = strings.browsing
+      presenceData.smallImageKey = Assets.Viewing
+      presenceData.smallImageText = strings.browsing
+    }
+    else {
+      presenceData.smallImageKey = Assets.Writing
+      presenceData.smallImageText = strings.writing
+      if (path.includes('/jobs')) {
+        presenceData.details = strings.managingJobPostings
+        presenceData.state = strings.publishedListings
+      }
+      else if (path.includes('/applications')) {
+        presenceData.details = strings.reviewingApplicants
+        presenceData.state = strings.evaluatingCandidates
+      }
+      else if (path.includes('/create') || path.includes('/new')) {
+        presenceData.details = strings.newJobPosting
+        presenceData.state = strings.creatingAnnouncement
+      }
+      else {
+        presenceData.details = strings.recruiterSpace
+        presenceData.state = strings.managingListings
+      }
     }
   }
   else if (path.startsWith('/onboarding')) {
@@ -279,33 +506,33 @@ presence.on('UpdateData', async () => {
     presenceData.smallImageKey = Assets.Writing
     presenceData.smallImageText = strings.writing
   }
-  else if (path.startsWith('/preview')) {
-    presenceData.details = strings.previewingOffer
-    presenceData.state = strings.reviewingAnnouncement
-    presenceData.smallImageKey = Assets.Viewing
-    presenceData.smallImageText = strings.browsing
-  }
   else if (path.startsWith('/login')) {
     presenceData.details = strings.signingIn
     presenceData.state = strings.connectingDiscord
     presenceData.smallImageKey = Assets.Viewing
     presenceData.smallImageText = strings.signingIn
   }
-  else if (path.startsWith('/terms')) {
+  else if (path === '/terms' || path === '/legal/terms') {
     presenceData.details = strings.viewPage
     presenceData.state = strings.terms
     presenceData.smallImageKey = Assets.Reading
     presenceData.smallImageText = strings.reading
   }
-  else if (path.startsWith('/privacy')) {
+  else if (path === '/privacy' || path === '/legal/privacy') {
     presenceData.details = strings.viewPage
     presenceData.state = strings.privacy
     presenceData.smallImageKey = Assets.Reading
     presenceData.smallImageText = strings.reading
   }
-  else if (path.startsWith('/cookie-policy')) {
+  else if (path === '/cookie-policy' || path === '/legal/cookies') {
     presenceData.details = strings.viewPage
     presenceData.state = strings.cookie
+    presenceData.smallImageKey = Assets.Reading
+    presenceData.smallImageText = strings.reading
+  }
+  else if (path === '/legal/mentions-legales') {
+    presenceData.details = strings.viewPage
+    presenceData.state = strings.legalNotice
     presenceData.smallImageKey = Assets.Reading
     presenceData.smallImageText = strings.reading
   }
@@ -316,14 +543,8 @@ presence.on('UpdateData', async () => {
     presenceData.smallImageText = strings.support
   }
   else {
-    const heading = !privacy
-      ? document.querySelector('h1')?.textContent?.trim()
-      : undefined
-    presenceData.details = heading ? strings.viewPage : strings.browsing
-    if (heading)
-      presenceData.state = heading
-    presenceData.smallImageKey = Assets.Viewing
-    presenceData.smallImageText = strings.browsing
+    presence.clearActivity()
+    return
   }
 
   if (!showTimestamp)
