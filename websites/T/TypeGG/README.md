@@ -20,9 +20,9 @@ place, your result, and what you're browsing.
 | Other pages       | leaderboards, news, quotes, lobbies, championship, GG+ |                                                | Logo         |
 
 When you're logged in, your own avatar sits in the small circle, and hovering it shows
-`<you> · #rank Global · Level`. After a race the pp you earned is added. A solo race that
-beats your earlier best on that quote says `New PB`. A first try on a quote doesn't,
-since it's always its own best.
+`<you> · #rank Global · Level`. After a race the pp you earned is added, and a solo race
+shows the tag TypeGG puts on its result card: `New PB` (only when you had an earlier
+score on that quote to beat), `New Top Play` or `New Top Speed`.
 
 Buttons: `Race This Quote` on any race with a known quote, `Join Lobby` on public lobbies,
 and `View Profile` for your profile. Discord takes two at most, in that order.
@@ -36,14 +36,18 @@ activity spends updates carefully to keep the ones that matter instant:
 
 - Mid-race matters least, so the line changes when you reach a new word or your place
   changes. The first change after the start comes after 3 seconds (that's when your speed
-  shows up), then at most once every 7 seconds. The race timer counts up live in Discord
-  without using any updates.
-- Starting, finishing and opening a page go out straight away.
+  shows up), then at most once every 7 seconds. Nothing is sent mid-race when you're
+  about 4 seconds from the end, since the finish is coming anyway. The race timer counts
+  up live in Discord without using any updates.
+- Starting, finishing and opening a page go out straight away. When you're logged in,
+  the finish waits up to 3 seconds for the result card's pp, so both go as one update.
 - A page that's still loading its data or images waits up to 1.5 seconds, so Discord
   gets one complete update instead of a partial one followed by the rest.
-- After a race, the pp is looked up every 3 seconds until it shows up, for a minute at
-  most. The race is matched by its ID and speed, so an earlier race on the same quote
-  (say, the PB you set a minute ago) is never taken for the one you just finished.
+- After a race, the pp and the tag come from TypeGG's result card, which shows them when
+  you're logged in. If the card has no pp, the API is asked every 3 seconds for a
+  minute at most. It has the pp of multiplayer races, and of a solo race only when it's
+  your best on that quote. The race is matched by its ID and speed, so an earlier race on
+  the same quote (say, the PB you set a minute ago) is never taken for this one.
 
 ## Settings
 
@@ -108,6 +112,7 @@ these first.
 | Racers and how far they've typed    | `[data-lane-slot][data-lane-user][data-lane-ci]`, yours has `.lane-you`     |
 | Solo progress                       | `[data-lane-wpm][data-ci]`                                                  |
 | Quote text (until the API answers)  | `.quote-letters letter`                                                     |
+| Result pp and tag                   | `.rt-hero-name` ("Performance Points"), `.rt-hero-value`, `.pb-tag`         |
 | Live WPM                            | `.hud .hud-num-stat` (the first one)                                        |
 | Countdown                           | `[class*="countdown-display-"]`                                             |
 | Result                              | `.rt-row .rt-row-label` and `.rt-row-value`                                 |

@@ -3,8 +3,10 @@ import type { BrowsingPage, Lane, Phase, QuoteSource, RaceMode, RacingLine } fro
 import { ActivityType, Assets, StatusDisplayType } from 'premid'
 import { avatarImage, coverImage, earlierBestSoFar, isLoading, peekDaily, peekEarlierBest, peekLatestRace, peekQuote, peekUser } from './api.js'
 import {
+  cardLabel,
   clip,
   finishedState,
+  finishingSoon,
   finishLine,
   getBrowsingPage,
   getPlacement,
@@ -15,6 +17,7 @@ import {
   isSameRace,
   modeLabel,
   parseCount,
+  parsePoints,
   parseTabTitle,
   profileSummary,
   quoteText,
@@ -63,7 +66,9 @@ interface RaceMemory {
   finishedHereBefore?: boolean
   earlierPending?: boolean
   // pp from the API once the finished race shows up there
-  result?: { pp?: number, personalBest: boolean }
+  result?: { pp?: number, personalBest: boolean, label?: string }
+  // When typing started, in milliseconds, to tell when the finish is close
+  racingSince?: number
 }
 
 let race: RaceMemory | undefined
@@ -174,12 +179,36 @@ function getHudWpm(): string | undefined {
   return document.querySelector('.hud .hud-num-stat')?.textContent?.trim() || undefined
 }
 
+// A row of the result card. On a PB the value starts with the gain, "+35.17 114.18 WPM",
+// so that part is left out.
 function getResultStat(label: string): string | undefined {
   const row = Array.from(document.querySelectorAll('.rt-row'))
     .find(element => text('.rt-row-label', element) === label)
-  return row
-    ? text('.rt-row-value', row)
-    : undefined
+  const value = row?.querySelector('.rt-row-value')?.cloneNode(true) as Element | undefined
+  if (!value)
+    return undefined
+  value.querySelectorAll('.pb-row-delta, [class*="delta"]').forEach(delta => delta.remove())
+  return value.textContent?.replace(/\s+/g, ' ').trim() || undefined
+}
+
+// Logged in, the result card's big number is the race's pp, captioned "Performance Points",
+// with a PB tag when it's a personal best. Logged out it says "Log in to see your pp score".
+function getResultCard(): { pp?: number, tag?: string, ready: boolean } {
+  // Other parts of the card use the same caption class, so it's found by its text and the
+  // number is looked for around it
+  const caption = Array.from(document.querySelectorAll('.rt-hero-name'))
+    .find(name => name.textContent?.trim() === 'Performance Points')
+  let box = caption?.parentElement
+  while (box && !box.querySelector('.rt-hero-value'))
+    box = box.parentElement
+  return {
+    pp: box
+      ? parsePoints(text('.rt-hero-value', box))
+      : undefined,
+    tag: cardLabel(text('.pb-tag', box ?? document)),
+    // While the pp loads the card shows a spinner, and no caption until it's there
+    ready: !!document.querySelector('.rt-hero-caption'),
+  }
 }
 
 // A custom lobby's room. The sidebar counts members as "(1/6)".
@@ -206,6 +235,8 @@ const matchedRaces = new Set<string>()
 const finishedHere = new Set<string>()
 // How long to keep asking the API for a finished race's pp
 const RESULT_WAIT_MS = 60_000
+// How long "Finished" waits for the result card's pp
+const CARD_WAIT_MS = 3000
 
 function rememberRace(key: string): RaceMemory {
   if (race?.key !== key) {
@@ -237,12 +268,17 @@ function setPhase(memory: RaceMemory, phase: Phase): void {
   memory.finishedAt = phase === 'finished'
     ? Date.now()
     : undefined
+  memory.racingSince = phase === 'racing'
+    ? Date.now()
+    : undefined
   memory.phase = phase
 }
 
 interface Links {
   quoteUrl?: string
   joinUrl?: string
+  // Skip this update: the result card is still getting the pp
+  hold?: boolean
 }
 
 function setRace(data: PresenceData, mode: RaceMode, settings: Settings, ownUsername: string | undefined): Links {
@@ -372,7 +408,8 @@ function setRace(data: PresenceData, mode: RaceMode, settings: Settings, ownUser
       const wpm = getHudWpm()
       const hasStats = (rounded(wpm) ?? 0) > 0
       const key = racingKey({ text, typed, placement, hasStats })
-      const line: RacingLine = memory.racing && !shouldRefreshRacing(memory.racing, key, Date.now())
+      const soon = finishingSoon({ typed, length: text.length, elapsedMs: Date.now() - (memory.racingSince ?? Date.now()) })
+      const line: RacingLine = memory.racing && (soon || !shouldRefreshRacing(memory.racing, key, Date.now()))
         ? memory.racing
         : {
             key,
@@ -386,9 +423,10 @@ function setRace(data: PresenceData, mode: RaceMode, settings: Settings, ownUser
       break
     }
     case 'finished': {
-      // The API knows the pp of a finished race. A solo race only shows up there when it
-      // is the player's best on that quote.
-      // Asked every few seconds until the race turns up, for a minute at most.
+      // TypeGG's result card shows the pp and tags a PB when you're logged in. The API is
+      // the fallback: it has the pp of a multiplayer race, and of a solo race only when
+      // it's your best on that quote. It's asked every few seconds until the race turns
+      // up, for a minute at most.
       if (ownUsername && quoteId && memory.finishedAt) {
         finishedHere.add(`${ownUsername}:${quoteId}`)
         // The earlier-best lookup starts with the race and can answer after the finish
@@ -404,7 +442,21 @@ function setRace(data: PresenceData, mode: RaceMode, settings: Settings, ownUser
         // and the PB stays unclaimed.
         const waiting = solo && !!memory.earlierKey && hadScore === undefined && !!memory.earlierPending
         const ready = !waiting || waited > RESULT_WAIT_MS / 2
-        if (ready && !memory.result && waited < RESULT_WAIT_MS) {
+        const onCard = getResultCard()
+        // "Finished" waits for the card's pp, up to a few seconds, so the finish and the pp
+        // go to Discord as one update
+        links.hold = !onCard.ready && waited < CARD_WAIT_MS
+        if (onCard.pp !== undefined || onCard.tag) {
+          memory.result = {
+            pp: onCard.pp,
+            personalBest: false,
+            // TypeGG's own tag, which already leaves out a first try
+            label: solo
+              ? onCard.tag
+              : undefined,
+          }
+        }
+        else if (ready && !memory.result && waited < RESULT_WAIT_MS) {
           const latest = peekLatestRace(ownUsername, `${quoteId}:${memory.finishedAt}`)
           const skip = new Set(matchedRaces)
           if (memory.earlierBest?.raceId)
@@ -417,18 +469,19 @@ function setRace(data: PresenceData, mode: RaceMode, settings: Settings, ownUser
             matchedRaces.add(latest.raceId)
             memory.result = {
               pp: latest.pp,
-              personalBest: isNewPersonalBest({ solo, listedAsBest: true, hadScore }),
+              personalBest: isNewPersonalBest({ solo, best: true, hadScore }),
             }
           }
         }
       }
-      const { pp, personalBest } = memory.result ?? {}
+      const { pp, personalBest, label } = memory.result ?? {}
       data.state = finishedState({
         wpm: getResultStat('Speed'),
         accuracy: getResultStat('Accuracy'),
         placement,
         pp,
         personalBest,
+        label,
       })
       break
     }
@@ -561,6 +614,8 @@ presence.on('UpdateData', async () => {
     delete data.state
 
   if (isLoading() && Date.now() - openedPage.at < SETTLE_MS)
+    return
+  if (links.hold)
     return
 
   presence.setActivity(data)

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
+  cardLabel,
   clip,
   finishedState,
+  finishingSoon,
   finishLine,
   FIRST_REFRESH_MS,
   getBrowsingPage,
@@ -14,6 +16,7 @@ import {
   modeLabel,
   ordinal,
   parseCount,
+  parsePoints,
   parseTabTitle,
   profileSummary,
   quoteText,
@@ -237,13 +240,13 @@ describe('race text', () => {
   })
 
   it('only calls a race a new PB when there was an earlier score to beat', () => {
-    expect(isNewPersonalBest({ solo: true, listedAsBest: true, hadScore: true })).toBe(true)
+    expect(isNewPersonalBest({ solo: true, best: true, hadScore: true })).toBe(true)
     // A first try on a quote is always its own best
-    expect(isNewPersonalBest({ solo: true, listedAsBest: true, hadScore: false })).toBe(false)
+    expect(isNewPersonalBest({ solo: true, best: true, hadScore: false })).toBe(false)
     // The check hadn't answered in time
-    expect(isNewPersonalBest({ solo: true, listedAsBest: true, hadScore: undefined })).toBe(false)
-    expect(isNewPersonalBest({ solo: true, listedAsBest: false, hadScore: true })).toBe(false)
-    expect(isNewPersonalBest({ solo: false, listedAsBest: true, hadScore: true })).toBe(false)
+    expect(isNewPersonalBest({ solo: true, best: true, hadScore: undefined })).toBe(false)
+    expect(isNewPersonalBest({ solo: true, best: false, hadScore: true })).toBe(false)
+    expect(isNewPersonalBest({ solo: false, best: true, hadScore: true })).toBe(false)
   })
 
   it('knows there was a score to beat, even before the API catches up', () => {
@@ -305,7 +308,7 @@ describe('race text', () => {
     expect(isSameRace(second, { quoteId: 'q', wpm: '125.10', skip: matched })).toBe(true)
     expect(isNewPersonalBest({
       solo: true,
-      listedAsBest: true,
+      best: true,
       hadScore: hadEarlierScore({ finishedHereBefore: true, earlierBest: null }),
     })).toBe(true)
   })
@@ -345,6 +348,42 @@ describe('race text', () => {
     ]
     expect(getPlacement(lanes, 50, order)).toEqual({ place: 2, of: 2 })
     expect(order).toEqual(['b', 'me'])
+  })
+
+  it('uses the tag on TypeGG\'s result card', () => {
+    expect(cardLabel('New PB!')).toBe('New PB')
+    expect(cardLabel('New Top Play!')).toBe('New Top Play')
+    expect(cardLabel('')).toBeUndefined()
+    expect(finishedState({
+      wpm: '114.18 WPM',
+      accuracy: '93.44%',
+      pp: 426,
+      label: 'New PB',
+    }))
+      .toBe('New PB · 114 WPM · 93% acc · 426 pp')
+    // A place comes first in multiplayer
+    expect(finishedState({
+      wpm: '114',
+      placement: { place: 2, of: 4 },
+      label: 'New PB',
+    }))
+      .toBe('Finished 2nd/4 · 114 WPM')
+  })
+
+  it('skips a mid-race update when the finish is a few seconds away', () => {
+    // 5.5 second race, 3 seconds in: about 2.5 seconds left
+    expect(finishingSoon({ typed: 110, length: 200, elapsedMs: 3000 })).toBe(true)
+    // 20 second race, 10 seconds in
+    expect(finishingSoon({ typed: 100, length: 200, elapsedMs: 10_000 })).toBe(false)
+    // Nothing typed yet, no speed to go on
+    expect(finishingSoon({ typed: 0, length: 200, elapsedMs: 1000 })).toBe(false)
+  })
+
+  it('reads the pp off the result card', () => {
+    expect(parsePoints('1,069.88')).toBe(1069.88)
+    expect(parsePoints('512')).toBe(512)
+    expect(parsePoints(undefined)).toBeUndefined()
+    expect(parsePoints('Log in to see your pp score')).toBeUndefined()
   })
 
   it('stays under Discord\'s limit even with every part', () => {

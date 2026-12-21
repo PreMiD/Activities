@@ -186,12 +186,14 @@ export function racingState({ text, typed, wpm, placement }: {
   ].filter(Boolean).join(' · ')
 }
 
-export function finishedState({ wpm, accuracy, placement, pp, personalBest }: {
+// `label` is the tag on TypeGG's result card, like "New PB" or "New Top Play"
+export function finishedState({ wpm, accuracy, placement, pp, personalBest, label }: {
   wpm?: string | number
   accuracy?: string | number
   placement?: { place: number, of: number }
   pp?: number
   personalBest?: boolean
+  label?: string
 }): string {
   const speed = rounded(wpm)
   const acc = rounded(accuracy)
@@ -199,9 +201,9 @@ export function finishedState({ wpm, accuracy, placement, pp, personalBest }: {
   return [
     where
       ? `Finished ${where}`
-      : personalBest
+      : label ?? (personalBest
         ? 'New PB'
-        : 'Finished',
+        : 'Finished'),
     speed !== undefined && `${speed} WPM`,
     acc !== undefined && `${acc}% acc`,
     pp !== undefined && `${Math.round(pp)} pp`,
@@ -362,15 +364,40 @@ export function shouldRefreshRacing(previous: RacingLine | undefined, key: strin
   return previous.key !== key && now - previous.at >= wait
 }
 
-// A solo race shows up in the API's best-per-quote list when it's the player's best on
-// that quote. A first try is always its own best, so it only counts as a new PB when they
-// had a score there before. Unknown counts as no, rather than claim a PB that isn't one.
-export function isNewPersonalBest({ solo, listedAsBest, hadScore }: {
+// `best` is TypeGG's word that the race is the player's best on that quote: the PB tag on
+// its result card, or the race showing up in the API's best-per-quote list. A first try is
+// always its own best, so it only counts as a new PB when they had a score there before.
+// Unknown counts as no, rather than claim a PB that isn't one.
+export function isNewPersonalBest({ solo, best, hadScore }: {
   solo: boolean
-  listedAsBest: boolean
+  best: boolean
   hadScore: boolean | undefined
 }): boolean {
-  return solo && listedAsBest && hadScore === true
+  return solo && best && hadScore === true
+}
+
+// The tag on TypeGG's result card: "New PB!", "New Top Play!" or "New Top Speed!". TypeGG
+// only says New PB when there was an earlier score on the quote to beat.
+export function cardLabel(tag: string | undefined): string | undefined {
+  return tag?.replace(/!+$/, '').trim() || undefined
+}
+
+// Close enough to the finish that a mid-race update isn't worth it: the finish is coming
+// anyway, and on a short race the update would only use up what the finish needs
+export const FINISH_SOON_MS = 4000
+
+export function finishingSoon({ typed, length, elapsedMs }: { typed: number, length: number, elapsedMs: number }): boolean {
+  if (typed <= 0 || length <= 0 || elapsedMs <= 0)
+    return false
+  return (length - typed) * (elapsedMs / typed) < FINISH_SOON_MS
+}
+
+// The pp on TypeGG's result card, "1,069.88" -> 1069.88
+export function parsePoints(text: string | undefined): number | undefined {
+  const number = Number.parseFloat((text ?? '').replace(/,/g, ''))
+  return Number.isFinite(number) && number >= 0
+    ? number
+    : undefined
 }
 
 // Whether there was a score to beat. A race finished on this page counts even before
