@@ -12,9 +12,9 @@
   },
   "url": "staffmeets.com",
   "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*staffmeets[.]com[/]",
-  "version": "1.0.0",
-  "logo": "https://i.imgur.com/RUDOez4.png",
-  "thumbnail": "https://i.imgur.com/4ECzywJ.png",
+  "version": "1.0.1",
+  "logo": "https://cdn.rcd.gg/PreMiD/websites/S/StaffMeets/assets/logo.png",
+  "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/S/StaffMeets/assets/thumbnail.png",
   "color": "#10b981",
   "category": "other",
   "tags": [
