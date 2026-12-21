@@ -7,14 +7,14 @@
   },
   "service": "Codely Pro",
   "description": {
-    "en": "Track your Codely Pro courses, lessons and video progress in Discord.",
-    "es": "Muestra en Discord tus cursos, lecciones y el progreso de los vídeos de Codely Pro."
+    "en": "Courses on SOLID principles, Domain-Driven Design, Hexagonal Architecture, Docker, CQRS, Microservices, Kubernetes, Testing, Front-end and much more.",
+    "es": "Sube de nivel. Haz código más mantenible, escalable y testable 🤟"
   },
   "url": "pro.codely.com",
   "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*pro[.]codely[.]com[/]",
   "version": "1.0.0",
   "logo": "https://i.imgur.com/zJIpXoo.png",
-  "thumbnail": "https://i.imgur.com/zJIpXoo.png",
+  "thumbnail": "https://i.imgur.com/34TTxIp.png",
   "color": "#7C3AED",
   "category": "videos",
   "tags": [
