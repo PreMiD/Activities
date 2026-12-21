@@ -23,7 +23,12 @@ interface ProjectData {
   logo?: string
 }
 
-const RESTRICTED_PREFIXES = ['/admin', '/api', '/invite', '/preview']
+const RESTRICTED_PREFIXES = [
+  '/admin',
+  '/api',
+  '/invite',
+  '/preview',
+]
 const ERROR_HEADINGS = /^(?:403|404|500|502|503|not found|page not found|page introuvable|access denied|accès refusé|forbidden|interdit)$/i
 const logoValidityCache = new Map<string, boolean>()
 
@@ -231,8 +236,15 @@ function getJobData(strings: Strings): JobData | null {
       const employmentType = typeof entity.employmentType === 'string'
         ? normalizeEmploymentType(entity.employmentType, strings)
         : undefined
-      if (title || org)
-        return { title, org, orgUrl, orgLogo, employmentType }
+      if (title || org) {
+        return {
+          title,
+          org,
+          orgUrl,
+          orgLogo,
+          employmentType,
+        }
+      }
     }
   }
 
