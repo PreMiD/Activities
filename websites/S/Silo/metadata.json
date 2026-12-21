@@ -11,7 +11,7 @@
     "fr": "Silo est un serveur média auto-hébergé pour les films, les séries, les livres audio et les ebooks. Regardez votre bibliothèque sur n'importe quel écran."
   },
   "url": "siloserver.org",
-  "regExp": "^https?[:][/][/](siloserver[.]org|.*[/](watch|movies|series|requests|calendar|collections)([/]|$))",
+  "regExp": "^https?[:][/][/](siloserver[.]org|.*[/](watch|movies|series|requests|calendar|collections|item)([/]|$))",
   "version": "1.0.0",
   "logo": "https://i.imgur.com/ENJg90Q.png",
   "thumbnail": "https://i.imgur.com/LAMUfFY.png",
