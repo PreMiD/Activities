@@ -49,11 +49,22 @@ describe('earlier best on a quote', () => {
       races: 2,
       bestRace: { raceId: 'r9' },
     })
-    expect(earlierBestSoFar('someone', 'afaictt_7367', 'e')).toBeUndefined()
-    await settle(() => peekEarlierBest('someone', 'afaictt_7367', 'e'))
-    expect(earlierBestSoFar('someone', 'afaictt_7367', 'e')).toEqual({ raceId: 'r9' })
+    expect(earlierBestSoFar('someone', 'afaictt_7367', 'e')).toEqual({ value: undefined, pending: false })
+    peekEarlierBest('someone', 'afaictt_7367', 'e')
+    expect(earlierBestSoFar('someone', 'afaictt_7367', 'e').pending).toBe(true)
+    await new Promise(resolve => setTimeout(resolve, 0))
+    expect(earlierBestSoFar('someone', 'afaictt_7367', 'e')).toEqual({
+      value: { raceId: 'r9' },
+      pending: false,
+    })
     // Never asked for this race: nothing, and no request
-    expect(earlierBestSoFar('someone', 'afaictt_7367', 'never')).toBeUndefined()
+    expect(earlierBestSoFar('someone', 'afaictt_7367', 'never')).toEqual({ value: undefined, pending: false })
     expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('tells a failed lookup apart from one still on its way', async () => {
+    answer(500, {})
+    await settle(() => peekEarlierBest('someone', 'afaictt_7367', 'f'))
+    expect(earlierBestSoFar('someone', 'afaictt_7367', 'f')).toEqual({ value: undefined, pending: false })
   })
 })

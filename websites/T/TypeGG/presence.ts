@@ -5,6 +5,7 @@ import { avatarImage, coverImage, earlierBestSoFar, isLoading, peekDaily, peekEa
 import {
   clip,
   finishedState,
+  finishLine,
   getBrowsingPage,
   getPlacement,
   getQuoteId,
@@ -60,6 +61,7 @@ interface RaceMemory {
   earlierKey?: string
   earlierBest?: EarlierBest | null
   finishedHereBefore?: boolean
+  earlierPending?: boolean
   // pp from the API once the finished race shows up there
   result?: { pp?: number, personalBest: boolean }
 }
@@ -230,6 +232,7 @@ function setPhase(memory: RaceMemory, phase: Phase): void {
     memory.earlierKey = undefined
     memory.earlierBest = undefined
     memory.finishedHereBefore = undefined
+    memory.earlierPending = undefined
   }
   memory.finishedAt = phase === 'finished'
     ? Date.now()
@@ -325,8 +328,8 @@ function setRace(data: PresenceData, mode: RaceMode, settings: Settings, ownUser
 
   const lanes = getLanes()
   const text = quoteText(quote?.text, getQuoteText())
-  const length = text.length
   const solo = mode === 'solo'
+  const length = finishLine(quote?.text?.length, lanes.find(lane => lane.you), phase === 'finished')
   // Your place is locked in the moment you finish. Once the results are up, a lobby gets
   // the next race ready on the same page and the lanes no longer describe your race.
   const placement = solo
@@ -390,16 +393,17 @@ function setRace(data: PresenceData, mode: RaceMode, settings: Settings, ownUser
         finishedHere.add(`${ownUsername}:${quoteId}`)
         // The earlier-best lookup starts with the race and can answer after the finish
         if (solo && memory.earlierKey)
-          memory.earlierBest = earlierBestSoFar(ownUsername, quoteId, memory.earlierKey)
+          ({ value: memory.earlierBest, pending: memory.earlierPending } = earlierBestSoFar(ownUsername, quoteId, memory.earlierKey))
         const hadScore = hadEarlierScore({
           finishedHereBefore: memory.finishedHereBefore ?? false,
           earlierBest: memory.earlierBest,
         })
         const waited = Date.now() - memory.finishedAt
-        // Holds off while that answer is still out, rather than settle on no PB too early.
-        // If it was never asked (the page opened on the result) there's nothing to wait for.
-        const asked = !!memory.earlierKey
-        const ready = !solo || !asked || hadScore !== undefined || waited > RESULT_WAIT_MS / 2
+        // Holds off while that answer is still on its way, rather than settle on no PB too
+        // early. Never asked (the page opened on the result) or failed: nothing to wait for,
+        // and the PB stays unclaimed.
+        const waiting = solo && !!memory.earlierKey && hadScore === undefined && !!memory.earlierPending
+        const ready = !waiting || waited > RESULT_WAIT_MS / 2
         if (ready && !memory.result && waited < RESULT_WAIT_MS) {
           const latest = peekLatestRace(ownUsername, `${quoteId}:${memory.finishedAt}`)
           const skip = new Set(matchedRaces)

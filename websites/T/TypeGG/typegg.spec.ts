@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   clip,
   finishedState,
+  finishLine,
   FIRST_REFRESH_MS,
   getBrowsingPage,
   getPlacement,
@@ -317,6 +318,33 @@ describe('race text', () => {
     expect(quoteText(undefined, onPage)).toBe(onPage)
     // 30 typed counts from the start of the whole quote: word 7 of 10, not past the end of 5
     expect(wordProgress(quoteText(whole, onPage), 30)).toEqual({ word: 7, of: 10 })
+  })
+
+  it('only counts racers as finished at the end of the whole quote', () => {
+    const you = { user: 'me', typed: 406, you: true }
+    expect(finishLine(406, you, false)).toBe(406)
+    // Without the whole quote, nobody is finished early...
+    expect(finishLine(undefined, you, false)).toBe(Number.POSITIVE_INFINITY)
+    // ...and at your own finish your typed count is the whole length
+    expect(finishLine(undefined, you, true)).toBe(406)
+    // A racer past the ten lines on the page isn't finished
+    const lanes = [
+      { user: 'a', typed: 360, you: false },
+      { user: 'me', typed: 200, you: true },
+    ]
+    const order: string[] = []
+    expect(getPlacement(lanes, finishLine(undefined, lanes[1], false), order)).toEqual({ place: 2, of: 2 })
+    expect(order).toEqual([])
+  })
+
+  it('puts a racer who crosses the line in the same moment ahead of you', () => {
+    const order: string[] = []
+    const lanes = [
+      { user: 'me', typed: 50, you: true },
+      { user: 'b', typed: 50, you: false },
+    ]
+    expect(getPlacement(lanes, 50, order)).toEqual({ place: 2, of: 2 })
+    expect(order).toEqual(['b', 'me'])
   })
 
   it('stays under Discord\'s limit even with every part', () => {

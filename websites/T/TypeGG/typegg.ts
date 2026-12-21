@@ -127,7 +127,12 @@ export function getPlacement(lanes: Lane[], quoteLength: number, finishOrder: st
   if (lanes.length < 2 || quoteLength === 0)
     return undefined
 
-  for (const lane of lanes) {
+  // Anyone crossing the line in the same moment as you goes first: they finished no later
+  // than you did
+  for (const lane of [
+    ...lanes.filter(lane => !lane.you),
+    ...lanes.filter(lane => lane.you),
+  ]) {
     if (lane.typed >= quoteLength && !finishOrder.includes(lane.user))
       finishOrder.push(lane.user)
   }
@@ -144,6 +149,18 @@ export function getPlacement(lanes: Lane[], quoteLength: number, finishOrder: st
     ).length
 
   return { place, of: lanes.length }
+}
+
+// The finish line for placement. Only the whole quote's length says who has finished,
+// since the page holds about ten lines of a long quote. Without it nobody counts as
+// finished, and places go by progress, except at your own finish: your typed count is
+// then the whole length.
+export function finishLine(wholeLength: number | undefined, you: Lane | undefined, finished: boolean): number {
+  if (wholeLength)
+    return wholeLength
+  return finished && you
+    ? you.typed
+    : Number.POSITIVE_INFINITY
 }
 
 export function placementText(placement: { place: number, of: number } | undefined): string | undefined {

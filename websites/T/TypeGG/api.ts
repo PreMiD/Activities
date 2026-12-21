@@ -78,9 +78,10 @@ export function peek<T>(key: string, ttl: number, load: () => Promise<T | undefi
   return next.value
 }
 
-// What an earlier peek got, without asking again
-function cached<T>(key: string): T | undefined {
-  return (cache.get(key) as Entry<T> | undefined)?.value
+// What an earlier peek got, without asking again, and whether it's still on its way
+function cached<T>(key: string): { value: T | undefined, pending: boolean } {
+  const entry = cache.get(key) as Entry<T> | undefined
+  return { value: entry?.value, pending: !!entry?.pending }
 }
 
 // True while any request is still on its way
@@ -142,9 +143,10 @@ export function peekEarlierBest(username: string, quoteId: string, key: string):
   })
 }
 
-// The answer to a peekEarlierBest made during the race, if it has arrived. Never asks
-// again: after the finish TypeGG would answer with the race that just counted.
-export function earlierBestSoFar(username: string, quoteId: string, key: string): EarlierBest | null | undefined {
+// The answer to a peekEarlierBest made during the race, if it has arrived, and whether it's
+// still on its way. Never asks again: after the finish TypeGG would answer with the race
+// that just counted.
+export function earlierBestSoFar(username: string, quoteId: string, key: string): { value: EarlierBest | null | undefined, pending: boolean } {
   return cached<EarlierBest | null>(earlierBestKey(username, quoteId, key))
 }
 
