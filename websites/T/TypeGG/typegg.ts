@@ -413,6 +413,17 @@ export function hadEarlierScore({ finishedHereBefore, earlierBest }: {
     : earlierBest !== null
 }
 
+// A finished race by quote and speed, "q:114.18" for 114.18 WPM, whether the speed comes
+// from the result card ("114.18 WPM") or the API (114.18)
+export function resultKey(quoteId: string, wpm: string | number | undefined): string {
+  const speed = typeof wpm === 'number'
+    ? wpm
+    : Number.parseFloat(wpm ?? '')
+  return `${quoteId}:${Number.isFinite(speed)
+    ? speed.toFixed(2)
+    : '?'}`
+}
+
 // Whether the newest race on a profile is the one that just finished. The API takes a
 // moment to list a race, and until then it still shows an older one: the best you had
 // before, or a race already matched on this page. Those are skipped, and the speed has to

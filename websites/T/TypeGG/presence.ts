@@ -23,6 +23,7 @@ import {
   quoteText,
   racingKey,
   racingState,
+  resultKey,
   rounded,
   shouldRefreshRacing,
   SITE,
@@ -232,6 +233,9 @@ function isScrolledToLeaderboard(): boolean {
 
 // Races already matched to a result, and quotes finished, while this page is open
 const matchedRaces = new Set<string>()
+// Results already read off the result card, by quote and speed, so the API fallback never
+// takes one of those races for a later one
+const cardResults = new Set<string>()
 const finishedHere = new Set<string>()
 // How long to keep asking the API for a finished race's pp
 const RESULT_WAIT_MS = 60_000
@@ -408,7 +412,8 @@ function setRace(data: PresenceData, mode: RaceMode, settings: Settings, ownUser
       const wpm = getHudWpm()
       const hasStats = (rounded(wpm) ?? 0) > 0
       const key = racingKey({ text, typed, placement, hasStats })
-      const soon = finishingSoon({ typed, length: text.length, elapsedMs: Date.now() - (memory.racingSince ?? Date.now()) })
+      // Only with the whole quote: the page alone holds about ten lines of a long one
+      const soon = !!quote?.text && finishingSoon({ typed, length: text.length, elapsedMs: Date.now() - (memory.racingSince ?? Date.now()) })
       const line: RacingLine = memory.racing && (soon || !shouldRefreshRacing(memory.racing, key, Date.now()))
         ? memory.racing
         : {
@@ -447,6 +452,7 @@ function setRace(data: PresenceData, mode: RaceMode, settings: Settings, ownUser
         // go to Discord as one update
         links.hold = !onCard.ready && waited < CARD_WAIT_MS
         if (onCard.pp !== undefined || onCard.tag) {
+          cardResults.add(resultKey(quoteId, getResultStat('Speed')))
           memory.result = {
             pp: onCard.pp,
             personalBest: false,
@@ -461,7 +467,7 @@ function setRace(data: PresenceData, mode: RaceMode, settings: Settings, ownUser
           const skip = new Set(matchedRaces)
           if (memory.earlierBest?.raceId)
             skip.add(memory.earlierBest.raceId)
-          if (latest && isSameRace(latest, {
+          if (latest && !cardResults.has(resultKey(latest.quoteId, latest.wpm)) && isSameRace(latest, {
             quoteId,
             wpm: getResultStat('Speed'),
             skip,

@@ -23,6 +23,7 @@ import {
   RACING_REFRESH_MS,
   racingKey,
   racingState,
+  resultKey,
   rounded,
   shouldRefreshRacing,
   sourceByline,
@@ -377,6 +378,12 @@ describe('race text', () => {
     expect(finishingSoon({ typed: 100, length: 200, elapsedMs: 10_000 })).toBe(false)
     // Nothing typed yet, no speed to go on
     expect(finishingSoon({ typed: 0, length: 200, elapsedMs: 1000 })).toBe(false)
+  })
+
+  it('keys a result the same from the card and from the API', () => {
+    expect(resultKey('q', '114.18 WPM')).toBe(resultKey('q', 114.18))
+    expect(resultKey('q', '114.18 WPM')).not.toBe(resultKey('q', 114.2))
+    expect(resultKey('q', undefined)).toBe('q:?')
   })
 
   it('reads the pp off the result card', () => {
