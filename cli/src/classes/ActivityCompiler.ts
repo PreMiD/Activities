@@ -431,7 +431,7 @@ export class ActivityCompiler {
       }
     }
 
-    if (metadata.logo === metadata.thumbnail) {
+    if (metadata.logo && metadata.logo === metadata.thumbnail) {
       const message = 'Logo and thumbnail must not be the same image. The logo must be the 512x512 logo of the service, the thumbnail should be a promotional banner or a screenshot of the homepage'
       if (kill) {
         exit(message)

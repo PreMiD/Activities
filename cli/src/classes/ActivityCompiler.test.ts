@@ -337,6 +337,14 @@ describe('activityCompiler logo and thumbnail check', () => {
     )
   })
 
+  it('should not report missing images as being the same', async () => {
+    await compile({ ...mockMetadata, logo: undefined, thumbnail: undefined } as any)
+
+    expect(mocks.addSarifLog).not.toHaveBeenCalledWith(
+      expect.objectContaining({ ruleId: 'logo-thumbnail-check' }),
+    )
+  })
+
   it('should fail and add a SARIF log when the logo and thumbnail are the same', async () => {
     const result = await compile({ ...mockMetadata, thumbnail: mockMetadata.logo })
 
