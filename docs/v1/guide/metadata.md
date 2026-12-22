@@ -138,7 +138,7 @@ The `logo` and `thumbnail` fields contain links to the service's logo and thumbn
 
 **Logo**: A square image that represents the service. This will be displayed in the Discord Activity small image and in the PreMiD store.
 
-**Thumbnail**: A wider image (16:9 recommended) that showcases the service. This will be displayed in the PreMiD store.
+**Thumbnail**: A wider image (16:9 recommended) that showcases the service, such as a promotional banner or a screenshot of the homepage. It must not be the same image as the logo. This will be displayed in the PreMiD store.
 
 **For PreMiD-related activities**: You can use the official PreMiD logo by using this URL:
 

@@ -13,6 +13,7 @@ export enum SarifRuleId {
   serviceFolderCheck = 'service-folder-check',
   imageSizeCheck = 'image-size-check',
   imageMimeTypeCheck = 'image-mime-type-check',
+  logoThumbnailCheck = 'logo-thumbnail-check',
   tagsCheck = 'tags-check',
   tagsServiceCheck = 'tags-service-check',
   clientIdExistsCheck = 'client-id-exists-check',
@@ -83,6 +84,13 @@ const sarifRules: Record<SarifRuleId, ReportingDescriptor> = {
     name: 'Image MIME Type Check',
     shortDescription: {
       text: 'Makes sure all images (logo and URLs) have the correct MIME type',
+    },
+  },
+  [SarifRuleId.logoThumbnailCheck]: {
+    id: SarifRuleId.logoThumbnailCheck,
+    name: 'Logo and Thumbnail Check',
+    shortDescription: {
+      text: 'Makes sure the `logo` and `thumbnail` metadata properties are not the same image URL',
     },
   },
   [SarifRuleId.tagsCheck]: {

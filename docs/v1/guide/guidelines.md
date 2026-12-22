@@ -42,7 +42,7 @@ This page outlines the official guidelines and requirements that must be followe
 ### Images
 
 - **Logo**: Must be 512x512px and hosted on Imgur
-- **Thumbnail**: Should preferably be a wide promotional card or a screenshot if the first is not available, hosted on Imgur
+- **Thumbnail**: Should preferably be a wide promotional card or a screenshot of the homepage if the first is not available, hosted on Imgur. Must not be the same image as the logo
 
 ### Tags
 

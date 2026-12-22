@@ -431,6 +431,22 @@ export class ActivityCompiler {
       }
     }
 
+    if (metadata.logo === metadata.thumbnail) {
+      const message = 'Logo and thumbnail must not be the same image. The logo must be the 512x512 logo of the service, the thumbnail should be a promotional banner or a screenshot of the homepage'
+      if (kill) {
+        exit(message)
+      }
+
+      error(message)
+      addSarifLog({
+        path: resolve(this.cwd, 'metadata.json'),
+        message,
+        ruleId: SarifRuleId.logoThumbnailCheck,
+        position: await getJsonPosition(resolve(this.cwd, 'metadata.json'), 'thumbnail'),
+      })
+      valid = false
+    }
+
     if (new Set(metadata.tags).size !== metadata.tags.length) {
       const message = `Tags must be unique`
       if (kill) {
