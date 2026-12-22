@@ -10,6 +10,7 @@ import { newActivity } from './commands/new.js'
 import { release } from './commands/release.js'
 import { test } from './commands/test.js'
 import { updateAssets } from './commands/updateAssets.js'
+import { versionizeActivity } from './commands/versionize.js'
 import { getCliPackageJson, getPackageJson } from './util/getPackageJson.js'
 import { exit } from './util/log.js'
 
@@ -25,6 +26,10 @@ const cliPackageJson = await getCliPackageJson()
 cli
   .command('new [activity]', 'Create a new activity')
   .action(newActivity)
+
+cli
+  .command('versionize <activity>', 'Create a new API version of an activity')
+  .action(versionizeActivity)
 
 cli
   .command('dev [activity]', 'Run an activity in dev mode')
@@ -50,8 +55,8 @@ cli
 
 cli
   .command('bump [activity] [version]', 'Bump an activity')
-  .option('--all', 'Bump all activities (Usage: bump "" [version] --all)')
-  .option('--changed', 'Bump only changed activities (Usage: bump "" [version] --changed)')
+  .option('--all', 'Bump all activities (Usage: bump [version] --all)')
+  .option('--changed', 'Bump only changed activities (Usage: bump [version] --changed)')
   .action(bump)
 
 cli
@@ -76,9 +81,17 @@ cli
 cli.help()
 cli.version(cliPackageJson.version)
 
-cli.parse()
+try {
+  cli.parse()
+}
+catch (error) {
+  //* Unknown options and extra arguments are thrown here
+  exit((error as Error).message)
+}
 
 if (!cli.matchedCommand && !cli.options.help && !cli.options.version) {
+  if (cli.args.length)
+    exit(`Unknown command ${cli.args[0]}`)
   cli.outputHelp()
 }
 

@@ -25,10 +25,11 @@ export async function versionizeActivity(activity: string) {
     exit(`Activity ${activity} not found`)
   }
 
-  const versionized = await globby(`${path}/v*/metadata.json`).then(v => v.sort())
+  //* Relative patterns with cwd, as globby reads the backslashes of a Windows path as escapes
+  const versionized = await globby('v*/metadata.json', { cwd: path }).then(v => v.sort())
   if (versionized.length > 0) {
     const lastVersion = versionized[versionized.length - 1]
-    const metadata = JSON.parse(await readFile(lastVersion, 'utf-8'))
+    const metadata = JSON.parse(await readFile(resolve(path, lastVersion), 'utf-8'))
     const { apiVersion } = metadata
 
     if (apiVersion === apiVersions[apiVersions.length - 1]) {
@@ -57,18 +58,19 @@ export async function versionizeActivity(activity: string) {
   }
 
   // Move the current version into a versioned folder
-  const files = await globby(`${path}/**/*`)
+  const files = await globby('**/*', { cwd: path })
   await mkdir(resolve(path, `v${apiVersion}`), { recursive: true })
   const directoriesToDelete = new Set<string>()
   for (const file of files) {
     const newPath = resolve(path, `v${apiVersion}`)
-    const newFilePath = file.replace(path, newPath)
+    const filePath = resolve(path, file)
+    const newFilePath = resolve(newPath, file)
     const directory = dirname(newFilePath)
     if (directory !== newPath) {
       await mkdir(directory, { recursive: true })
-      directoriesToDelete.add(dirname(file))
+      directoriesToDelete.add(dirname(filePath))
     }
-    await rename(file, newFilePath)
+    await rename(filePath, newFilePath)
   }
 
   await Promise.all(Array.from(directoriesToDelete).map(directory => rm(directory, { recursive: true })))

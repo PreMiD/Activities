@@ -5,7 +5,7 @@ import { extname, resolve } from 'node:path'
 import chalk from 'chalk'
 import ora from 'ora'
 import WebSocket, { WebSocketServer as WSServer } from 'ws'
-import { info, prefix } from '../util/log.js'
+import { error, info, prefix } from '../util/log.js'
 
 export type TestEvent
   = | { tabId: number, kind: 'setActivity', data: unknown }
@@ -30,12 +30,16 @@ export class WebSocketServer implements TestRpc {
   readonly server: WSServer
 
   constructor(public cwd: string) {
-    this.server = new WSServer({ port: 3021 })
+    this.server = new WSServer({
+      port: 3021,
+      //* Web pages must not talk to pmd. The extension and local tools send no http(s) Origin.
+      verifyClient: ({ origin }: { origin?: string }) => !/^(?:https?:|null$)/i.test(origin ?? ''),
+    })
 
     this.server.on('connection', (socket) => {
       if (this.resendOnConnect && !this.isSending) {
         info('Connected to the extension!')
-        this.send()
+        this.send().catch(e => error((e as Error).message))
       }
 
       socket.on('message', (raw) => {
