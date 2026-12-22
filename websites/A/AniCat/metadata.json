@@ -13,9 +13,9 @@
   },
   "url": "anicat.cc",
   "regExp": "^https?[:][/][/]([a-z0-9-]+[.])?anicat[.]cc[/]",
-  "version": "1.0.26",
-  "logo": "https://cdn.rcd.gg/PreMiD/websites/A/AniCat/assets/thumbnail.png",
-  "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/A/AniCat/assets/thumbnail.png",
+  "version": "1.1.0",
+  "logo": "https://i.imgur.com/2pD6yIg.png",
+  "thumbnail": "https://i.imgur.com/8COuYBf.png",
   "color": "#A570FF",
   "category": "anime",
   "tags": [
