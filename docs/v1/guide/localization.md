@@ -2,8 +2,6 @@
 
 Localization allows users to see information in their preferred language. This guide will show you how to add localization support to your activity.
 
-![Internationalization Example](https://placehold.co/800x400?text=Internationalization+Example)
-
 ## Why Add Localization?
 
 PreMiD is used by people from all over the world who speak different languages. By adding localization to your activity, you can provide a better experience for users who don't speak English.
@@ -149,8 +147,6 @@ To allow users to select their preferred language for your activity, you can add
 
 This special setting tells PreMiD that your activity supports multiple languages. When this setting is present, PreMiD will automatically add a language selector to your activity's settings page, allowing users to choose which language they want to see in your activity.
 
-![Language Setting Example](https://placehold.co/800x400?text=Language+Setting+Example)
-
 **Important Notes:**
 
 1. The `lang` setting is a special case and can only be used once in your activity.
@@ -263,9 +259,11 @@ Here's a complete example of an activity with localization support:
 
 ```json
 {
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
   "author": {
     "name": "Your Name",
-    "id": "your_discord_id"
+    "id": "000000000000000000"
   },
   "service": "Example",
   "description": {
@@ -274,12 +272,13 @@ Here's a complete example of an activity with localization support:
     "fr": "Example est un site web qui fait quelque chose de cool."
   },
   "url": "example.com",
+  "regExp": "([a-z0-9-]+[.])*example[.]com[/]",
   "version": "1.0.0",
   "logo": "https://example.com/logo.png",
   "thumbnail": "https://example.com/thumbnail.png",
   "color": "#FF0000",
   "category": "other",
-  "tags": ["example", "multilanguage"],
+  "tags": ["multilanguage"],
   "settings": [
     {
       "id": "lang",

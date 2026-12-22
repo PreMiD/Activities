@@ -8,21 +8,24 @@ Here's the basic structure of a `metadata.json` file:
 
 ```json
 {
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
   "author": {
     "name": "Your Name",
-    "id": "your_discord_id"
+    "id": "000000000000000000"
   },
   "service": "Example",
   "description": {
     "en": "Example is a website that does something cool."
   },
   "url": "example.com",
+  "regExp": "([a-z0-9-]+[.])*example[.]com[/]",
   "version": "1.0.0",
   "logo": "https://i.imgur.com/XXXXXXX.png",
   "thumbnail": "https://i.imgur.com/YYYYYYY.png",
   "color": "#FF0000",
   "category": "other",
-  "tags": ["example", "tag"]
+  "tags": ["demo", "tag"]
 }
 ```
 
@@ -40,21 +43,22 @@ Here's the basic structure of a `metadata.json` file:
 | `color`       | String          | `#HEX` value for the activity color                     |
 | `tags`        | Array           | Array with tags to help users find the activity         |
 | `category`    | String          | Category the activity falls under                       |
+| `apiVersion`  | Number          | The API version the activity uses (1 or 2)              |
+| `regExp`      | String          | Regular expression string used to match URLs            |
 
 ## Optional Fields
 
-| Field               | Type    | Description                                                                         |
-| ------------------- | ------- | ----------------------------------------------------------------------------------- |
-| `contributors`      | Array   | Array of contributors to the activity                                               |
-| `altnames`          | Array   | Alternative titles for the service                                                  |
-| `iframe`            | Boolean | Defines whether `iFrames` are used                                                  |
-| `regExp`            | String  | Regular expression string used to match URLs                                        |
-| `iFrameRegExp`      | String  | Regular expression selector for iframes to inject into                              |
-| `readLogs`          | Boolean | Defines whether `getLogs()` is used                                                 |
-| `button`            | Boolean | Whether to include a "add activity" button on the store (partnered activities only) |
-| `warning`           | Boolean | Whether to display a warning on the activity installation page                      |
-| `settings`          | Array   | Array of settings the user can change                                               |
-| `allowURLOverrides` | Boolean | Whether to allow users to override the URL of the activity                          |
+| Field               | Type    | Description                                                |
+| ------------------- | ------- | ---------------------------------------------------------- |
+| `contributors`      | Array   | Array of contributors to the activity                      |
+| `altnames`          | Array   | Alternative titles for the service                         |
+| `iframe`            | Boolean | Defines whether `iFrames` are used                         |
+| `iFrameRegExp`      | String  | Regular expression selector for iframes to inject into     |
+| `readLogs`          | Boolean | Defines whether `getLogs()` is used                        |
+| `settings`          | Array   | Array of settings the user can change                      |
+| `allowURLOverrides` | Boolean | Whether to allow users to override the URL of the activity |
+
+Tags must not contain the service name (e.g. no "youtube" tag for YouTube).
 
 ## Author and Contributors
 
@@ -64,7 +68,7 @@ The `author` field is required and contains information about the activity devel
 {
   "author": {
     "name": "Your Name",
-    "id": "your_discord_id"
+    "id": "000000000000000000"
   }
 }
 ```
@@ -76,7 +80,7 @@ The `contributors` field is optional and contains an array of contributors to th
   "contributors": [
     {
       "name": "Contributor Name",
-      "id": "contributor_discord_id"
+      "id": "000000000000000000"
     }
   ]
 }
@@ -308,6 +312,8 @@ Here's a complete example of a `metadata.json` file with all possible fields:
 
 ```json
 {
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
   "author": {
     "name": "John Doe",
     "id": "123456789012345678"
@@ -331,7 +337,7 @@ Here's a complete example of a `metadata.json` file with all possible fields:
   "thumbnail": "https://i.imgur.com/YYYYYYY.png",
   "color": "#FF0000",
   "category": "other",
-  "tags": ["example", "sample", "demo"],
+  "tags": ["sample", "demo"],
   "settings": [
     {
       "id": "showButtons",

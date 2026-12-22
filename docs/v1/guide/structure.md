@@ -17,7 +17,7 @@ You can specify which API version your activity uses in the `metadata.json` file
 }
 ```
 
-If not specified, the default is API v1. This documentation covers API v1. When API v2 is released, separate documentation will be provided.
+The field is required. This documentation covers API v1. When API v2 is released, separate documentation will be provided.
 
 ### Versioned Directory Structure
 
@@ -119,21 +119,24 @@ Here's an example of a `metadata.json` file:
 
 ```json
 {
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
   "author": {
     "name": "Your Name",
-    "id": "your_discord_id"
+    "id": "000000000000000000"
   },
   "service": "Example",
   "description": {
     "en": "Example is a website that does something cool."
   },
   "url": "example.com",
+  "regExp": "([a-z0-9-]+[.])*example[.]com[/]",
   "version": "1.0.0",
   "logo": "https://example.com/logo.png",
   "thumbnail": "https://example.com/thumbnail.png",
   "color": "#FF0000",
   "category": "other",
-  "tags": ["example", "tag"]
+  "tags": ["demo", "tag"]
 }
 ```
 
