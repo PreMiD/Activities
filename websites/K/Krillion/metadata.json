@@ -1,0 +1,51 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "name": "th3wwt",
+    "id": "1028528977410797628"
+  },
+  "service": "Krillion",
+  "description": {
+    "en": "Krillion is a daily trivia game where rare answers take you deeper. Play solo or compete in Puffer Party."
+  },
+  "url": "krillion.io",
+  "regExp": "^https?[:][/][/](www[.])?krillion[.]io(?:[/]|$)",
+  "version": "1.0.0",
+  "logo": "https://i.imgur.com/Ju7TCo1.png",
+  "thumbnail": "https://i.imgur.com/mlVlkMr.png",
+  "color": "#132E55",
+  "category": "games",
+  "tags": [
+    "trivia",
+    "word-game",
+    "daily",
+    "gaming"
+  ],
+  "settings": [
+    {
+      "id": "showTimestamps",
+      "title": "Show timestamps",
+      "icon": "fas fa-clock",
+      "value": true
+    },
+    {
+      "id": "showScores",
+      "title": "Show scores and depth",
+      "icon": "fas fa-trophy",
+      "value": true
+    },
+    {
+      "id": "showPartyDetails",
+      "title": "Show multiplayer details",
+      "icon": "fas fa-users",
+      "value": true
+    },
+    {
+      "id": "showProfileStats",
+      "title": "Show profile statistics",
+      "icon": "fas fa-chart-bar",
+      "value": false
+    }
+  ]
+}
