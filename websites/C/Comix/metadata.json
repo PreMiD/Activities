@@ -17,9 +17,9 @@
   },
   "url": "comix.li",
   "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*comix[.](li|st|ws)[/]",
-  "version": "1.3.41",
-  "logo": "https://cdn.rcd.gg/PreMiD/websites/C/Comix/assets/thumbnail.png",
-  "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/C/Comix/assets/thumbnail.png",
+  "version": "1.3.42",
+  "logo": "https://cdn.rcd.gg/PreMiD/websites/C/Comix/assets/logo.png",
+  "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/C/Comix/assets/logo.png",
   "color": "#000000",
   "category": "anime",
   "tags": [
