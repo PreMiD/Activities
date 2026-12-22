@@ -11,9 +11,9 @@
   },
   "url": "3asq.online",
   "regExp": "^https?[:][/][/](www[.])?3asq[.]online[/]",
-  "version": "1.0.2",
-  "logo": "https://i.imgur.com/lrQuCiY.png",
-  "thumbnail": "https://i.imgur.com/IJEzc87.png",
+  "version": "1.0.3",
+  "logo": "https://cdn.rcd.gg/PreMiD/websites/0-9/3asq/assets/logo.png",
+  "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/0-9/3asq/assets/thumbnail.png",
   "color": "#e67e22",
   "category": "anime",
   "tags": [
