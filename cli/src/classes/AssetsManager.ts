@@ -502,7 +502,10 @@ export class AssetsManager {
         const last = cdnAssetsInUseArray.pop()
         if (!last)
           break
-        const [_, asset] = last
+        const [lastIndex, asset] = last
+        //* Only move assets down, everything below this index is already contiguous
+        if (lastIndex < index)
+          break
         const newAsset = `${this.baseUrl}/${index}${this.getExtensionFromUrl(asset)}`
         toBeMoved.push({
           source: asset,

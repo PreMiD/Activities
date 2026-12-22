@@ -1004,6 +1004,28 @@ const presence = new Presence({ clientId: '123456789012345678' })`)
       expect(await run()).toBe(0)
     })
 
+    it('should only move assets down when closing gaps in the indices', async () => {
+      setup({
+        logo: `${base}/logo.png`,
+        thumbnail: `${base}/thumbnail.png`,
+        script: `const icons = ['${base}/0.png', '${base}/3.png']`,
+        existing: [
+          'logo',
+          'thumbnail',
+          '0',
+          '1',
+          '2',
+          '3',
+        ].map(name => `${base}/${name}.png`),
+      })
+
+      await run()
+
+      expect(files['presence.ts']).toBe(`const icons = ['${base}/0.png', '${base}/1.png']`)
+      expect(cdn).toEqual(new Set(['logo', 'thumbnail', '0', '1'].map(name => `${base}/${name}.png`)))
+      expect(await run()).toBe(0)
+    })
+
     it('should update files for uploads when assets are moved in the same run', async () => {
       setup({
         logo: image,
