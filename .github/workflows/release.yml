@@ -1,4 +1,10 @@
 name: Release
+
+# Queue every run, so an older one cannot publish after a newer one
+concurrency:
+  group: release
+  queue: max
+
 on:
   push:
     branches:
@@ -11,6 +17,7 @@ jobs:
     if: github.repository_owner == 'PreMiD'
     name: Update activities
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     permissions:
       contents: read
     steps:

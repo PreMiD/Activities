@@ -347,7 +347,16 @@ export class AssetsManager {
   }
 
   private async doesAssetExist(url: string): Promise<boolean> {
-    return await got.head(url).then(response => response.ok).catch(() => false)
+    //* The CDN caches 404s for hours, a unique query keeps the probe from poisoning the real URL
+    return await got.head(url, {
+      searchParams: {
+        probe: Date.now(),
+      },
+    }).then(response => response.ok).catch((err) => {
+      if (err.response?.statusCode === 404)
+        return false
+      throw err
+    })
   }
 
   private async doesExistAnyExtension(url: string): Promise<{
