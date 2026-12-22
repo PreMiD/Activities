@@ -15,7 +15,7 @@ import {
 } from '../util/dnsValidator.js'
 import { getChangedActivities } from '../util/getActivities.js'
 import { getJsonPosition } from '../util/getJsonPosition.js'
-import { error, exit, prefix } from '../util/log.js'
+import { error, exit, info, prefix } from '../util/log.js'
 import { sanitazeFolderName } from '../util/sanitazeFolderName.js'
 import { addSarifLog, SarifRuleId, writeSarifLog } from '../util/sarif.js'
 import { ActivityTester, findTestFiles } from './ActivityTester.js'
@@ -535,6 +535,9 @@ export class ActivityCompiler {
 
     // Process results
     for (const check of urlChecks) {
+      if (check.result?.inconclusive)
+        info(`${check.url}: ${check.result.message}`)
+
       if (check.skipped || check.result?.valid)
         continue
 

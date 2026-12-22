@@ -185,6 +185,13 @@ async function checkActivity(
       urlsToCheck.map(async (url: string) => {
         const domain = sanitizeDomain(url)
         const result = await checkDomainDns(domain)
+        if (result.inconclusive) {
+          console.log(
+            chalk.yellow('?'),
+            prefix,
+            `${activity.metadata.service}: ${url} - ${result.message}`,
+          )
+        }
         return {
           url,
           ...result,
@@ -208,15 +215,15 @@ async function checkActivity(
     }
   }
   catch (error: any) {
-    // If we can't read/parse metadata, treat as invalid
+    // Never remove an activity just because its metadata can't be read/parsed
     console.error(
-      `${chalk.red('✗')} ${activity.metadata.service}: ${error.message}`,
+      `${chalk.red('✗')} ${activity.metadata.service}: skipped, ${error.message}`,
     )
     return {
       activity,
       validUrls: [],
       invalidUrls: [],
-      allUrlsInvalid: true,
+      allUrlsInvalid: false,
     }
   }
 }
@@ -410,7 +417,8 @@ The following activities had some invalid URLs removed:
 - **Run Date:** ${date}
 - **Total Activities Checked:** ${changes.totalChecked}
 - **DNS Check Method:** A/AAAA record resolution
-- **Retry Logic:** 3 attempts with progressive backoff (1s, 3s, 5s)
+- **Retry Logic:** 3 attempts with progressive backoff (1s, 3s)
+- **Inconclusive Lookups:** URLs whose lookups fail (SERVFAIL, timeout, refused) are kept
 `
 
   return body
