@@ -546,16 +546,29 @@ export class AssetsManager {
 
     await this.handleActivityAssetsUpdate(activityAssets, cdnActivityAssets, staticAssetUrls, activityUploads, toBeDeleted, toBeMoved)
 
+    let replacedAny = false
+
+    //* The logo and thumbnail can use an asset that is about to be deleted or moved, so copy them first
+    if (staticUploads.length) {
+      await this.uploadAssets(staticUploads)
+
+      replacedAny = await this.replaceStaticAssetsInMetadata(staticUploads)
+    }
+
     if (toBeDeleted.size) {
       await this.deleteAssets(toBeDeleted)
     }
 
-    let replacedAny = false
     if (toBeMoved.length) {
       await this.uploadAssets(toBeMoved)
       await this.deleteAssets(toBeMoved.map(({ source }) => source))
 
-      replacedAny = await this.replaceInFiles(toBeMoved)
+      const replaced = await this.replaceInFiles(toBeMoved)
+      replacedAny ||= replaced
+    }
+
+    if (activityUploads.length) {
+      await this.uploadAssets(activityUploads)
     }
 
     const toBeUploaded = [
@@ -563,16 +576,12 @@ export class AssetsManager {
       ...activityUploads,
     ]
     if (toBeUploaded.length) {
-      await this.uploadAssets(toBeUploaded)
-
-      const replacedMetadata = await this.replaceStaticAssetsInMetadata(staticUploads)
-
-      //* Uploading a copy of an asset that is already on the CDN leaves the original in place,
-      //* so other references to it stay valid and must not be rewritten.
-      const replacedFiles = await this.replaceInFiles(
+      //* Assets that are already on the CDN are only copied for the logo and thumbnail,
+      //* so other references to them must not be rewritten.
+      const replaced = await this.replaceInFiles(
         toBeUploaded.filter(({ source }) => !source.startsWith(`${this.baseUrl}/`)),
       )
-      replacedAny ||= replacedMetadata || replacedFiles
+      replacedAny ||= replaced
     }
 
     if (replacedAny) {

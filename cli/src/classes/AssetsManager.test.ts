@@ -941,9 +941,13 @@ const presence = new Presence({ clientId: '123456789012345678' })`)
       mocks.got.delete.mockImplementation(async (url: string) => {
         cdn.delete(url)
       })
-      mocks.got.stream.mockImplementation(() => Readable.from([
-        Buffer.from('image'),
-      ]))
+      mocks.got.stream.mockImplementation((url: string) => {
+        if (url.startsWith(base) && !cdn.has(url))
+          throw new Error(`Source does not exist: ${url}`)
+        return Readable.from([
+          Buffer.from('image'),
+        ])
+      })
       mocks.got.mockImplementation(async (url: string) => {
         cdn.add(url)
         return { ok: true }
@@ -1001,6 +1005,35 @@ const presence = new Presence({ clientId: '123456789012345678' })`)
 
       expect(JSON.parse(files['metadata.json']).thumbnail).toBe(`${base}/thumbnail.png`)
       expect(files['presence.ts']).toBe(`const image = '${base}/thumbnail.png'`)
+      expect(await run()).toBe(0)
+    })
+
+    it.each([
+      [
+        'deleted',
+        '',
+        '',
+        ['logo', 'thumbnail'],
+      ],
+      [
+        'moved',
+        `const icon = '${base}/2.png'`,
+        `const icon = '${base}/0.png'`,
+        ['logo', 'thumbnail', '0'],
+      ],
+    ])('should copy a numbered asset to the logo before it is %s', async (_, script, expected, names) => {
+      setup({
+        logo: `${base}/2.png`,
+        thumbnail: `${base}/thumbnail.png`,
+        script,
+        existing: ['logo', 'thumbnail', '0', '1', '2'].map(name => `${base}/${name}.png`),
+      })
+
+      await run()
+
+      expect(JSON.parse(files['metadata.json']).logo).toBe(`${base}/logo.png`)
+      expect(files['presence.ts']).toBe(expected)
+      expect(cdn).toEqual(new Set(names.map(name => `${base}/${name}.png`)))
       expect(await run()).toBe(0)
     })
 
