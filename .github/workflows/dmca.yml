@@ -14,6 +14,7 @@ permissions:
 jobs:
   dmca-check:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Sparse checkout dmca.json
         uses: actions/checkout@v7
@@ -36,7 +37,7 @@ jobs:
 
             if (isPR) {
               // Check changed file paths for DMCA'd activity folders
-              const { data: files } = await github.rest.pulls.listFiles({
+              const files = await github.paginate(github.rest.pulls.listFiles, {
                 owner: context.repo.owner,
                 repo: context.repo.repo,
                 pull_number: context.payload.pull_request.number,
@@ -44,7 +45,9 @@ jobs:
               });
 
               for (const file of files) {
-                const match = file.filename.match(/^websites\/[A-Z#]\/([^/]+)\//);
+                // Deleting a blocked activity's files is allowed
+                if (file.status === 'removed') continue;
+                const match = file.filename.match(/^websites\/[^/]+\/([^/]+)\//);
                 if (match) {
                   const folderName = match[1].toLowerCase();
                   const idx = blockedLower.indexOf(folderName);
