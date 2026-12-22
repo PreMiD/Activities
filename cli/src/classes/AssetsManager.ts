@@ -68,6 +68,16 @@ export type CdnAsset = {
   mimeType: MimeType
 } | CdnActivityAsset
 
+interface AssetTransfer {
+  source: string
+  target: string
+  method: 'POST' | 'PUT'
+}
+
+interface StaticAssetTransfer extends AssetTransfer {
+  type: AssetType.Logo | AssetType.Thumbnail
+}
+
 export interface ClientId {
   clientId: string
   location: {
@@ -405,7 +415,7 @@ export class AssetsManager {
     assetType: AssetType.Logo | AssetType.Thumbnail,
     asset: Asset | undefined,
     cdnAsset: CdnAsset | undefined,
-    toBeUploaded: Map<string, { url: string, method: 'POST' | 'PUT' }>,
+    staticUploads: StaticAssetTransfer[],
     toBeDeleted: Set<string>,
   ) {
     if (asset) {
@@ -414,8 +424,10 @@ export class AssetsManager {
       const newAsset = `${this.baseUrl}/${assetType}${extension}`
 
       if (!cdnAsset) {
-        toBeUploaded.set(asset.url, {
-          url: newAsset,
+        staticUploads.push({
+          type: assetType,
+          source: asset.url,
+          target: newAsset,
           method: 'POST',
         })
       }
@@ -426,8 +438,10 @@ export class AssetsManager {
         if (method !== 'PUT') {
           toBeDeleted.add(cdnAsset.url)
         }
-        toBeUploaded.set(asset.url, {
-          url: newAsset,
+        staticUploads.push({
+          type: assetType,
+          source: asset.url,
+          target: newAsset,
           method,
         })
       }
@@ -440,10 +454,10 @@ export class AssetsManager {
   private async handleActivityAssetsUpdate(
     activityAssets: Asset[],
     cdnActivityAssets: CdnActivityAsset[],
-    logo: Asset | undefined,
-    toBeUploaded: Map<string, { url: string, method: 'POST' | 'PUT' }>,
+    staticAssetUrls: Set<string>,
+    activityUploads: AssetTransfer[],
     toBeDeleted: Set<string>,
-    toBeMoved: Map<string, { url: string, method: 'POST' }>,
+    toBeMoved: AssetTransfer[],
   ) {
     const cdnAssetsInUse = new Map<number, string>()
     const usedIndexes = new Set<number>()
@@ -460,7 +474,8 @@ export class AssetsManager {
 
     const newAssets = new Set<string>()
     for (const { url } of activityAssets) {
-      if (url === logo?.url)
+      //* The logo and thumbnail are already uploaded under their own name
+      if (staticAssetUrls.has(url))
         continue
       if (new URL(url).origin !== CDN_BASE_URL) {
         newAssets.add(url)
@@ -471,8 +486,9 @@ export class AssetsManager {
     for (const asset of newAssets) {
       while (usedIndexes.has(index)) index++
       const newAsset = `${this.baseUrl}/${index}${this.getExtensionFromUrl(asset)}`
-      toBeUploaded.set(asset, {
-        url: newAsset,
+      activityUploads.push({
+        source: asset,
+        target: newAsset,
         method: 'POST',
       })
       usedIndexes.add(index)
@@ -488,8 +504,9 @@ export class AssetsManager {
           break
         const [_, asset] = last
         const newAsset = `${this.baseUrl}/${index}${this.getExtensionFromUrl(asset)}`
-        toBeMoved.set(asset, {
-          url: newAsset,
+        toBeMoved.push({
+          source: asset,
+          target: newAsset,
           method: 'POST',
         })
       }
@@ -501,9 +518,10 @@ export class AssetsManager {
   }
 
   async updateCdnAssets(): Promise<number> {
-    const toBeUploaded = new Map<string, { url: string, method: 'POST' | 'PUT' }>()
+    const staticUploads: StaticAssetTransfer[] = []
+    const activityUploads: AssetTransfer[] = []
     const toBeDeleted = new Set<string>()
-    const toBeMoved = new Map<string, { url: string, method: 'POST' }>()
+    const toBeMoved: AssetTransfer[] = []
 
     const assets = await this.getAssets()
     const cdnAssets = await this.getCdnAssets()
@@ -513,32 +531,45 @@ export class AssetsManager {
     const thumbnail = assets.find(asset => asset.type === AssetType.Thumbnail)
     const thumbnailCdn = cdnAssets.find(asset => asset.type === AssetType.Thumbnail)
 
-    await this.handleStaticAssetUpdate(AssetType.Logo, logo, logoCdn, toBeUploaded, toBeDeleted)
-    await this.handleStaticAssetUpdate(AssetType.Thumbnail, thumbnail, thumbnailCdn, toBeUploaded, toBeDeleted)
+    await this.handleStaticAssetUpdate(AssetType.Logo, logo, logoCdn, staticUploads, toBeDeleted)
+    await this.handleStaticAssetUpdate(AssetType.Thumbnail, thumbnail, thumbnailCdn, staticUploads, toBeDeleted)
 
     const activityAssets = assets.filter(asset => asset.type === AssetType.ActivityAsset)
     const cdnActivityAssets = cdnAssets.filter(this.isActivityAsset)
 
-    await this.handleActivityAssetsUpdate(activityAssets, cdnActivityAssets, logo, toBeUploaded, toBeDeleted, toBeMoved)
+    const staticAssetUrls = new Set([logo, thumbnail].flatMap(asset => asset
+      ? [asset.url]
+      : []))
+
+    await this.handleActivityAssetsUpdate(activityAssets, cdnActivityAssets, staticAssetUrls, activityUploads, toBeDeleted, toBeMoved)
 
     if (toBeDeleted.size) {
       await this.deleteAssets(toBeDeleted)
     }
 
     let replacedAny = false
-    if (toBeMoved.size) {
+    if (toBeMoved.length) {
       await this.uploadAssets(toBeMoved)
-      await this.deleteAssets([
-        ...toBeMoved.keys(),
-      ])
+      await this.deleteAssets(toBeMoved.map(({ source }) => source))
 
       replacedAny = await this.replaceInFiles(toBeMoved)
     }
 
-    if (toBeUploaded.size) {
+    const toBeUploaded = [
+      ...staticUploads,
+      ...activityUploads,
+    ]
+    if (toBeUploaded.length) {
       await this.uploadAssets(toBeUploaded)
 
-      replacedAny ||= await this.replaceInFiles(toBeUploaded)
+      const replacedMetadata = await this.replaceStaticAssetsInMetadata(staticUploads)
+
+      //* Uploading a copy of an asset that is already on the CDN leaves the original in place,
+      //* so other references to it stay valid and must not be rewritten.
+      const replacedFiles = await this.replaceInFiles(
+        toBeUploaded.filter(({ source }) => !source.startsWith(`${this.baseUrl}/`)),
+      )
+      replacedAny ||= replacedMetadata || replacedFiles
     }
 
     if (replacedAny) {
@@ -549,7 +580,7 @@ export class AssetsManager {
     }
 
     //* Return the number of assets updated
-    return toBeUploaded.size + toBeMoved.size + toBeDeleted.size
+    return toBeUploaded.length + toBeMoved.length + toBeDeleted.size
   }
 
   private async deleteAssets(urls: string[] | Set<string>) {
@@ -565,19 +596,15 @@ export class AssetsManager {
     )
   }
 
-  private async uploadAssets(urls: Map<string, {
-    url: string
-    method: 'POST' | 'PUT'
-  }>) {
+  private async uploadAssets(transfers: AssetTransfer[]) {
     //* Process uploads in batches of 50 to reduce the risk of rate limiting
-    const urlsArray = Array.from(urls)
     const batchSize = 50
 
-    for (let i = 0; i < urlsArray.length; i += batchSize) {
-      const batch = urlsArray.slice(i, i + batchSize)
+    for (let i = 0; i < transfers.length; i += batchSize) {
+      const batch = transfers.slice(i, i + batchSize)
 
       await Promise.all(
-        batch.map(async ([url, { url: newUrl, method }]) => {
+        batch.map(async ({ source: url, target: newUrl, method }) => {
           const tempFileName = `premid-assetmanager-${Math.random().toString(36).substring(2, 15)}${this.getExtensionFromUrl(url)}`
           const tempFile = join(tmpdir(), tempFileName)
 
@@ -615,7 +642,7 @@ export class AssetsManager {
         }),
       )
 
-      if (i + batchSize < urlsArray.length) {
+      if (i + batchSize < transfers.length) {
         core.debug(`Uploaded ${batch.length} assets, waiting 5 seconds...`)
 
         //* Wait 5 seconds after each batch to reduce the risk of rate limiting
@@ -624,10 +651,37 @@ export class AssetsManager {
     }
   }
 
-  private async replaceInFiles(assets: Map<string, { url: string }>) {
-    const replacements = new Map<string, string>(
-      Array.from(assets).map(([url, { url: newUrl }]) => [url, newUrl]),
-    )
+  //* The logo and thumbnail can share the same URL, so only their own metadata field may be replaced
+  private async replaceStaticAssetsInMetadata(transfers: StaticAssetTransfer[]) {
+    if (!transfers.length)
+      return false
+
+    const metadataPath = resolve(this.cwd, 'metadata.json')
+    const original = await readFile(metadataPath, 'utf-8')
+    let metadata = original
+    for (const { type, source, target } of transfers) {
+      metadata = metadata.replace(
+        new RegExp(`("${type}"\\s*:\\s*)"([^"]*)"`),
+        (match, key: string, value: string) => value === source
+          ? `${key}"${target}"`
+          : match,
+      )
+    }
+
+    if (metadata === original)
+      return false
+
+    await writeFile(metadataPath, metadata, 'utf-8')
+    return true
+  }
+
+  private async replaceInFiles(transfers: AssetTransfer[]) {
+    const replacements = new Map<string, string>()
+    for (const { source, target } of transfers) {
+      //* Prefer the first target when multiple assets share the same URL
+      if (!replacements.has(source))
+        replacements.set(source, target)
+    }
 
     let changedAny = false
     for (const file of await globby('**/*.ts', { cwd: this.cwd, absolute: true })) {
