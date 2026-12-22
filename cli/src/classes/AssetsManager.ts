@@ -615,7 +615,8 @@ export class AssetsManager {
     for (let i = 0; i < transfers.length; i += batchSize) {
       const batch = transfers.slice(i, i + batchSize)
 
-      await Promise.all(
+      //* Finish all downloads first, as an upload can overwrite the source of another asset
+      const downloads = await Promise.all(
         batch.map(async ({ source: url, target: newUrl, method }) => {
           const tempFileName = `premid-assetmanager-${Math.random().toString(36).substring(2, 15)}${this.getExtensionFromUrl(url)}`
           const tempFile = join(tmpdir(), tempFileName)
@@ -631,6 +632,18 @@ export class AssetsManager {
             },
           }), createWriteStream(tempFile))
 
+          return {
+            url,
+            newUrl,
+            method,
+            tempFile,
+            tempFileName,
+          }
+        }),
+      )
+
+      await Promise.all(
+        downloads.map(async ({ url, newUrl, method, tempFile, tempFileName }) => {
           const data = await openAsBlob(tempFile, {
             type: this.getMimeTypeFromExtension(this.getExtensionFromUrl(url).slice(1)),
           })

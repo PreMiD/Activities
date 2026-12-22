@@ -1037,6 +1037,37 @@ const presence = new Presence({ clientId: '123456789012345678' })`)
       expect(await run()).toBe(0)
     })
 
+    it('should finish downloading before an upload can overwrite a source', async () => {
+      setup({
+        logo: image,
+        thumbnail: `${base}/logo.png`,
+        script: '',
+        existing: [`${base}/logo.png`, `${base}/thumbnail.png`],
+      })
+
+      const events: string[] = []
+      mocks.got.stream.mockImplementation((url: string) => Readable.from((async function* () {
+        //* Make the asset that is about to be overwritten the slowest download
+        if (url !== image)
+          await new Promise(resolve => setTimeout(resolve, 50))
+        yield Buffer.from('image')
+        events.push('download')
+      })()))
+      mocks.got.mockImplementation(async () => {
+        events.push('upload')
+        return { ok: true }
+      })
+
+      await run()
+
+      expect(events).toEqual([
+        'download',
+        'download',
+        'upload',
+        'upload',
+      ])
+    })
+
     it('should only move assets down when closing gaps in the indices', async () => {
       setup({
         logo: `${base}/logo.png`,
