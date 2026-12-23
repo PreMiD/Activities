@@ -13,7 +13,7 @@
     "vi": "Đọc truyện tranh tại Shinigami Komik ID."
   },
   "url": "shinigami.bio",
-  "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*shinigami[.](bio|asia)[/]",
+  "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*shinigami[.]bio[/]",
   "version": "1.0.7",
   "logo": "https://cdn.rcd.gg/PreMiD/websites/S/Shinigami%20Komik%20ID/assets/logo.jpg",
   "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/S/Shinigami%20Komik%20ID/assets/thumbnail.png",
