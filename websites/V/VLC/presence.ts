@@ -78,10 +78,7 @@ function setLoop(f: () => void, ms: number): number {
 }
 
 function decodeReq(entity: Element) {
-  // decoding HTML entities the stackoverflow way
-  const txt = document.createElement('textarea')
-  txt.innerHTML = entity.textContent ?? ''
-  return txt.value
+  return new DOMParser().parseFromString(entity.textContent ?? '', 'text/html').documentElement.textContent ?? ''
 }
 
 function getTag(collection: NodeListOf<Element>, tagName: string) {

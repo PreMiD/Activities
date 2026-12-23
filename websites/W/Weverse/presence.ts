@@ -99,8 +99,7 @@ class Weverse extends Presence {
       '#modal [class*=PostHeaderView_nickname]',
     )
     if (nicknameElement) {
-      const tempDiv = document.createElement('div')
-      tempDiv.innerHTML = nicknameElement.innerHTML
+      const tempDiv = nicknameElement.cloneNode(true) as Element
 
       for (const el of Array.from(tempDiv.querySelectorAll('em, span')))
         el.remove()

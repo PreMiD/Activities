@@ -156,11 +156,13 @@ presence.on('UpdateData', async () => {
         ?? courseChapterTitleNode?.textContent?.trim()
 
       if (courseChapterTitleNode && chapterPageTitle) {
-        const prevHTML = chapterPageTitle.innerHTML
-        chapterPageTitle?.removeChild(courseChapterTitleNode)
+        const title = Array.from(chapterPageTitle.childNodes)
+          .filter(node => node !== courseChapterTitleNode)
+          .map(node => node.textContent)
+          .join('')
+          .trim()
 
-        presenceData.state = `Viewing ${chapterPageTitle.textContent?.trim()}`
-        chapterPageTitle.innerHTML = prevHTML
+        presenceData.state = `Viewing ${title}`
       }
 
       presenceData.details = `Course: ${courseName ?? courseMatch}`

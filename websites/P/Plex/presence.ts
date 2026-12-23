@@ -135,63 +135,26 @@ function getTranslation(stringName: string): string {
   }
 }
 
-let isUploading = false
-
 enum ActivityAssets {
   Logo = 'https://cdn.rcd.gg/PreMiD/websites/P/Plex/assets/logo.png',
 }
 
-const uploadedImages: Record<string, string> = {}
-async function uploadImage(urlToUpload: string): Promise<string> {
-  if (isUploading)
-    return ActivityAssets.Logo
+let artwork: { url: string, image: Blob } | undefined
 
-  if (uploadedImages[urlToUpload])
-    return uploadedImages[urlToUpload]
-  isUploading = true
+//* Artwork URLs carry the account's Plex token, so only the image itself may leave the page
+async function getArtwork(url: string): Promise<Blob | string> {
+  if (artwork?.url === url)
+    return artwork.image
 
-  return new Promise((resolve) => {
-    fetch(urlToUpload)
-      .then(res => res.blob())
-      .then((blob) => {
-        const reader = new FileReader()
-        reader.readAsDataURL(blob)
-        reader.onloadend = () => {
-          isUploading = false
-
-          const result = reader.result as string
-          uploadedImages[urlToUpload] = result
-
-          resolve(result)
-        }
-      })
-  })
-}
-function isPrivateIp(ip = location.hostname) {
-  return /^(?:(?:10|127|192(?:\.|-)168|172(?:\.|-)(?:1[6-9]|2\d|3[01]))(?:\.|-)|localhost)/.test(
-    ip,
-  )
-}
-
-const shortenedURLs: Record<string, string> = {}
-async function getShortURL(url: string) {
-  if (url && isPrivateIp(new URL(url).hostname))
-    return await uploadImage(url)
-  if (!url || url.length < 256)
-    return url
-
-  if (shortenedURLs[url])
-    return shortenedURLs[url]
   try {
-    const pdURL = await (
-      await fetch(`https://pd.premid.app/create/${url}`)
-    ).text()
-    shortenedURLs[url] = pdURL
-    return pdURL
+    const response = await fetch(url)
+    if (!response.ok)
+      return ActivityAssets.Logo
+    artwork = { url, image: await response.blob() }
+    return artwork.image
   }
-  catch (err) {
-    presence.error(err as string)
-    return url
+  catch {
+    return ActivityAssets.Logo
   }
 }
 
@@ -233,7 +196,7 @@ presence.on('UpdateData', async () => {
 
       if (cover && navigator.mediaSession.metadata?.artwork?.[0]?.src) {
         const art = navigator.mediaSession.metadata.artwork?.[0]?.src
-        presenceData.largeImageKey = await getShortURL(
+        presenceData.largeImageKey = await getArtwork(
           art
             .replace(/width=\d{1,3}/, 'width=1024')
             .replace(/height=\d{1,3}/, 'height=1024'),
