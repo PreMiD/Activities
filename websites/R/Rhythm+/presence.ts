@@ -1,24 +1,39 @@
-import { Assets } from 'premid'
-
-const script = document.createElement('script')
-script.textContent = `
-setInterval(() => {
-window.postMessage({ type: "pmd-receive-info", songInfo: document.querySelector(".game")?.__vue__?.currentSong, sheetInfo: document.querySelector(".game")?.__vue__?.currentSheet }, "*");
-}, 100);
-`
-document.head.appendChild(script)
+import { Assets, supports } from 'premid'
 
 const presence = new Presence({
   clientId: '1331320284325740595',
 })
 const browsingTimestamp = Math.floor(Date.now() / 1000)
 
-let songInfo: SongInfo, sheetInfo: SheetInfo
+let songInfo: SongInfo | undefined, sheetInfo: SheetInfo | undefined
 
-window.addEventListener('message', (e) => {
-  if (e.data.type === 'pmd-receive-info')
-    ({ songInfo, sheetInfo } = e.data)
-})
+//* The Vue instance only exists in the page's realm. An element with an id is a property of the page's
+//* `window`, which makes it reachable by dot path.
+async function updateGameData() {
+  const game = document.querySelector('.game')
+  if (!game) {
+    songInfo = sheetInfo = undefined
+    return
+  }
+
+  game.id ||= 'premid-rhythm-game'
+  const vue = `${game.id.replace(/[.[\]\\]/g, '\\$&')}.__vue__`
+  const read = async <T>(property: string, pick: string[]) => supports(presence, 'execInPage')
+    ? presence.execInPage<T | undefined>({ get: `${vue}.${property}`, pick })
+    : undefined;
+
+  [songInfo, sheetInfo] = await Promise.all([
+    read<SongInfo>('currentSong', ['title', 'subtitle', 'image']),
+    read<SheetInfo>('currentSheet', [
+      'difficulty',
+      'length',
+      'keys',
+      'noteCount',
+    ]),
+  ])
+}
+
+setInterval(() => updateGameData().catch(() => {}), 100)
 
 enum ActivityAssets {
   Logo = 'https://cdn.rcd.gg/PreMiD/websites/R/Rhythm%2B/assets/logo.png',

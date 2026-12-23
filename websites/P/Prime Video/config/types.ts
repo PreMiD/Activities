@@ -50,7 +50,7 @@ export interface PlaybackDisplay {
   image?: string
 }
 
-// Request data used by the timeline, from `onRequest` or the fetch forwarder
+// Request data used by the timeline, from `onRequest`
 export interface RequestData {
   url: string
   requestBody: string | null

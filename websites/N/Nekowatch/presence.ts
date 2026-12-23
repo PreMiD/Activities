@@ -1,4 +1,4 @@
-import { ActivityType, Assets, getTimestamps } from 'premid'
+import { ActivityType, Assets, getTimestamps, supports } from 'premid'
 
 const presence = new Presence({
   clientId: '1373817718192734268',
@@ -198,40 +198,19 @@ const dataCache = new Map<string, PageMetadata>()
 // Owner confirmed i can use this method to get watching data.
 let latestWatchData: any = null
 
-if (typeof window !== 'undefined') {
-  const scriptId = 'nekowatch-fetch-interceptor'
-  if (!document.getElementById(scriptId)) {
-    const script = document.createElement('script')
-    script.id = scriptId
-    script.textContent = `
-      (function() {
-        const originalFetch = window.fetch;
-        window.fetch = async function(...args) {
-          const response = await originalFetch(...args);
-          try {
-            const url = args[0];
-            if (typeof url === 'string' && url.includes('sync_own_watch_progress')) {
-              const options = args[1];
-              if (options && options.body) {
-                const bodyText = typeof options.body === 'string' ? options.body : new TextDecoder().decode(options.body);
-                const payload = JSON.parse(bodyText);
-                if (payload && payload.p_items && payload.p_items[0]) {
-                  window.dispatchEvent(new CustomEvent('nekowatch-progress-sync', { detail: payload.p_items[0] }));
-                }
-              }
-            }
-          } catch (e) {
-          }
-          return response;
-        };
-      })();
-    `
-    document.documentElement.appendChild(script)
-    script.remove()
-  }
+if (supports(presence, 'onRequest')) {
+  presence.onRequest({ url: 'sync_own_watch_progress' }, ({ requestBody }) => {
+    let item: any
+    try {
+      item = JSON.parse(requestBody ?? '{}')?.p_items?.[0]
+    }
+    catch {
+      return
+    }
+    if (!item)
+      return
 
-  window.addEventListener('nekowatch-progress-sync', (event: any) => {
-    latestWatchData = event.detail
+    latestWatchData = item
     if (latestWatchData) {
       const currentId = getAnimeIdFromPathname(document.location.pathname)
       const isWatch = document.location.pathname.startsWith('/watch/')

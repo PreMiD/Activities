@@ -8,7 +8,12 @@ presence.on('UpdateData', async () => {
   const presenceData: PresenceData = {
     largeImageKey: 'https://cdn.rcd.gg/PreMiD/websites/Z/ZombsRoyale.io/assets/logo.png',
   }
-  const currentGameState = await getPageletiable('game.currentGameState')
+  const { 'game.currentGameState': currentGameState } = await presence.getPageVariable<{
+    'game.currentGameState'?: string
+  }>('game.currentGameState')
+
+  if (!currentGameState)
+    return
 
   switch (currentGameState) {
     case 'loading':
@@ -135,29 +140,3 @@ presence.on('UpdateData', async () => {
     presence.setActivity(presenceData)
   else presence.clearActivity()
 })
-
-function getPageletiable(js: string): Promise<string> {
-  const eventName = 'PreMiD_ZombsRoyale_Pageletiable'
-
-  return new Promise<string>((resolve) => {
-    const script = document.createElement('script')
-    const _listener = (data: Event) => {
-      script.remove()
-      resolve(JSON.parse((data as CustomEvent).detail))
-      window.removeEventListener(eventName, _listener, true)
-    }
-
-    window.addEventListener(eventName, _listener)
-    script.id = eventName
-    script.appendChild(
-      document.createTextNode(`
-        var pmdPL = new CustomEvent("${eventName}", {detail: JSON.stringify(${js})});
-        window.dispatchEvent(pmdPL);
-      `),
-    );
-
-    (document.body || document.head || document.documentElement).appendChild(
-      script,
-    )
-  })
-}

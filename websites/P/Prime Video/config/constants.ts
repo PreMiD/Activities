@@ -58,8 +58,6 @@ export const SCHEDULE_REFRESH_MS = 15 * 60 * 1000
 
 // Timestamp correction (jingle, ads, live lag) from the player requests
 export const ENABLE_TIMELINE_CORRECTION = true
-// DOM event relaying the requests from the page, for extensions without `onRequest`
-export const REQUEST_EVENT = 'premid-prime-request'
 export const MAX_TIMELINE_OFFSET_S = 3600
 // Tolerated gap (s) between the video duration and the title duration without ads
 export const DURATION_TOLERANCE_S = 2

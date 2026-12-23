@@ -1,41 +1,51 @@
-import { ActivityType, Assets, getTimestamps, getTimestampsFromMedia, StatusDisplayType } from 'premid'
-
-//* I think this is a browser bug because the custom element does not have any properties when accessing it directly...
+import { ActivityType, Assets, getTimestamps, getTimestampsFromMedia, StatusDisplayType, supports } from 'premid'
 
 let imageId: string | undefined
 let title: string | undefined
 let subtitle: string | undefined
 let playheadPositionMs: number | undefined
 let programDurationMs: number | undefined
-window.addEventListener('message', (e) => {
-  if (e.data.type === 'pmd-receive-data')
-    ({ imageId, title, subtitle, playheadPositionMs, programDurationMs } = e.data as { imageId?: string, title?: string, subtitle?: string, playheadPositionMs?: number, programDurationMs?: number })
-})
-
-const script = document.createElement('script')
-script.textContent = `
-setInterval(() => {
-const mediaPlayer = document.querySelector("disney-web-player")?.mediaPlayer;
-const metadata = mediaPlayer?.mediaPlaybackCriteria?.metadata;
-const images = metadata?.images_experience?.standard?.tile;
-if (!images) return;
-const timelineInfo = mediaPlayer?.timeline?.info;
-const ratios = Object.keys(images);
-const goal = 100;
-
-const closest = ratios.reduce(function(prev, curr) {
-return (Math.abs((100 / curr) - goal) < Math.abs((100 / prev) - goal) ? curr : prev);
-});
-
-window.postMessage({ type: "pmd-receive-data", imageId: images?.[closest]?.imageId, title: metadata?.title?.text, subtitle: metadata?.subtitle?.text, playheadPositionMs: timelineInfo?.playheadPositionMs, programDurationMs: timelineInfo?.programDurationMs }, "*");
-}, 1000);
-`
-document.head.appendChild(script)
 
 const presence: Presence = new Presence({
   clientId: '630236276829716483',
 })
 const browsingTimestamp = Math.floor(Date.now() / 1000)
+
+//* The player's properties only exist in the page's realm. An element with an id is a property of the page's
+//* `window`, which makes them reachable by dot path.
+async function updatePlayerData() {
+  const player = document.querySelector('disney-web-player')
+  if (!player)
+    return
+
+  player.id ||= 'premid-disney-web-player'
+  const mediaPlayer = `${player.id.replace(/[.[\]\\]/g, '\\$&')}.mediaPlayer`
+  const read = async <T>(path: string) => supports(presence, 'execInPage')
+    ? presence.execInPage<T | undefined>({ get: `${mediaPlayer}.${path}` })
+    : undefined
+  const metadata = 'mediaPlaybackCriteria.metadata'
+
+  const images = await read<Record<string, { imageId?: string }>>(`${metadata}.images_experience.standard.tile`)
+  if (!images)
+    return
+
+  //* Keys are aspect ratios such as "1.78", pick the one closest to a square
+  const closest = Object.keys(images).reduce((prev, curr) =>
+    Math.abs(100 / Number(curr) - 100) < Math.abs(100 / Number(prev) - 100)
+      ? curr
+      : prev,
+  );
+
+  [title, subtitle, playheadPositionMs, programDurationMs] = await Promise.all([
+    read<string>(`${metadata}.title.text`),
+    read<string>(`${metadata}.subtitle.text`),
+    read<number>('timeline.info.playheadPositionMs'),
+    read<number>('timeline.info.programDurationMs'),
+  ])
+  imageId = images[closest]?.imageId
+}
+
+setInterval(() => updatePlayerData().catch(() => {}), 1000)
 
 async function getStrings() {
   return presence.getStrings(

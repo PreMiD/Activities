@@ -7,20 +7,18 @@ import {
   MAX_TITLE_ADS_S,
   MAX_TRACKED_TITLES,
   PLAYBACK_PATH_REGEX,
-  REQUEST_EVENT,
   TRACKED_REQUEST_REGEX,
   UPDATE_SESSION_PATH_REGEX,
   VIDEO_ADS_PATH_REGEX,
 } from '../config/constants.js'
 import { findPlayerVideo } from '../page/dom.js'
-import { injectFetchForwarder } from './fetchForwarder.js'
 
 /*
  * Builds the timeline state from the player requests:
  * - `Get*PlaybackResources` response: playlist (intro jingle, ad break points) and title duration
  * - `/cdp/getVideoAds` response: duration of each ad cut
  * - `UpdateSession` request: watched position (VOD) or real time (live)
- * Requests come from `onRequest` (extension 2.14+), otherwise from a minimal fetch forwarder injected into the page.
+ * Requests come from `onRequest` (extension 2.14+).
  */
 
 // Titles by playback request (oldest first): the player can prefetch one that is played later
@@ -216,9 +214,5 @@ export function startTimelineTracking(presence: Presence): void {
 
   if (supports(presence, 'onRequest')) {
     presence.onRequest({ url: TRACKED_REQUEST_REGEX }, trackRequest)
-    return
   }
-
-  document.addEventListener(REQUEST_EVENT, event => trackRequest(JSON.parse((event as CustomEvent<string>).detail)))
-  injectFetchForwarder()
 }
