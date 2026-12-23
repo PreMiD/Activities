@@ -1,0 +1,28 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "id": "1550924030754824286",
+    "name": "xonaristv"
+  },
+  "service": "XONARIS",
+  "description": {
+    "en": "XONARIS is a French website to follow and watch movies and series.",
+    "fr": "XONARIS est un site français de films et de séries."
+  },
+  "url": "xonaris.me",
+  "regExp": "^https?[:][/][/](www[.])?xonaris[.]me[/]",
+  "version": "1.0.0",
+  "logo": "https://i.imgur.com/7ETxQF5.png",
+  "thumbnail": "https://i.imgur.com/SwkDtHL.png",
+  "color": "#E11D48",
+  "category": "videos",
+  "tags": ["films", "series", "video", "streaming"],
+  "settings": [
+    { "id": "lang", "multiLanguage": true },
+    { "id": "privacy", "title": "Privacy Mode", "icon": "fas fa-user-secret", "value": false },
+    { "id": "showTimestamps", "title": "Show Timestamps", "icon": "fas fa-clock", "value": true },
+    { "id": "showPoster", "title": "Show Artwork", "icon": "fas fa-images", "value": true, "if": { "privacy": false } },
+    { "id": "showButtons", "title": "Show Buttons", "icon": "fas fa-compress-arrows-alt", "value": true, "if": { "privacy": false } }
+  ]
+}
