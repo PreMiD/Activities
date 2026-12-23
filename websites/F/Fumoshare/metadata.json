@@ -7,23 +7,17 @@
   },
   "service": "Fumoshare",
   "description": {
-    "en": "Fumoshare is a social network for FumoFumo plushie collectors to share photos, browse the FumoDex, track preorders, and map sightings.",
-    "it": "Fumoshare è una piattaforma social per collezionisti di peluche FumoFumo dove condividere foto, esplorare il FumoDex e monitorare i preordini."
+    "en": "Fumoshare is a social network for FumoFumo plushie collectors to share photos, browse the FumoDex, visit the Fumuseum, chat with other collectors, and track preorders.",
+    "it": "Fumoshare è una piattaforma social per collezionisti di peluche FumoFumo dove condividere foto, esplorare il FumoDex, visitare il Fumuseum, chattare con altri collezionisti e monitorare i preordini."
   },
   "url": "fumoshare.com",
   "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*fumoshare[.]com[/]",
-  "version": "1.0.3",
+  "version": "1.1.0",
   "logo": "https://cdn.rcd.gg/PreMiD/websites/F/Fumoshare/assets/logo.png",
   "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/F/Fumoshare/assets/thumbnail.png",
   "color": "#E11D48",
   "category": "socials",
-  "tags": [
-    "fumo",
-    "touhou",
-    "plushies",
-    "social",
-    "community"
-  ],
+  "tags": ["fumo", "touhou", "plushies", "social", "community"],
   "settings": [
     {
       "id": "privacy",
