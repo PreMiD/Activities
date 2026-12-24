@@ -4,7 +4,7 @@ const presence = new Presence({
   clientId: '1583728022647738412',
 })
 
-const LOGO = 'https://i.imgur.com/ICF5CJF.png'
+const LOGO = 'https://cdn.rcd.gg/PreMiD/websites/P/Pokemon%20Auto%20Chess/assets/logo.png'
 const browsingTimestamp = Math.floor(Date.now() / 1000)
 
 // Reset the elapsed timer whenever the player moves to another screen

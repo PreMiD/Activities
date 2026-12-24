@@ -11,9 +11,9 @@
   },
   "url": "pokemon-auto-chess.com",
   "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*pokemon-auto-chess[.]com[/]",
-  "version": "1.0.0",
-  "logo": "https://i.imgur.com/ICF5CJF.png",
-  "thumbnail": "https://i.imgur.com/xP5kq5t.png",
+  "version": "1.0.1",
+  "logo": "https://cdn.rcd.gg/PreMiD/websites/P/Pokemon%20Auto%20Chess/assets/logo.png",
+  "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/P/Pokemon%20Auto%20Chess/assets/thumbnail.png",
   "color": "#F5891C",
   "category": "games",
   "tags": [
