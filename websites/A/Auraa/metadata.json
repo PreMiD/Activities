@@ -12,9 +12,9 @@
   },
   "url": "auraa.lol",
   "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*auraa[.]lol[/]",
-  "version": "1.0.0",
-  "logo": "https://i.imgur.com/3fATl44.png",
-  "thumbnail": "https://i.imgur.com/UsO3FBx.png",
+  "version": "1.0.1",
+  "logo": "https://cdn.rcd.gg/PreMiD/websites/A/Auraa/assets/logo.png",
+  "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/A/Auraa/assets/thumbnail.png",
   "color": "#c8f031",
   "category": "socials",
   "tags": [
