@@ -53,7 +53,8 @@ const namedPages: [path: RegExp, details: string, button: string][] = [
 ]
 
 presence.on('UpdateData', async () => {
-  const { pathname, origin } = document.location
+  // Read together, before any await, so the title always belongs to this path.
+  const { title, location: { pathname, origin } } = document
   const presenceData: PresenceData = {
     largeImageKey: ActivityAssets.Logo,
     startTimestamp: browsingTimestamp,
@@ -69,7 +70,7 @@ presence.on('UpdateData', async () => {
 
     presenceData.details = details
     if (showNames) {
-      presenceData.state = document.title.replace(/ \| Jailbreak Changelogs$/, '')
+      presenceData.state = title.replace(/ \| Jailbreak Changelogs$/, '')
       // The button links to the named page, so it follows the same setting.
       if (showButtons) {
         presenceData.buttons = [
