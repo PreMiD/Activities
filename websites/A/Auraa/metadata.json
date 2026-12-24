@@ -1,0 +1,52 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "id": "582205399705321474",
+    "name": "whenuseeit"
+  },
+  "service": "Auraa",
+  "description": {
+    "en": "Auraa is a link-in-bio platform for creating and sharing customizable public profiles with social links, music, and backgrounds.",
+    "fr": "Auraa est une plateforme de lien en bio pour créer et partager des profils publics personnalisables avec liens sociaux, musique et fonds d'écran."
+  },
+  "url": "auraa.lol",
+  "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*auraa[.]lol[/]",
+  "version": "1.0.0",
+  "logo": "https://i.imgur.com/3fATl44.png",
+  "thumbnail": "https://i.imgur.com/UsO3FBx.png",
+  "color": "#c8f031",
+  "category": "socials",
+  "tags": [
+    "link-in-bio",
+    "profiles",
+    "music",
+    "social-links"
+  ],
+  "settings": [
+    {
+      "id": "privacy",
+      "title": "Privacy Mode",
+      "icon": "fad fa-user-secret",
+      "value": false,
+      "description": "Hide profile names, usernames, and avatars from your presence"
+    },
+    {
+      "id": "timestamps",
+      "title": "Show Timestamps",
+      "icon": "fad fa-stopwatch",
+      "value": true,
+      "description": "Show the elapsed time since you started browsing Auraa"
+    },
+    {
+      "id": "buttons",
+      "title": "Show Buttons",
+      "icon": "fad fa-compress-arrows-alt",
+      "value": true,
+      "description": "Show buttons that link to the profile or template you are viewing",
+      "if": {
+        "privacy": false
+      }
+    }
+  ]
+}
