@@ -10,8 +10,12 @@ const presence = new Presence({
 
 const browsingTimestamp = Math.floor(Date.now() / 1000)
 const MAX_TEXT_LENGTH = 128
-// How long to wait before asking the episode API again after a failed request.
-const SEASONS_RETRY_MS = 30_000
+// How long to wait before asking an API again after a failed request.
+const LOOKUP_RETRY_MS = 30_000
+// Upper bound for API lookups so page fallbacks can still be published.
+const FETCH_TIMEOUT_MS = 10_000
+
+let updateGeneration = 0
 
 enum ActivityAssets {
   Logo = 'https://cdn.rcd.gg/PreMiD/websites/K/Kurono/assets/0.png',
@@ -54,6 +58,54 @@ const seasonsBySlug = new Map<string, KuronoSeason[]>()
 const seasonsPending = new Map<string, Promise<KuronoSeason[] | null>>()
 const seasonsFailedAt = new Map<string, number>()
 
+function isKuronoEpisode(value: unknown): value is KuronoEpisode {
+  if (!value || typeof value !== 'object')
+    return false
+
+  const episode = value as Partial<KuronoEpisode>
+  return typeof episode.num === 'number'
+    && Number.isFinite(episode.num)
+    && typeof episode.title === 'string'
+}
+
+/** Keep only usable season entries so malformed API rows cannot break a later update. */
+function normalizeSeasons(value: unknown): KuronoSeason[] | null {
+  if (!Array.isArray(value))
+    return null
+
+  const seasons: KuronoSeason[] = []
+
+  for (const entry of value) {
+    if (!entry || typeof entry !== 'object')
+      continue
+
+    const season = entry as Partial<KuronoSeason>
+    if (
+      typeof season.seasonNumber !== 'number'
+      || !Number.isFinite(season.seasonNumber)
+      || typeof season.seasonFolder !== 'string'
+      || typeof season.label !== 'string'
+      || typeof season.title !== 'string'
+    ) {
+      continue
+    }
+
+    seasons.push({
+      seasonNumber: season.seasonNumber,
+      seasonFolder: season.seasonFolder,
+      label: season.label,
+      title: season.title,
+      episodes: Array.isArray(season.episodes)
+        ? season.episodes.filter(isKuronoEpisode)
+        : [],
+    })
+  }
+
+  return seasons.length > 0
+    ? seasons
+    : null
+}
+
 /**
  * Season list (labels, titles and episodes) for a series. Called once per
  * slug, then reused. Resolves to `null` when the API is unreachable; callers
@@ -65,21 +117,21 @@ async function fetchSeasons(slug: string): Promise<KuronoSeason[] | null> {
     return cached
 
   const failedAt = seasonsFailedAt.get(slug)
-  if (failedAt !== undefined && Date.now() - failedAt < SEASONS_RETRY_MS)
+  if (failedAt !== undefined && Date.now() - failedAt < LOOKUP_RETRY_MS)
     return null
 
   let pending = seasonsPending.get(slug)
   if (!pending) {
     pending = (async () => {
       try {
-        const response = await fetch(`/api/anikoto-episodes?slug=${encodeURIComponent(slug)}`)
+        const response = await fetch(`/api/anikoto-episodes?slug=${encodeURIComponent(slug)}`, {
+          signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+        })
         if (!response.ok)
           return null
 
-        const data = await response.json() as { seasons?: KuronoSeason[] }
-        return Array.isArray(data.seasons) && data.seasons.length > 0
-          ? data.seasons
-          : null
+        const data = await response.json() as { seasons?: unknown }
+        return normalizeSeasons(data.seasons)
       }
       catch {
         return null
@@ -103,14 +155,21 @@ async function fetchSeasons(slug: string): Promise<KuronoSeason[] | null> {
 }
 
 const mangaById = new Map<string, Promise<KuronoManga | null>>()
+const mangaFailedAt = new Map<string, number>()
 
 /** Title, cover and chapter list for a manga, shared by its detail and reader pages. */
 function fetchManga(mangaId: string): Promise<KuronoManga | null> {
+  const failedAt = mangaFailedAt.get(mangaId)
+  if (failedAt !== undefined && Date.now() - failedAt < LOOKUP_RETRY_MS)
+    return Promise.resolve(null)
+
   let pending = mangaById.get(mangaId)
   if (!pending) {
     pending = (async () => {
       try {
-        const response = await fetch(`/api/mangadex/${encodeURIComponent(mangaId)}`)
+        const response = await fetch(`/api/mangadex/${encodeURIComponent(mangaId)}`, {
+          signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+        })
         if (!response.ok)
           return null
 
@@ -121,9 +180,14 @@ function fetchManga(mangaId: string): Promise<KuronoManga | null> {
         return null
       }
     })().then((manga) => {
-      // Failed lookups are not cached, so a later tick can try again.
-      if (!manga)
+      if (manga) {
+        mangaFailedAt.delete(mangaId)
+      }
+      else {
+        // Failed lookups are retried after the retry window, not on every tick.
         mangaById.delete(mangaId)
+        mangaFailedAt.set(mangaId, Date.now())
+      }
       return manga
     })
     mangaById.set(mangaId, pending)
@@ -144,6 +208,17 @@ function clip(text: string): string {
   return text.length > MAX_TEXT_LENGTH
     ? `${text.slice(0, MAX_TEXT_LENGTH - 1).trimEnd()}…`
     : text
+}
+
+function getRouteKey(
+  pathname = document.location.pathname,
+  search = document.location.search,
+): string {
+  return `${pathname}${search}`
+}
+
+function isCurrentUpdate(generation: number, routeKey: string): boolean {
+  return generation === updateGeneration && getRouteKey() === routeKey
 }
 
 function safeDecode(value: string): string {
@@ -176,17 +251,17 @@ function applyPlayback(data: PresenceData, strings: ActivityStrings): void {
     && Number.isFinite(video.duration)
     && video.duration > 0
 
+  data.smallImageKey = ActivityAssets.Noro
+
   if (!video || !hasPlayableVideo)
     return
 
   if (video.paused) {
-    data.smallImageKey = ActivityAssets.Noro
     data.smallImageText = strings.pause
     return
   }
 
   [data.startTimestamp, data.endTimestamp] = getTimestampsFromMedia(video)
-  data.smallImageKey = ActivityAssets.Noro
   data.smallImageText = strings.play
 }
 
@@ -338,9 +413,15 @@ async function setWatchActivity(
   strings: ActivityStrings,
   slug: string,
   episode: number,
-  seasonFolder?: string,
-): Promise<void> {
+  seasonFolder: string | undefined,
+  href: string,
+  generation: number,
+  routeKey: string,
+): Promise<boolean> {
   const seasons = await fetchSeasons(slug)
+  if (!isCurrentUpdate(generation, routeKey))
+    return false
+
   const label = readPlayerLabel()
   const season = resolveSeason(seasons, seasonFolder, label.season)
 
@@ -354,11 +435,17 @@ async function setWatchActivity(
     ?? humanizeSeason(seasonFolder)
     ?? humanizeSeason(label.season)
 
-  let episodeTitle: string | undefined = label.episodeTitle ?? clean(document.querySelector('h1')?.textContent)
-  if (isPlaceholderTitle(episodeTitle))
-    episodeTitle = season?.episodes.find(entry => entry.num === episode)?.title
-  if (isPlaceholderTitle(episodeTitle))
-    episodeTitle = undefined
+  const heading = clean(document.querySelector('h1')?.textContent)
+  const apiEpisodeTitle = season?.episodes.find(entry => entry.num === episode)?.title
+  const headingIsSeries = !!heading && !!series
+    && heading.toLowerCase() === series.toLowerCase()
+  const episodeTitle = [
+    label.episodeTitle,
+    apiEpisodeTitle,
+    headingIsSeries ? undefined : heading,
+  ]
+    .map(title => clean(title))
+    .find(title => !isPlaceholderTitle(title))
 
   const episodeState = formatEpisodeState(season, seasonName, episode)
 
@@ -373,7 +460,7 @@ async function setWatchActivity(
     data.detailsUrl = `https://kurono.nl/series/${encodeURIComponent(slug)}`
     data.statusDisplayType = StatusDisplayType.Details
     data.buttons = [
-      { label: strings.watchEpisode, url: document.location.href },
+      { label: strings.watchEpisode, url: href },
     ]
   }
   else {
@@ -382,6 +469,7 @@ async function setWatchActivity(
   }
 
   applyPlayback(data, strings)
+  return true
 }
 
 /* -------------------------------------------------------------------------- */
@@ -410,6 +498,9 @@ function readMovieTitle(): string | undefined {
 /* -------------------------------------------------------------------------- */
 
 presence.on('UpdateData', async () => {
+  const generation = ++updateGeneration
+  const { pathname, href, search } = document.location
+  const routeKey = getRouteKey(pathname, search)
   const strings = await presence.getStrings({
     play: 'general.playing',
     pause: 'general.paused',
@@ -419,7 +510,9 @@ presence.on('UpdateData', async () => {
     watchMovie: 'general.buttonWatchMovie',
   })
 
-  const { pathname, href, search } = document.location
+  if (!isCurrentUpdate(generation, routeKey))
+    return
+
   const segments = pathname.split('/').filter(Boolean)
   const section = segments[0] ?? ''
 
@@ -432,7 +525,7 @@ presence.on('UpdateData', async () => {
   if (section === 'watch' && segments[1]) {
     // Number() keeps fractional episodes (e.g. 5.5) intact; anything invalid means episode 1.
     const episode = Number(segments[2] ?? '1')
-    await setWatchActivity(
+    const current = await setWatchActivity(
       data,
       strings,
       safeDecode(segments[1]),
@@ -440,7 +533,13 @@ presence.on('UpdateData', async () => {
         ? episode
         : 1,
       new URLSearchParams(search).get('season') ?? undefined,
+      href,
+      generation,
+      routeKey,
     )
+
+    if (!current)
+      return
   }
   else if (section === 'series' && segments[1]) {
     const slug = safeDecode(segments[1])
@@ -499,6 +598,9 @@ presence.on('UpdateData', async () => {
     // Reader header: <a href="/manga/online/<id>"><span>One Piece</span></a> … <span>Ch. 1</span>
     const [mangaId, chapterId] = [segments[1], segments[2]]
     const manga = await fetchManga(mangaId)
+    if (!isCurrentUpdate(generation, routeKey))
+      return
+
     const headerLink = document.querySelector<HTMLAnchorElement>('a[href^="/manga/online/"]')
     const header = headerLink?.parentElement
     // While the chapter is still loading (or failed to load) the header link reads "Back" instead of the title.
@@ -535,6 +637,9 @@ presence.on('UpdateData', async () => {
   else if (section === 'manga' && segments[1] === 'online' && segments[2]) {
     const mangaId = segments[2]
     const manga = await fetchManga(mangaId)
+    if (!isCurrentUpdate(generation, routeKey))
+      return
+
     const title = clean(document.querySelector('h1')?.textContent) || manga?.title
 
     data.details = 'Viewing manga'
