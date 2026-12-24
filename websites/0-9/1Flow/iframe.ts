@@ -5,6 +5,8 @@ interface IFrameVideoData {
   readyState?: number
   sampledAt?: number
   frameUrl?: string
+  mediaKey?: string
+  empty?: boolean
 }
 
 const iframe = new iFrame()
@@ -91,10 +93,33 @@ function getDomPlaybackState(video: HTMLVideoElement): boolean | undefined {
   return undefined
 }
 
+function getMediaKey(): string | undefined {
+  const match = document.location.pathname.match(/\/(movie|tv)\/(\d+)(?:\/(\d+)\/(\d+))?/)
+  if (!match)
+    return undefined
+
+  const [, type, id, season, episode] = match
+
+  if (!type || !id)
+    return undefined
+
+  if (type === 'movie')
+    return `movie:${Number.parseInt(id, 10)}`
+
+  if (!season || !episode)
+    return undefined
+
+  return `tv:${Number.parseInt(id, 10)}:${Number.parseInt(season, 10)}:${Number.parseInt(episode, 10)}`
+}
+
+function isVideoPlaying(video: HTMLVideoElement): boolean {
+  const domPlaybackState = getDomPlaybackState(video)
+  return domPlaybackState === false || (!video.paused && !video.ended)
+}
+
 function getVideoScore(video: HTMLVideoElement): number {
   const duration = getKnownDuration(video)
-  const domPlaybackState = getDomPlaybackState(video)
-  const isPlaying = domPlaybackState === false || (!video.paused && !video.ended)
+  const isPlaying = isVideoPlaying(video)
 
   return Math.min(getVisibleArea(video) / 40, 8000)
     + (isPlaying ? 250 : 0)
@@ -107,7 +132,7 @@ function getVideoScore(video: HTMLVideoElement): number {
     + (isElementVisible(video)
       ? 500
       : 0)
-    + (selectedVideo === video
+    + (selectedVideo === video && isPlaying
       ? 500
       : 0)
     + video.readyState
@@ -128,8 +153,10 @@ function pickBestVideo(): HTMLVideoElement | undefined {
   if (selectedVideo?.isConnected && videos.includes(selectedVideo)) {
     const selectedScore = getVideoScore(selectedVideo)
     const bestScore = getVideoScore(best)
+    const selectedIsPlaying = isVideoPlaying(selectedVideo)
+    const bestIsPlaying = isVideoPlaying(best)
 
-    if (selectedScore + SELECTED_VIDEO_SCORE_LEEWAY >= bestScore)
+    if (selectedScore + SELECTED_VIDEO_SCORE_LEEWAY >= bestScore && (selectedIsPlaying || !bestIsPlaying))
       return selectedVideo
   }
 
@@ -156,6 +183,16 @@ function getVideoState(): IFrameVideoData | undefined {
     readyState: video.readyState,
     sampledAt: Date.now(),
     frameUrl: document.location.href,
+    mediaKey: getMediaKey(),
+  }
+}
+
+function getInactiveVideoState(): IFrameVideoData {
+  return {
+    empty: true,
+    sampledAt: Date.now(),
+    frameUrl: document.location.href,
+    mediaKey: getMediaKey(),
   }
 }
 
@@ -175,9 +212,7 @@ function postVideoState(state: IFrameVideoData): void {
 }
 
 function sendVideoState(): void {
-  const state = getVideoState()
-  if (!state)
-    return
+  const state = getVideoState() ?? getInactiveVideoState()
 
   iframe.send(state)
   postVideoState(state)
@@ -211,6 +246,7 @@ function getStateKey(video: IFrameVideoData | undefined): string {
       : '',
     video.readyState ?? '',
     video.frameUrl ?? '',
+    video.mediaKey ?? '',
   ].join('|')
 }
 
@@ -226,10 +262,9 @@ function sendVideoStateOnChange(): void {
   lastStateKey = stateKey
   lastStateSentAt = now
 
-  if (video) {
-    iframe.send(video)
-    postVideoState(video)
-  }
+  const nextState = video ?? getInactiveVideoState()
+  iframe.send(nextState)
+  postVideoState(nextState)
 }
 
 iframe.on('UpdateData', sendVideoState)

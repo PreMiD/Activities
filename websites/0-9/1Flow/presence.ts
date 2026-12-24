@@ -20,6 +20,8 @@ interface VideoState {
   readyState?: number
   sampledAt?: number
   frameUrl?: string
+  mediaKey?: string
+  empty?: boolean
 }
 
 interface SeasonCacheEntry {
@@ -41,6 +43,7 @@ const seasonCache = new Map<string, SeasonCacheEntry>()
 let iframeVideo: VideoState = {}
 let messageVideo: VideoState = {}
 let lastMediaKey: string | undefined
+let updateGeneration = 0
 
 function cleanText(value: string | null | undefined): string | undefined {
   const text = value?.replace(/\s+/g, ' ').trim()
@@ -69,6 +72,33 @@ function parsePositiveInt(value: string | null): number | undefined {
     : undefined
 }
 
+function getMediaKeyFromUrl(value: string | undefined): string | undefined {
+  if (!value)
+    return undefined
+
+  try {
+    const match = new URL(value).pathname.match(/\/(movie|tv)\/(\d+)(?:\/(\d+)\/(\d+))?/)
+    if (!match)
+      return undefined
+
+    const [, type, id, season, episode] = match
+
+    if (!type || !id)
+      return undefined
+
+    if (type === 'movie')
+      return `movie:${Number.parseInt(id, 10)}`
+
+    if (!season || !episode)
+      return undefined
+
+    return `tv:${Number.parseInt(id, 10)}:${Number.parseInt(season, 10)}:${Number.parseInt(episode, 10)}`
+  }
+  catch {
+    return undefined
+  }
+}
+
 function normalizeVideoPayload(payload: unknown): VideoState | undefined {
   if (!payload || typeof payload !== 'object')
     return undefined
@@ -77,6 +107,23 @@ function normalizeVideoPayload(payload: unknown): VideoState | undefined {
   const video = record.video && typeof record.video === 'object'
     ? record.video as Record<string, unknown>
     : record
+  const frameUrl = typeof video.frameUrl === 'string'
+    ? video.frameUrl
+    : undefined
+  const mediaKey = typeof video.mediaKey === 'string'
+    ? video.mediaKey
+    : getMediaKeyFromUrl(frameUrl)
+  const sampledAt = toFiniteNumber(video.sampledAt) ?? Date.now()
+
+  if (video.empty === true) {
+    return {
+      empty: true,
+      sampledAt,
+      frameUrl,
+      mediaKey,
+    }
+  }
+
   const paused = typeof video.paused === 'boolean'
     ? video.paused
     : undefined
@@ -90,10 +137,9 @@ function normalizeVideoPayload(payload: unknown): VideoState | undefined {
     duration: toFiniteNumber(video.duration),
     paused,
     readyState: toFiniteNumber(video.readyState),
-    sampledAt: Date.now(),
-    frameUrl: typeof video.frameUrl === 'string'
-      ? video.frameUrl
-      : undefined,
+    sampledAt,
+    frameUrl,
+    mediaKey,
   }
 }
 
@@ -101,10 +147,40 @@ function isAllowedPlayerOrigin(origin: string): boolean {
   return ALLOWED_PLAYER_ORIGIN_RE.test(origin)
 }
 
-presence.on('iFrameData', (data: unknown) => {
-  const state = normalizeVideoPayload(data)
-  if (state)
+function isPlayRoute(): boolean {
+  return (document.location.pathname.replace(/\/+$/, '') || '/') === '/play'
+}
+
+function acceptVideoState(channel: 'iframe' | 'message', payload: unknown): void {
+  const state = normalizeVideoPayload(payload)
+  if (!state)
+    return
+
+  if (lastMediaKey !== undefined) {
+    if (state.mediaKey !== lastMediaKey)
+      return
+  }
+  else if (!isPlayRoute()) {
+    return
+  }
+
+  if (state.empty) {
+    if (channel === 'iframe')
+      iframeVideo = {}
+    else
+      messageVideo = {}
+
+    return
+  }
+
+  if (channel === 'iframe')
     iframeVideo = state
+  else
+    messageVideo = state
+}
+
+presence.on('iFrameData', (data: unknown) => {
+  acceptVideoState('iframe', data)
 })
 
 window.addEventListener('message', (event) => {
@@ -129,9 +205,7 @@ window.addEventListener('message', (event) => {
   if (message.source !== PARENT_MESSAGE_SOURCE || message.type !== 'video-state')
     return
 
-  const state = normalizeVideoPayload(message)
-  if (state)
-    messageVideo = state
+  acceptVideoState('message', message)
 })
 
 function getFreshVideo(state: VideoState): VideoState | undefined {
@@ -161,17 +235,23 @@ function resetVideoState(): void {
 }
 
 function syncMediaKey(mediaKey: string): void {
-  if (lastMediaKey === undefined) {
-    lastMediaKey = mediaKey
-    return
-  }
-
   if (lastMediaKey === mediaKey)
     return
 
   lastMediaKey = mediaKey
-  iframeVideo = {}
-  messageVideo = {}
+
+  if (iframeVideo.mediaKey !== mediaKey)
+    iframeVideo = {}
+  if (messageVideo.mediaKey !== mediaKey)
+    messageVideo = {}
+}
+
+function getLocationKey(): string {
+  return `${document.location.pathname}${document.location.search}`
+}
+
+function isCurrentUpdate(generation: number, locationKey: string): boolean {
+  return generation === updateGeneration && getLocationKey() === locationKey
 }
 
 function setBrowsing(
@@ -384,7 +464,12 @@ function applyPlaybackState(data: PresenceData, video: VideoState | undefined): 
   data.endTimestamp = endTimestamp
 }
 
-async function applyPlay(data: PresenceData, params: URLSearchParams): Promise<void> {
+async function applyPlay(
+  data: PresenceData,
+  params: URLSearchParams,
+  generation: number,
+  locationKey: string,
+): Promise<boolean> {
   const id = cleanText(params.get('id'))
   const type = params.get('type')?.toLowerCase()
 
@@ -398,7 +483,7 @@ async function applyPlay(data: PresenceData, params: URLSearchParams): Promise<v
     data.state = /Invalid parameters|Failed to load/i.test(bodyText)
       ? 'Video unavailable'
       : 'Loading video...'
-    return
+    return true
   }
 
   const { title, year } = parseWatchHeading()
@@ -417,9 +502,13 @@ async function applyPlay(data: PresenceData, params: URLSearchParams): Promise<v
   else {
     const season = parsePositiveInt(params.get('season')) ?? 1
     const episode = parsePositiveInt(params.get('episode')) ?? 1
-    const episodeTitle = await getEpisodeTitle(id, season, episode)
 
     syncMediaKey(`tv:${id}:${season}:${episode}`)
+
+    const episodeTitle = await getEpisodeTitle(id, season, episode)
+    if (!isCurrentUpdate(generation, locationKey))
+      return false
+
     playParams.set('season', String(season))
     playParams.set('episode', String(episode))
     data.details = clip(title ?? 'Watching a TV show')
@@ -441,6 +530,7 @@ async function applyPlay(data: PresenceData, params: URLSearchParams): Promise<v
     },
   ]
   applyPlaybackState(data, getActiveVideo())
+  return true
 }
 
 function getLiveTvInfo(): { channel?: string, country?: string } {
@@ -645,6 +735,8 @@ function applyMyList(data: PresenceData): void {
 }
 
 presence.on('UpdateData', async () => {
+  const generation = ++updateGeneration
+  const locationKey = getLocationKey()
   const { pathname, href, search } = document.location
   const path = pathname.replace(/\/+$/, '') || '/'
   const params = new URLSearchParams(search)
@@ -661,7 +753,8 @@ presence.on('UpdateData', async () => {
     applyModal(data, modal, href)
   }
   else if (path === '/play') {
-    await applyPlay(data, params)
+    if (!(await applyPlay(data, params, generation, locationKey)))
+      return
   }
   else {
     resetVideoState()
