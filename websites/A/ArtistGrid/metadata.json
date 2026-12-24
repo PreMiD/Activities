@@ -1,0 +1,15 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": { "name": "Jayy", "id": "591446322595233792" },
+  "service": "ArtistGrid",
+  "description": { "en": "Browse artist trackers and listen to unreleased music." },
+  "url": "artistgrid.cx",
+  "regExp": "^https?[:][/][/]artistgrid[.]cx[/]",
+  "version": "1.0.0",
+  "logo": "https://i.imgur.com/kmTKBhp.png",
+  "thumbnail": "https://i.imgur.com/eAGPKih.png",
+  "color": "#000000",
+  "category": "music",
+  "tags": ["music", "audio"]
+}
