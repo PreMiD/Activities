@@ -7,7 +7,7 @@ const presence = new Presence({
 const browsingTimestamp = Math.floor(Date.now() / 1000)
 
 enum ActivityAssets {
-  Logo = 'https://cdn.aptoide.com/imgs/a/4/b/a4bbd595810be21668acd5f2f0d77ef5_icon.png',
+  Logo = 'https://cdn.rcd.gg/PreMiD/websites/M/mope.io/assets/logo.png',
 }
 
 presence.on('UpdateData', () => {

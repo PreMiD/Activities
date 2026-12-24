@@ -14,9 +14,9 @@
     "mope.io"
   ],
   "regExp": "^https?[:][/][/](www[.])?mope[.]io[/]",
-  "version": "1.0.2",
-  "logo": "https://cdn.aptoide.com/imgs/a/4/b/a4bbd595810be21668acd5f2f0d77ef5_icon.png",
-  "thumbnail": "https://mope.io/assets/promo.webp",
+  "version": "1.0.3",
+  "logo": "https://cdn.rcd.gg/PreMiD/websites/M/mope.io/assets/logo.png",
+  "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/M/mope.io/assets/thumbnail.webp",
   "color": "#FF0000",
   "category": "games",
   "tags": [
