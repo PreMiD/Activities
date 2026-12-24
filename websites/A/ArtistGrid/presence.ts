@@ -5,7 +5,7 @@ const presence = new Presence({
 })
 
 const browsingTimestamp = Math.floor(Date.now() / 1000)
-const logo = 'https://i.imgur.com/kmTKBhp.png'
+const logo = 'https://cdn.rcd.gg/PreMiD/websites/A/ArtistGrid/assets/logo.png'
 
 presence.on('UpdateData', async () => {
   const { metadata, playbackState } = navigator.mediaSession
