@@ -53,27 +53,28 @@ function isPlaying(): boolean {
 }
 
 presence.on('UpdateData', async () => {
+  // Only show something while the listener actually hears the stream
+  if (!isPlaying()) {
+    presence.clearActivity()
+    return
+  }
+
   const [showTimestamps, showCover] = await Promise.all([
     presence.getSetting<boolean>('timestamps'),
     presence.getSetting<boolean>('cover'),
   ])
-  const data = isPlaying()
-    ? await getNowPlaying()
-    : null
+  const data = await getNowPlaying()
+
+  // Checked again after the request: the listener may have paused in the meantime
+  if (!isPlaying()) {
+    presence.clearActivity()
+    return
+  }
 
   const presenceData: PresenceData = {
     type: ActivityType.Listening,
     largeImageKey: Images.Logo,
     details: 'sechs vier von hier',
-  }
-
-  // Checked after the request: the listener may have paused in the meantime
-  if (!isPlaying()) {
-    presenceData.state = 'Pausiert'
-    presenceData.smallImageKey = Assets.Pause
-    presenceData.smallImageText = 'Pausiert'
-    presence.setActivity(presenceData)
-    return
   }
 
   if (data?.kind === 'song' && data.title) {
