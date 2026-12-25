@@ -21,6 +21,7 @@ interface NowPlaying {
 // Request at most every 8 seconds, drop data older than a minute
 const REFRESH_MS = 8000
 const STALE_MS = 60000
+const ENDED_GRACE_MS = 2 * REFRESH_MS
 
 let cached: NowPlaying | null = null
 let cachedAt = 0
@@ -50,6 +51,14 @@ async function getNowPlaying(): Promise<NowPlaying | null> {
 // Its play buttons carry the class "is-playing" instead.
 function isPlaying(): boolean {
   return document.querySelector('[data-sv="toggle"].is-playing') !== null
+}
+
+// If the API fails, a finished song must not stay on display.
+// The grace period covers the gap until the next regular request.
+function hasEnded(data: NowPlaying): boolean {
+  const start = new Date(data.started_at).getTime()
+  return data.duration_sec > 0
+    && Date.now() > start + data.duration_sec * 1000 + ENDED_GRACE_MS
 }
 
 // On the website without the stream: say so instead of "listening"
@@ -86,7 +95,7 @@ presence.on('UpdateData', async () => {
     details: 'sechs vier von hier',
   }
 
-  if (data?.kind === 'song' && data.title) {
+  if (data?.kind === 'song' && data.title && !hasEnded(data)) {
     presenceData.details = data.title
     presenceData.state = data.artist || 'sechs vier'
     presenceData.largeImageText = data.next?.title
