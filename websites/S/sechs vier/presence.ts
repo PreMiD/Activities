@@ -16,6 +16,7 @@ interface NowPlaying {
   started_at: string
   duration_sec: number
   next?: { artist: string, title: string }
+  server_time?: number
 }
 
 // Request at most every 8 seconds, drop data older than a minute
@@ -26,6 +27,8 @@ const ENDED_GRACE_MS = 2 * REFRESH_MS
 let cached: NowPlaying | null = null
 let cachedAt = 0
 let requestedAt = 0
+// Server time minus local time, for computers with a wrong clock
+let clockOffset = 0
 
 async function getNowPlaying(): Promise<NowPlaying | null> {
   const now = Date.now()
@@ -36,6 +39,9 @@ async function getNowPlaying(): Promise<NowPlaying | null> {
       if (response.ok) {
         cached = await response.json()
         cachedAt = now
+        clockOffset = cached?.server_time
+          ? cached.server_time * 1000 - Date.now()
+          : 0
       }
     }
     catch {
@@ -58,7 +64,7 @@ function isPlaying(): boolean {
 function hasEnded(data: NowPlaying): boolean {
   const start = new Date(data.started_at).getTime()
   return data.duration_sec > 0
-    && Date.now() > start + data.duration_sec * 1000 + ENDED_GRACE_MS
+    && Date.now() + clockOffset > start + data.duration_sec * 1000 + ENDED_GRACE_MS
 }
 
 // On the website without the stream: say so instead of "listening"
