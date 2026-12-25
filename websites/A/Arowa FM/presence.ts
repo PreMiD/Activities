@@ -76,7 +76,7 @@ presence.on('UpdateData', async () => {
     presenceData.largeImageUrl = link
   }
 
-  if (timestamps && !paused && start) {
+  if (timestamps && !paused && start && duration) {
     presenceData.startTimestamp = Number(start)
     presenceData.endTimestamp = Number(start) + Number(duration) * 1000
   }
