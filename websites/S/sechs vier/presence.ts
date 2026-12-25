@@ -40,7 +40,7 @@ async function getNowPlaying(): Promise<NowPlaying | null> {
         cached = await response.json()
         cachedAt = now
         clockOffset = cached?.server_time
-          ? cached.server_time * 1000 - Date.now()
+          ? cached.server_time * 1000 - (now + Date.now()) / 2
           : 0
       }
     }
