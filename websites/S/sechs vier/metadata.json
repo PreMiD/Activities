@@ -13,8 +13,8 @@
   "url": "sechs-vier.de",
   "regExp": "^https?[:][/][/](www[.])?sechs-vier[.]de[/]",
   "version": "1.0.0",
-  "logo": "https://sechs-vier.de/img/logo-512.png",
-  "thumbnail": "https://sechs-vier.de/img/logo-512.png",
+  "logo": "https://sechs-vier.de/img/signet-512.png",
+  "thumbnail": "https://sechs-vier.de/img/signet-512.png",
   "color": "#E53935",
   "category": "music",
   "tags": [

@@ -5,7 +5,7 @@ const presence = new Presence({
 })
 
 enum Images {
-  Logo = 'https://sechs-vier.de/img/logo-512.png',
+  Logo = 'https://sechs-vier.de/img/signet-512.png',
 }
 
 interface NowPlaying {
