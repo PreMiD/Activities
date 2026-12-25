@@ -31,7 +31,7 @@ const PAGE_DETAILS: Record<string, string> = {
   '/merch': 'Checking the merch',
   '/vtc-partners': 'Viewing the VTC Partners',
   '/advertise': 'Reading about advertising',
-  '/feedback': 'Leaving Feedback'
+  '/feedback': 'Leaving Feedback',
 }
 
 let startTimestamp: number | undefined
