@@ -24,7 +24,7 @@ const PAGE_DETAILS: Record<string, string> = {
   '/listen': 'On the listen page',
   '/privacy': 'Reading the privacy policy',
   '/terms': 'Reading the terms of use',
-  '/refund': 'Reading the refund policy',
+  '/refunds': 'Reading the refund policy',
   '/request': 'Requesting a song',
   '/schedule': 'Viewing the schedule',
   '/team': 'Meeting the team',
