@@ -14,7 +14,7 @@
     "mope.io"
   ],
   "regExp": "^https?[:][/][/](www[.])?mope[.]io[/]",
-  "version": "1.0.1",
+  "version": "1.0.3",
   "logo": "https://cdn.rcd.gg/PreMiD/websites/M/mope.io/assets/logo.png",
   "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/M/mope.io/assets/thumbnail.webp",
   "color": "#FF0000",
