@@ -1,5 +1,5 @@
 {
-  "$schema": "https://schemas.premid.app/metadata/1.16",
+  "$schema": "https://schemas.premid.app/metadata/1.17",
   "apiVersion": 1,
   "author": {
     "name": "Kyrua",
@@ -12,6 +12,7 @@
     "fr": "Kyrua est un site de streaming d'animes en français : les animes de la saison en VOSTFR et en VF, gratuitement et sans abonnement."
   },
   "url": "kyrua.fr",
+  "regExp": "^https?[:][/][/](www[.])?kyrua[.]fr[/]",
   "version": "1.0.0",
   "logo": "https://kyrua.fr/images/icones/icone-512.png",
   "thumbnail": "https://kyrua.fr/images/banniere-equipe.jpg",

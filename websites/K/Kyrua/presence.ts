@@ -35,23 +35,21 @@ function lireDonnees(): DonneesKyrua {
 }
 
 const PAGES: Record<string, string> = {
-  'accueil': 'Sur l\'accueil',
-  'nouveautes': 'Regarde les nouveautés',
-  'tendances': 'Regarde les tendances',
-  'simulcasts': 'Regarde les simulcasts',
-  'explorer': 'Explore le catalogue',
-  'catalogue': 'Explore le catalogue',
-  'scans': 'Lit des scans',
-  'forum': 'Discute sur le forum',
-  'evenements': 'Regarde les événements',
-  'kyrulists': 'Parcourt les KyruLists',
-  'profil': 'Regarde un profil',
-  'equipe': 'Regarde l\'équipe Kyrua',
-  'avent': 'Ouvre le calendrier de l\'Avent',
-  'dashboard': 'Sur son espace',
-  'idees': 'Propose des idées',
-  'vip': 'Regarde l\'offre VIP',
-  'notifications': 'Lit ses notifications',
+  accueil: 'Sur l\'accueil',
+  nouveautes: 'Regarde les nouveautés',
+  tendances: 'Regarde les tendances',
+  simulcasts: 'Regarde les simulcasts',
+  explorer: 'Explore le catalogue',
+  catalogue: 'Explore le catalogue',
+  scans: 'Lit des scans',
+  evenements: 'Regarde les événements',
+  kyrulists: 'Parcourt les KyruLists',
+  profil: 'Regarde un profil',
+  equipe: 'Regarde l\'équipe Kyrua',
+  dashboard: 'Sur son espace',
+  idees: 'Propose des idées',
+  vip: 'Regarde l\'offre Premium',
+  notifications: 'Lit ses notifications',
 }
 
 presence.on('UpdateData', async () => {
@@ -62,6 +60,7 @@ presence.on('UpdateData', async () => {
   ])
   const d = lireDonnees()
   const presenceData: PresenceData = {
+    type: ActivityType.Watching,
     largeImageKey: LOGO,
     startTimestamp: debut,
   }
@@ -69,11 +68,13 @@ presence.on('UpdateData', async () => {
   if (d.page === 'episode' && !confidentiel) {
     const video = document.querySelector<HTMLVideoElement>('#video')
     const version = (document.querySelector<HTMLElement>('#lecteur')?.dataset.version ?? '').toUpperCase()
-    presenceData.type = ActivityType.Watching
     presenceData.details = d.anime
+    const suite = version
+      ? ` · ${version}`
+      : ''
     presenceData.state = d.film
-      ? `${d.titre ?? 'Film'}${version ? ` · ${version}` : ''}`
-      : `${d.saison ?? ''} · Épisode ${d.numero ?? ''}${version ? ` · ${version}` : ''}`
+      ? `${d.titre ?? 'Film'}${suite}`
+      : `${d.saison ?? ''} · Épisode ${d.numero ?? ''}${suite}`
     if (montrerAffiche && d.image)
       presenceData.largeImageKey = d.image
     presenceData.largeImageText = d.titre ?? d.anime
@@ -90,10 +91,13 @@ presence.on('UpdateData', async () => {
       }
     }
     if (montrerBoutons && d.lien) {
-      presenceData.buttons = [
-        { label: 'Regarder l\'épisode', url: d.lien },
-        ...(d.lienAnime ? [{ label: 'Voir l\'anime', url: d.lienAnime }] : []),
-      ]
+      const boutonEpisode: ButtonData = { label: 'Regarder l\'épisode', url: d.lien }
+      presenceData.buttons = d.lienAnime
+        ? [
+            boutonEpisode,
+            { label: 'Voir l\'anime', url: d.lienAnime },
+          ]
+        : [boutonEpisode]
     }
   }
   else if (d.page === 'anime' && !confidentiel) {
@@ -101,8 +105,11 @@ presence.on('UpdateData', async () => {
     presenceData.state = d.anime
     if (montrerAffiche && d.image)
       presenceData.largeImageKey = d.image
-    if (montrerBoutons && d.lien)
-      presenceData.buttons = [{ label: 'Voir l\'anime', url: d.lien }]
+    if (montrerBoutons && d.lien) {
+      presenceData.buttons = [
+        { label: 'Voir l\'anime', url: d.lien },
+      ]
+    }
   }
   else if (confidentiel) {
     presenceData.details = 'Sur Kyrua'
