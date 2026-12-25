@@ -52,10 +52,19 @@ function isPlaying(): boolean {
   return document.querySelector('[data-sv="toggle"].is-playing') !== null
 }
 
+// On the website without the stream: say so instead of "listening"
+function showWebsite(): void {
+  presence.setActivity({
+    type: ActivityType.Watching,
+    largeImageKey: Images.Logo,
+    details: 'Auf der Website',
+    state: 'sechs-vier.de',
+  })
+}
+
 presence.on('UpdateData', async () => {
-  // Only show something while the listener actually hears the stream
   if (!isPlaying()) {
-    presence.clearActivity()
+    showWebsite()
     return
   }
 
@@ -67,7 +76,7 @@ presence.on('UpdateData', async () => {
 
   // Checked again after the request: the listener may have paused in the meantime
   if (!isPlaying()) {
-    presence.clearActivity()
+    showWebsite()
     return
   }
 
