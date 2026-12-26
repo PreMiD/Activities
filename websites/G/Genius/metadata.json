@@ -5,15 +5,19 @@
     "name": "Bas950",
     "id": "241278257335500811"
   },
+  "contributors": [
+    { "name": "Kubuś!", "id": "404217213873029120" }
+  ],
   "service": "Genius",
   "description": {
     "en": "Genius is the world’s biggest collection of song lyrics and musical knowledge.",
     "nl": "Genius is 's werelds grootste verzameling van songteksten en muzikale kennis.",
+    "pl": "Genius to największa na świecie biblioteka tekstów piosenek oraz wiedzy o muzyce.",
     "vi": "Genius là bộ sưu tập lời bài hát và kiến thức âm nhạc lớn nhất thế giới."
   },
   "url": "genius.com",
   "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*genius[.]com[/]",
-  "version": "2.1.3",
+  "version": "2.2.0",
   "logo": "https://cdn.rcd.gg/PreMiD/websites/G/Genius/assets/logo.png",
   "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/G/Genius/assets/thumbnail.png",
   "color": "#FFFF64",
