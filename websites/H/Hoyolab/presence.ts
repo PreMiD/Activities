@@ -14,6 +14,8 @@ async function getStrings() {
       searchingFor: 'general.searchFor',
       viewProfileButton: 'general.buttonViewProfile',
       readArticleButton: 'general.buttonReadArticle',
+      viewWikiButton: 'general.buttonViewWiki',
+      browse: 'general.browsing',
     },
 
   )
@@ -69,7 +71,7 @@ presence.on('UpdateData', async () => {
     100003: 'Social Hub',
 
     // HoYoLAB
-    43: 'Offical posts',
+    43: 'Official posts',
     44: 'the LAB',
   }
   const accountCenterState: Record<string, string> = {
@@ -86,14 +88,53 @@ presence.on('UpdateData', async () => {
     events: 'Events',
   }
   const presenceData: PresenceData = {
-    largeImageKey: 'https://i.imgur.com/9mODdm4.png',
+    largeImageKey: 'https://cdn.rcd.gg/PreMiD/websites/H/Hoyolab/assets/logo.png',
     startTimestamp: browsingTimestamp,
   }
-  const { location } = document
-  const pathList = location.pathname.split('/')
 
-  pathList.shift()
+  const { hostname } = document.location
+  const pathList = location.pathname.split('/').filter(Boolean)
 
+// HoYoWiki
+if (hostname === 'wiki.hoyolab.com') {
+  const wikiPath = document.querySelector<HTMLElement>('nav.bread-crumb > div:nth-child(2) > span')?.textContent?.trim()
+  const wikiGame = document.querySelector('span.c-selector-btn-name')?.textContent?.trim()
+  switch (pathList[2]) {
+    case 'home': {
+      presenceData.details = 'Browsing HoYoWiki'
+      presenceData.state = wikiGame
+      break
+    }
+    case 'aggregate': {
+      presenceData.details = `${wikiPath} | HoYoWiki`
+      presenceData.state = wikiGame
+      break
+    }
+    case 'entry': {
+      const wikiUrl = document.querySelector<HTMLMetaElement>('meta[property="og:url"]')?.content
+      presenceData.details = `${wikiPath} | HoYoWiki`
+      presenceData.state = document.querySelector<HTMLElement>('nav.bread-crumb > div:nth-child(3) > span')?.textContent?.trim()
+      presenceData.largeImageKey = document.querySelector<HTMLMetaElement>('meta[property="og:image"]')?.content
+      presenceData.smallImageKey = document.querySelector<HTMLImageElement>('.detail-header-cover-name-elementals-wrapper img, .detail-header-cover-name-elemental-wrapper img')?.currentSrc
+      presenceData.buttons = [
+        {
+          label: strings.viewWikiButton,
+          url: `${wikiUrl}`,
+        },
+      ]
+      break
+    }
+  }
+
+  if (presenceData.details) {
+    presence.setActivity(presenceData)
+  }
+  else {
+    presence.clearActivity()
+  }
+}
+
+// HoYoLAB
   switch (pathList[0]) {
     case 'home': {
       if (!pathList[1]) {
@@ -165,5 +206,5 @@ presence.on('UpdateData', async () => {
     }
   }
 
-  presence.setActivity(presenceData)
+    presence.setActivity(presenceData)
 })
