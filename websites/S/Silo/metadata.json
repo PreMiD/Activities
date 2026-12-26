@@ -1,0 +1,77 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "name": "Kaivon Kaelen",
+    "id": "1581696496112500958"
+  },
+  "service": "Silo",
+  "description": {
+    "en": "Silo is a self-hosted media server for movies, series, audiobooks and ebooks. Watch your own library on any screen.",
+    "fr": "Silo est un serveur média auto-hébergé pour les films, les séries, les livres audio et les ebooks. Regardez votre bibliothèque sur n'importe quel écran."
+  },
+  "url": "siloserver.org",
+  "regExp": "^https?[:][/][/](siloserver[.]org|.*[/](watch|movies|series|requests|calendar|collections|item)([/]|$))",
+  "version": "1.0.0",
+  "logo": "https://i.imgur.com/ENJg90Q.png",
+  "thumbnail": "https://i.imgur.com/LAMUfFY.png",
+  "color": "#6366f1",
+  "category": "videos",
+  "tags": [
+    "video",
+    "movie",
+    "tv",
+    "series",
+    "media",
+    "self-hosted"
+  ],
+  "settings": [
+    {
+      "id": "lang",
+      "multiLanguage": true
+    },
+    {
+      "id": "privacy",
+      "title": "Privacy Mode",
+      "icon": "fad fa-user-secret",
+      "value": false
+    },
+    {
+      "id": "showBrowsingStatus",
+      "title": "Show Browsing Status",
+      "icon": "fad fa-book-reader",
+      "value": true
+    },
+    {
+      "id": "showCover",
+      "title": "Show Cover Art",
+      "icon": "fas fa-images",
+      "value": true,
+      "if": {
+        "privacy": false
+      }
+    },
+    {
+      "id": "showSmallImages",
+      "title": "Show Small Images",
+      "icon": "fad fa-pause",
+      "value": true
+    },
+    {
+      "id": "showMediaTimestamps",
+      "title": "Show Media Timestamps",
+      "icon": "fad fa-play",
+      "value": true,
+      "if": {
+        "privacy": false
+      }
+    },
+    {
+      "id": "showTimestamps",
+      "title": "Show Elapsed Time",
+      "icon": "fad fa-stopwatch",
+      "value": true
+    }
+  ],
+  "allowURLOverrides": true
+}
