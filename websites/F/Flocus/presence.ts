@@ -14,8 +14,9 @@ const sessionLabels = new Map([
 // Replace with the uploaded Imgur URL before submitting the Activity.
 const logo = 'https://media.beehiiv.com/cdn-cgi/image/width=512,height=512,format=png,fit=scale-down,onerror=redirect/uploads/publication/logo/3626c338-dadd-485c-bf7f-b20947069021/Flocus_Avatar_Gradient_MASTER.jpg'
 
-const browsingTimestamp = Math.floor(Date.now() / 1000)
+let browsingTimestamp = Math.floor(Date.now() / 1000)
 
+let wasOnFocusPage = false
 let previousSession = ''
 let previousRemaining = -1
 let timerEnd = 0
@@ -35,6 +36,10 @@ presence.on('UpdateData', async () => {
 
   const path = document.location.pathname.replace(/\/$/, '') || '/'
   const isFocus = document.location.hostname === 'app.flocus.com' && path === '/focus'
+  if (wasOnFocusPage && !isFocus)
+    browsingTimestamp = Math.floor(Date.now() / 1000)
+  wasOnFocusPage = isFocus
+
   const timer = isFocus
     ? document.querySelector('#pomodoro-container')
     : null
