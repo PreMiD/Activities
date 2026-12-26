@@ -10,9 +10,12 @@
     "en": "Watch dubbed and subtitled anime in Full HD, with release alerts, watch parties and a community, free on AnimesFHD.",
     "pt": "Assista animes dublados e legendados em Full HD, com avisos de lançamento, salas para assistir junto e comunidade, grátis no AnimesFHD."
   },
-  "url": "animesfhd.net",
-  "regExp": "^https?[:][/][/](www[.])?animesfhd[.]net[/]",
-  "version": "1.0.3",
+  "url": [
+    "animesfhd.org",
+    "animesfhd.net"
+  ],
+  "regExp": "^https?[:][/][/](www[.])?animesfhd[.](org|net)[/]",
+  "version": "1.0.4",
   "logo": "https://cdn.rcd.gg/PreMiD/websites/A/AnimesFHD/assets/logo.png",
   "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/A/AnimesFHD/assets/thumbnail.png",
   "color": "#a855f7",
