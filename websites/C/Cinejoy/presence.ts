@@ -1,37 +1,56 @@
-import { Assets, getTimestampsFromMedia } from 'premid'
+import { ActivityType, Assets } from 'premid'
 
 const presence = new Presence({
   clientId: '1534742028368347156',
 })
 
 const TMDB_KEY = '8476a7ab80ad76f0936744df0430e67c'
-const TMDB_IMG = 'https://image.tmdb.org/t/p/w500'
+const TMDB_API = 'https://api.themoviedb.org/3'
+const TMDB_IMAGE = 'https://image.tmdb.org/t/p/w500'
+const LOGO = 'https://cdn.rcd.gg/PreMiD/websites/C/Cinejoy/assets/logo.png'
+const browsingTimestamp = Math.floor(Date.now() / 1000)
+const strings = presence.getStrings({
+  play: 'general.playing',
+  pause: 'general.paused',
+})
 
-enum ActivityAssets {
-  Logo = 'https://cdn.rcd.gg/PreMiD/websites/C/Cinejoy/assets/logo.png',
+interface Playback {
+  currentTime: number
+  duration: number
+  paused: boolean
 }
 
-function parseMediaPath() {
-  const path = document.location.pathname
-  const parts = path.split('/').filter(Boolean)
+interface Media {
+  type: 'movie' | 'tv'
+  id: string
+  season?: string
+  episode?: string
+}
 
-  const type = parts.find(p => p === 'tv' || p === 'movie')
-  if (!type)
-    return null
+interface MediaInfo {
+  title: string
+  subtitle: string
+  poster: string
+}
 
-  const typeIndex = parts.indexOf(type)
-  const idPart = parts[typeIndex + 1]
-  const idMatch = idPart?.match(/^\d+/)
-  const tmdbId = idMatch?.[0]
-  if (!tmdbId)
-    return null
+let cached: { key: string, info: Promise<MediaInfo> } | undefined
 
-  const seasonPart = parts[typeIndex + 2]
-  const episodePart = parts[typeIndex + 3]
-  const season = seasonPart?.match(/\d+/)?.[0]
-  const episode = episodePart?.match(/\d+/)?.[0]
+function parseMedia(pathname: string): Media | undefined {
+  const parts = pathname.split('/').filter(Boolean)
+  const index = parts.findIndex(part => part === 'movie' || part === 'tv')
+  const id = parts[index + 1]?.match(/^\d+/)?.[0]
 
-  return { type, tmdbId, season, episode }
+  if (index === -1 || !id)
+    return undefined
+
+  return {
+    type: parts[index] === 'tv'
+      ? 'tv'
+      : 'movie',
+    id,
+    season: parts[index + 2]?.match(/\d+/)?.[0],
+    episode: parts[index + 3]?.match(/\d+/)?.[0],
+  }
 }
 
 function getStaticPageInfo(): { details: string, state?: string } {
@@ -60,68 +79,120 @@ function getStaticPageInfo(): { details: string, state?: string } {
   }
 }
 
-let cache: { key: string, details: any } | null = null
+async function fetchTmdb<T>(path: string): Promise<T> {
+  const response = await fetch(`${TMDB_API}/${path}?api_key=${TMDB_KEY}&language=en-US`)
+  if (!response.ok)
+    throw new Error(`TMDB request failed: ${response.status}`)
+  return response.json()
+}
 
-async function getTmdbDetails(type: string, tmdbId: string) {
-  const key = `${type}-${tmdbId}`
-  if (cache?.key === key)
-    return cache.details
+async function loadInfo({ type, id, season, episode }: Media): Promise<MediaInfo> {
+  const data = await fetchTmdb<{
+    title?: string
+    name?: string
+    poster_path?: string | null
+    release_date?: string
+  }>(`${type}/${id}`)
 
-  const res = await fetch(
-    `https://api.themoviedb.org/3/${type}/${tmdbId}?api_key=${TMDB_KEY}&language=en-US`,
-  )
-  const data = await res.json()
-  cache = { key, details: data }
-  return data
+  let subtitle = [
+    data.title,
+    data.release_date?.slice(0, 4),
+  ].filter(Boolean).join(' · ')
+
+  if (type === 'tv') {
+    subtitle = 'TV series'
+
+    if (season && episode) {
+      subtitle = `Season ${season}, Episode ${episode}`
+      // The episode name is a bonus, so its failure keeps the numbers
+      const details = await fetchTmdb<{ name?: string }>(`tv/${id}/season/${season}/episode/${episode}`).catch(() => undefined)
+      if (details?.name)
+        subtitle = `S${season} E${episode} · ${details.name}`
+    }
+  }
+
+  return {
+    title: data.title ?? data.name ?? 'Cinejoy',
+    subtitle,
+    poster: data.poster_path
+      ? `${TMDB_IMAGE}${data.poster_path}`
+      : LOGO,
+  }
+}
+
+function getInfo(media: Media): Promise<MediaInfo> {
+  const key = [
+    media.type,
+    media.id,
+    media.season,
+    media.episode,
+  ].join('-')
+
+  if (cached?.key !== key) {
+    cached = {
+      key,
+      info: loadInfo(media),
+    }
+    // Forget failures so the next update retries
+    cached.info.catch(() => (cached = undefined))
+  }
+
+  return cached.info
+}
+
+function getPlayback(): Playback | undefined {
+  const video = document.querySelector('video')
+  return video && video.readyState > 0
+    ? video
+    : undefined
 }
 
 presence.on('UpdateData', async () => {
   const presenceData: PresenceData = {
-    largeImageKey: ActivityAssets.Logo,
+    type: ActivityType.Watching,
+    largeImageKey: LOGO,
     details: 'Browsing Cinejoy',
+    startTimestamp: browsingTimestamp,
+  }
+  const media = parseMedia(document.location.pathname)
+
+  if (!media) {
+    const page = getStaticPageInfo()
+    presenceData.details = page.details
+    if (page.state)
+      presenceData.state = page.state
+    return presence.setActivity(presenceData)
   }
 
-  const parsedMedia = parseMediaPath()
-  const video = document.querySelector('video')
+  const info = await getInfo(media).catch(() => undefined)
 
-  if (parsedMedia) {
-    try {
-      const data = await getTmdbDetails(parsedMedia.type, parsedMedia.tmdbId)
-      const title = data.title ?? data.name ?? 'Unknown'
-      const posterPath = data.poster_path
+  if (!info)
+    return presence.setActivity(presenceData)
 
-      presenceData.details = title
+  // "name" is the header, so this reads "Watching <title>"
+  presenceData.name = info.title
+  presenceData.details = info.subtitle
+  presenceData.largeImageKey = info.poster
+  presenceData.largeImageText = info.title
+  delete presenceData.startTimestamp
 
-      if (parsedMedia.type === 'tv' && parsedMedia.season && parsedMedia.episode) {
-        presenceData.state = `S${parsedMedia.season}:E${parsedMedia.episode}`
-      }
-      else if (parsedMedia.type === 'movie' && data.release_date) {
-        presenceData.state = data.release_date.split('-')[0]
-      }
+  const playback = getPlayback()
 
-      if (posterPath) {
-        presenceData.largeImageKey = `${TMDB_IMG}${posterPath}`
-      }
-    }
-    catch {
-      presenceData.details = 'Watching Cinejoy'
-    }
+  if (playback?.paused) {
+    const { pause } = await strings
+    presenceData.state = pause
+    presenceData.smallImageKey = Assets.Pause
+    presenceData.smallImageText = pause
   }
-  else {
-    const pageInfo = getStaticPageInfo()
-    presenceData.details = pageInfo.details
-    if (pageInfo.state) {
-      presenceData.state = pageInfo.state
-    }
-  }
+  else if (playback) {
+    const start = Math.floor(Date.now() / 1000 - playback.currentTime)
+    presenceData.startTimestamp = start
+    presenceData.smallImageKey = Assets.Play
+    presenceData.smallImageText = (await strings).play
 
-  if (video && video.readyState > 0) {
-    presenceData.smallImageKey = video.paused ? Assets.Pause : Assets.Play
-    presenceData.smallImageText = video.paused ? 'Paused' : 'Playing'
-
-    if (!video.paused && Number.isFinite(video.duration)) {
-      [presenceData.startTimestamp, presenceData.endTimestamp] = getTimestampsFromMedia(video)
-    }
+    // An end time makes Discord draw a progress bar
+    if (await presence.getSetting<boolean>('progressBar') && Number.isFinite(playback.duration))
+      presenceData.endTimestamp = start + Math.floor(playback.duration)
   }
 
   presence.setActivity(presenceData)
