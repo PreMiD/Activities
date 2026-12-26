@@ -1,0 +1,56 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "id": "850028897118584843",
+    "name": "kieranl29"
+  },
+  "service": "OpenTrainTimes",
+  "altnames": [
+    "OTT",
+    "Open Train Times"
+  ],
+  "description": {
+    "en": "OpenTrainTimes shows live track diagrams of Great Britain's railway, with trains moving in real time, plus timetables for every station and train, using Network Rail data. This is an unofficial activity, not made by or affiliated with OpenTrainTimes Ltd. It was built by Kieranl29 Productions (kl29.co.uk), a regular user of the site."
+  },
+  "url": [
+    "www.opentraintimes.com",
+    "blog.opentraintimes.com"
+  ],
+  "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*opentraintimes[.]com[/]",
+  "version": "1.0.0",
+  "logo": "https://raw.githubusercontent.com/DJKieranl29/Presences/premid-assets/ott/logo.png",
+  "thumbnail": "https://raw.githubusercontent.com/DJKieranl29/Presences/premid-assets/ott/thumbnail.png",
+  "color": "#BE0000",
+  "category": "other",
+  "tags": [
+    "trains",
+    "railway",
+    "transport",
+    "maps",
+    "uk"
+  ],
+  "settings": [
+    {
+      "id": "showPage",
+      "title": "Show Page",
+      "icon": "fas fa-file-alt",
+      "value": true
+    },
+    {
+      "id": "showTrainCount",
+      "title": "Show Trains on Map",
+      "icon": "fas fa-train",
+      "value": true,
+      "if": {
+        "showPage": true
+      }
+    },
+    {
+      "id": "showButtons",
+      "title": "Show Buttons",
+      "icon": "fas fa-link",
+      "value": true
+    }
+  ]
+}
