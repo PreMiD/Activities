@@ -32,7 +32,7 @@ The general rules of activity development are as follows:
     - For 12+ month old domains: **45,000 unique visitors/day**.
   - The website can't be on a cheap domain like `.xyz`, `.club` and so on.
   - The website itself must have a very good quality, design, etc.
-- Activities should use [common details](https://github.com/PreMiD/Localization/blob/17439510645afbc123aaf655e0fa02f8a947fe72/src/Presence/general.json) (strings starting with "general."). You can achieve this using `multiLanguage` with the provided strings. If your activity requires custom strings, then you shouldn't use `multiLanguage` until the activity gets 1000 users. You can find an example [here](https://docs.premid.app/dev/presence/class#getstringsobject).
+- Activities should use [common details](../websites/general.json) (strings starting with "general."). You can achieve this using `multiLanguage` with the provided strings. If your activity requires custom strings, then you shouldn't use `multiLanguage` until the activity gets 1000 users. You can find an example [here](https://docs.premid.app/v1/guide/localization).
 - Including the `presence.ts` file, `iframe.ts` file, and `metadata.json` file is mandatory so the result would be what is represented in the following schema:
 
 ```bash
@@ -50,7 +50,7 @@ activity
 └── iframe.ts
 ```
 
-## [**metadata.json**](https://docs.premid.app/dev/presence/metadata)
+## [**metadata.json**](https://docs.premid.app/v1/guide/metadata)
 
 > For the convenience of our activity developers, we have provided a schema which you can use to validate the integrity of your `metadata` file. This is entirely optional and is not required during the review process.
 
@@ -120,7 +120,7 @@ Each activity has a descriptor file called `metadata.json`, the metadata has a s
 }
 ```
 
-> If a field is listed as optional on the [documentation](https://docs.premid.app/dev/presence/metadata) or there is a `*` next to the key, and your activity uses the default value for it, do not include it in the `metadata` file. (for e.g., a activity without iframe support would not need the `iframe` field.)
+> If a field is listed as optional on the [documentation](https://docs.premid.app/v1/guide/metadata) or there is a `*` next to the key, and your activity uses the default value for it, do not include it in the `metadata` file. (for e.g., a activity without iframe support would not need the `iframe` field.)
 
 > All images in the `metadata` file must be hosted on `i.imgur.com`. Using content hosted on the website is **not** permitted as they can change the paths and files unwillingly.
 
@@ -130,7 +130,7 @@ A list of fields and their rules are listed below:
 
 - The schema _key_ **must** include a dollar sign at the beginning of it, this will signal your text editor that you want to validate your JSON file against a model. _As stated earlier, you do not need to include a schema, but if you include it you must take this into account._
 
-### **`*apiVersion`**
+### **`apiVersion`**
 
 - The Activity System version this activity was made for. This is **not** the same as the version field in the metadata. This field is **required** for all activities.
 
@@ -184,36 +184,32 @@ A list of fields and their rules are listed below:
 ### **`tags`**
 
 - **All** activities are required to have at least _one_ tag.
+- Tags must **not** contain the service name (e.g. no `youtube` tag for YouTube).
 - Tags must **not** include any spaces, slashes, single/double quotation marks, Unicode characters, and should always be lowercase.
 - Tags **should** preferably include alternate service names to make searching easier (for e.g., if an Amazon activity had included AWS support, it would have its tags like `amazon-web-services` and `aws`)
 
 ### **`category`**
 
-- The category **must** be one of the following listed on the [documentation](https://docs.premid.app/dev/presence/metadata#presence-categories).
+- The category **must** be one of the following listed on the [documentation](https://docs.premid.app/v1/guide/metadata#category).
 - The activity must use a category that matches the content of the website. (for e.g., don't use `anime` when the website isn't related to anime).
 
-### **`*regExp`** <br /> **`*iFrameRegExp`**
+### **`regExp`** <br /> **`*iFrameRegExp`**
 
-- Regular expressions **must** be valid. Please test your expressions with the tools listed on the [documentation](https://docs.premid.app/dev/presence/metadata#testing).
+- Regular expressions **must** be valid. Please test your expressions with the tools listed on the [documentation](https://docs.premid.app/v1/guide/metadata#regular-expressions).
 
 ### **`readLogs`**
 
 - Must be `boolean` value (e.g. `true` or `false`).
 - Enables logs for your activity.
 
-### **`warning`**
-
-- Enables warning icon for prompting user that this activity needs more steps than only adding activity.
-- Example of activity using this metadata variable is `VLC`.
-
 ### **`settings`**
 
 - If you decide to make a format string (for e.g., `%song% by %artist%`), you must have the variables surrounded by a percent sign on either side. Variables like `%var`, `var%`, or `%%var%%` and anything in between are **not** permitted for the sake of standardization.
 - The name of the settings must **not** be in all capital letters. For example, names such as `SHOW BROWSING STATUS` will **not** be permitted; however, names such as `Show Browsing Status` or `Show browsing status` are permitted.
 - If you are using the `multiLanguage` option it can have the following types:
-  - **True** type which will only enable strings from [`general.json`](https://github.com/PreMiD/Localization/blob/master/src/Presence/general.json) from the Localization repo or from the activity file (e.g. when the name of the activity is YouTube, the extension will get strings from `youtube.json` too.)
+  - **True** type which will only enable strings from [`general.json`](../websites/general.json) or from the activity file (e.g. when the name of the activity is YouTube, the extension will get strings from `youtube.json` too.)
 
-## [**presence.ts**](https://docs.premid.app/dev/presence/class)
+## [**presence.ts**](https://docs.premid.app/v1/guide/presence-class)
 
 > The code you write **must** be _well-written_ and **must** be _readable_ and all strings must be grammatically correct (grammar errors on websites can be ignored).
 
@@ -224,7 +220,7 @@ Here is a list of rules you must follow when writing your `presence.ts` file:
 - **Preferably** declare a new instance of the `Activity` class before any other variable to avoid rare issues that may occur.
 - **Always** use `document.location` to get current location information rather than `window.location` or `location`.
 - All assets **must** have a resolution of `512x512` pixels. You can upsize it using a tool like [waifu2x](http://waifu2x.udp.jp/).
-- **Never** use custom functions when [native variants are available](https://docs.premid.app/dev/presence#files-explained); this makes sure fixes on the extension level also apply to your activities. You're free to use whatever you need if you do not find them listed in the docs.
+- **Never** use custom functions when [native variants are available](https://docs.premid.app/v1/guide/presence-class); this makes sure fixes on the extension level also apply to your activities. You're free to use whatever you need if you do not find them listed in the docs.
 - It is **forbidden** to code activities for a site without adding support to its primary language (for e.g., a YouTube activity coded with support only for Portuguese and Japanese, but not English itself.)
 - The `smallImageKey` and `smallImageText` fields are intended to provide additional/secondary context (such as `playing/paused` for video sites, `browsing` for regular sites, and other cases) not to promote Discord profiles or anything unrelated to PreMiD.
 - When accessing cookies for stored data, please prefix the key with `PMD_`.
@@ -281,20 +277,19 @@ In this scenario, the following changes will occur:
 A few things you should know after opening a pull request:
 
 - It takes 2 reviewers to merge a pull request.
-- If a pull request is inactive for a period of 7 days, it will be promptly closed.
+- A pull request that is inactive for 14 days is marked as stale, and closed 7 days later.
 - All checks **must** be passed in order to merge.
 - ⚠️ You **must** provide new, unaltered screenshots (taken by you) showing a side-by-side comparison of your profile and the website to prove that your activity works. _You are allowed to stitch screenshots together for viewing pleasure_ This applies for both creation and modification.
 - ⚠️ You are also **required** to include screenshots of the activity settings in the extension if supplied. An example can be seen [here](https://imgur.com/a/OD3sj5R).
 
 ## `Checks`
 
-![Example of checks](https://i.imgur.com/vzz6axm.png)
+Four checks must pass before a pull request can be merged. See [Before you open a PR](../README.md#before-you-open-a-pr) to run them locally.
 
-Currently, a activity goes through 3 separate stages of checks. All of these checks help the reviewers determine whether your activity is suitable for deployment.
-
-- `DeepScan` is a bot that checks for code quality. If you ever receive errors for new issues, you are **required** to fix them. _Warning: DeepScan doesn't always give you errors. Please look at CodeFactor warnings instead._
-- `Compile and Lint` checks for code quality. If you ever receive errors for new issues, you are **required** to fix them.
-- `Activity Validator` will scan your `metadata.json` file for any errors (for e.g., missing fields, invalid value types, etc.). If you ever see any new issues, you are also **required** to fix those. Adding a schema field to your `metadata.json` file will allow your text editor (if supported) to show you these errors during development.
+- `Validate linting`: runs ESLint. Reproduce with `npx eslint "websites/<Letter>/<Name>"`.
+- `ESLint`: reports the problems ESLint found. Same command as above.
+- `Validate metadata and build`: validates and builds changed activities. Reproduce with `npx pmd build "Name" --validate`.
+- `pmd`: reports the problems that validation found. Same command as above.
 
 ## `Additional Rules`
 

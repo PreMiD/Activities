@@ -34,7 +34,7 @@ Before you start developing activities, you should have:
 - A code editor (VS Code, Sublime Text, etc.)
 - Git installed on your computer
 - A GitHub account
-- Node.js (version 20 or higher) and npm installed
+- Node.js (version 22.22 or higher) and npm installed
 
 ## Next Steps
 

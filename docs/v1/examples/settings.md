@@ -13,16 +13,18 @@ An activity with settings consists of two files:
 
 ```json
 {
+  "$schema": "https://schemas.premid.app/metadata/1.17",
   "apiVersion": 1,
   "author": {
     "name": "Your Name",
-    "id": "your_discord_id"
+    "id": "000000000000000000"
   },
   "service": "SettingsExample",
   "description": {
     "en": "SettingsExample is a website with customizable activity settings."
   },
   "url": "settingsexample.com",
+  "regExp": "([a-z0-9-]+[.])*settingsexample[.]com[/]",
   "version": "1.0.0",
   "logo": "https://settingsexample.com/logo.png",
   "thumbnail": "https://settingsexample.com/thumbnail.png",

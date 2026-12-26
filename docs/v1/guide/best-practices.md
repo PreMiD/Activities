@@ -472,9 +472,11 @@ Here's a complete example of an activity that follows best practices:
 
 ```json
 {
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
   "author": {
     "name": "Your Name",
-    "id": "your_discord_id"
+    "id": "000000000000000000"
   },
   "service": "Example",
   "description": {
@@ -483,12 +485,13 @@ Here's a complete example of an activity that follows best practices:
     "fr": "Example est un site web qui fait quelque chose de cool."
   },
   "url": "example.com",
+  "regExp": "([a-z0-9-]+[.])*example[.]com[/]",
   "version": "1.0.0",
   "logo": "https://i.imgur.com/XXXXXXX.png",
   "thumbnail": "https://i.imgur.com/YYYYYYY.png",
   "color": "#FF0000",
   "category": "other",
-  "tags": ["example", "best-practices"],
+  "tags": ["best-practices"],
   "settings": [
     {
       "id": "showButtons",

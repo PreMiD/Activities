@@ -2,29 +2,30 @@
 
 The `metadata.json` file is a crucial component of every PreMiD Activity. It contains essential information about your activity, including its name, description, author, and various configuration options.
 
-![Metadata in PreMiD Store](https://placehold.co/800x400?text=Metadata+in+PreMiD+Store)
-
 ## Basic Structure
 
 Here's the basic structure of a `metadata.json` file:
 
 ```json
 {
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
   "author": {
     "name": "Your Name",
-    "id": "your_discord_id"
+    "id": "000000000000000000"
   },
   "service": "Example",
   "description": {
     "en": "Example is a website that does something cool."
   },
   "url": "example.com",
+  "regExp": "([a-z0-9-]+[.])*example[.]com[/]",
   "version": "1.0.0",
   "logo": "https://example.com/logo.png",
   "thumbnail": "https://example.com/thumbnail.png",
   "color": "#FF0000",
   "category": "other",
-  "tags": ["example", "tag"]
+  "tags": ["demo", "tag"]
 }
 ```
 
@@ -42,22 +43,20 @@ Here's the basic structure of a `metadata.json` file:
 | `color`       | String          | `#HEX` value for the activity color                                                                |
 | `tags`        | Array           | Array with tags to help users find the activity                                                    |
 | `category`    | String          | Category the activity falls under                                                                  |
+| `apiVersion`  | Number          | The API version the activity uses (1 or 2)                                                         |
+| `regExp`      | String          | Regular expression string used to match URLs                                                       |
 
 ## Optional Fields
 
-| Field               | Type    | Description                                                                         |
-| ------------------- | ------- | ----------------------------------------------------------------------------------- |
-| `apiVersion`        | Number  | The API version to use (1 or 2). If not specified, defaults to 1                    |
-| `contributors`      | Array   | Array of contributors to the activity                                               |
-| `altnames`          | Array   | Alternative titles for the service                                                  |
-| `iframe`            | Boolean | Defines whether `iFrames` are used                                                  |
-| `regExp`            | String  | Regular expression string used to match URLs                                        |
-| `iFrameRegExp`      | String  | Regular expression selector for iframes to inject into                              |
-| `readLogs`          | Boolean | Defines whether `getLogs()` is used                                                 |
-| `button`            | Boolean | Whether to include a "add activity" button on the store (partnered activities only) |
-| `warning`           | Boolean | Whether to display a warning on the activity installation page                      |
-| `settings`          | Array   | Array of settings the user can change                                               |
-| `allowURLOverrides` | Boolean | Whether to allow users to override the URL of the activity                          |
+| Field               | Type    | Description                                                |
+| ------------------- | ------- | ---------------------------------------------------------- |
+| `contributors`      | Array   | Array of contributors to the activity                      |
+| `altnames`          | Array   | Alternative titles for the service                         |
+| `iframe`            | Boolean | Defines whether `iFrames` are used                         |
+| `iFrameRegExp`      | String  | Regular expression selector for iframes to inject into     |
+| `readLogs`          | Boolean | Defines whether `getLogs()` is used                        |
+| `settings`          | Array   | Array of settings the user can change                      |
+| `allowURLOverrides` | Boolean | Whether to allow users to override the URL of the activity |
 
 ## Detailed Field Explanations
 
@@ -69,7 +68,7 @@ The `author` field is required and contains information about the activity devel
 {
   "author": {
     "name": "Your Name",
-    "id": "your_discord_id"
+    "id": "000000000000000000"
   }
 }
 ```
@@ -81,7 +80,7 @@ The `contributors` field is optional and contains an array of contributors to th
   "contributors": [
     {
       "name": "Contributor Name",
-      "id": "contributor_discord_id"
+      "id": "000000000000000000"
     }
   ]
 }
@@ -306,6 +305,7 @@ Here's a complete example of a `metadata.json` file with all possible fields:
 
 ```json
 {
+  "$schema": "https://schemas.premid.app/metadata/1.17",
   "apiVersion": 1,
   "author": {
     "name": "John Doe",
@@ -330,7 +330,7 @@ Here's a complete example of a `metadata.json` file with all possible fields:
   "thumbnail": "https://example.com/thumbnail.png",
   "color": "#FF0000",
   "category": "other",
-  "tags": ["example", "sample", "demo"],
+  "tags": ["sample", "demo"],
   "settings": [
     {
       "id": "showButtons",
@@ -364,7 +364,7 @@ Here's a complete example of a `metadata.json` file with all possible fields:
 ## Best Practices
 
 1. **Be descriptive**: Provide clear and concise descriptions of your activity.
-2. **Use appropriate tags**: Choose tags that accurately represent your activity to help users find it.
+2. **Use appropriate tags**: Choose tags that accurately represent your activity to help users find it. Tags must not contain the service name.
 3. **Choose the right category**: Select the category that best fits your activity.
 4. **Provide high-quality images**: Use high-resolution images for the logo and thumbnail.
 5. **Follow semantic versioning**: Use the MAJOR.MINOR.PATCH format for versioning.

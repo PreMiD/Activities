@@ -14,16 +14,18 @@ An activity with iFrames consists of three files:
 
 ```json
 {
+  "$schema": "https://schemas.premid.app/metadata/1.17",
   "apiVersion": 1,
   "author": {
     "name": "Your Name",
-    "id": "your_discord_id"
+    "id": "000000000000000000"
   },
   "service": "iFrameExample",
   "description": {
     "en": "iFrameExample is a website that embeds videos from other platforms."
   },
   "url": "iframeexample.com",
+  "regExp": "([a-z0-9-]+[.])*iframeexample[.]com[/]",
   "version": "1.0.0",
   "logo": "https://i.imgur.com/XXXXXXX.png",
   "thumbnail": "https://i.imgur.com/YYYYYYY.png",

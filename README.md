@@ -18,7 +18,7 @@ This repository contains the source code of all Activities that are available in
 Want to create your own Activity or modify an existing one? Great! Follow these simple steps:
 
 1. **Set up your development environment**
-   - Install [Node.js](https://nodejs.org/) (version 20 or higher)
+   - Install [Node.js](https://nodejs.org/) (version 22.22 or higher)
    - Clone this repository: `git clone https://github.com/PreMiD/Activities.git`
    - Navigate to the project directory: `cd Activities`
    - Install dependencies: `npm install`
@@ -86,10 +86,19 @@ This development workflow allows you to see your changes in real-time without ha
 
 When your Activity is ready:
 
-1. Make sure it passes all validation checks
+1. Run the checks in [Before you open a PR](#before-you-open-a-pr)
 2. Create a Pull Request to this repository
 3. Wait for a review from our maintainers
 
+### Before you open a PR
+
+```bash
+npx pmd bump "Name"                  # only when you change an existing Activity
+npx pmd build "Name" --validate
+npx eslint "websites/<Letter>/<Name>"
+npx pmd test "Name"                  # optional, if the Activity has tests
+```
+
 ## Committing
 
-This repository strictly enforces the use of commitlint. For more information read the [Commit Convention guide](./.github/COMMIT_CONVENTION.md)
+Please follow the [Commit Convention guide](./.github/COMMIT_CONVENTION.md).

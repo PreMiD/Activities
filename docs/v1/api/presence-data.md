@@ -142,11 +142,7 @@ The important part is the pattern: any word, followed by a space, followed by a 
 
 This special formatting only works when the activity type is set to `ActivityType.Watching`.
 
-Here's how it looks in Discord:
-
-![Season and Episode Indicator in Discord](https://placehold.co/800x400?text=Season+and+Episode+Indicator+Example)
-
-_Note: This image shows how Discord displays the special season and episode indicator (S1E2) when using the correct formatting pattern._
+_Note: Discord displays the special season and episode indicator (S1E2) when using the correct formatting pattern._
 
 ### Presence with Buttons
 

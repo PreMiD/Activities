@@ -6,27 +6,28 @@ Settings allow users to customize how your activity appears in their Discord sta
 
 Settings are defined in the `metadata.json` file using the `settings` array. Each setting is an object with properties that define how the setting appears and behaves.
 
-![Settings in Extension UI](https://placehold.co/800x400?text=Settings+in+Extension+UI)
-
 Here's an example of a `metadata.json` file with settings:
 
 ```json
 {
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
   "author": {
     "name": "Your Name",
-    "id": "your_discord_id"
+    "id": "000000000000000000"
   },
   "service": "Example",
   "description": {
     "en": "Example is a website that does something cool."
   },
   "url": "example.com",
+  "regExp": "([a-z0-9-]+[.])*example[.]com[/]",
   "version": "1.0.0",
   "logo": "https://example.com/logo.png",
   "thumbnail": "https://example.com/thumbnail.png",
   "color": "#FF0000",
   "category": "other",
-  "tags": ["example", "tag"],
+  "tags": ["demo", "tag"],
   "settings": [
     {
       "id": "showButtons",
@@ -57,8 +58,6 @@ Here's an example of a `metadata.json` file with settings:
 
 Boolean settings are simple on/off toggles. They are defined with a `value` property set to `true` or `false`.
 
-![Boolean Settings Example](https://placehold.co/800x400?text=Boolean+Settings+Example)
-
 ```json
 {
   "id": "showButtons",
@@ -71,8 +70,6 @@ Boolean settings are simple on/off toggles. They are defined with a `value` prop
 ### Dropdown Settings
 
 Dropdown settings allow users to select from a list of options. They are defined with a `value` property set to the index of the default option and a `values` array containing the options.
-
-![Dropdown Settings Example](https://placehold.co/800x400?text=Dropdown+Settings+Example)
 
 ```json
 {
@@ -88,8 +85,6 @@ Dropdown settings allow users to select from a list of options. They are defined
 
 String settings allow users to enter custom text. They are defined with a `value` property set to the default text and an optional `placeholder` property.
 
-![String Settings Example](https://placehold.co/800x400?text=String+Settings+Example)
-
 ```json
 {
   "id": "customText",
@@ -103,8 +98,6 @@ String settings allow users to enter custom text. They are defined with a `value
 ## Conditional Settings
 
 You can make settings appear only when certain conditions are met using the `if` property. The `if` property is an object where the keys are the IDs of other settings and the values are the required values for those settings.
-
-![Conditional Settings Example](https://placehold.co/800x400?text=Conditional+Settings+Example)
 
 ```json
 {
@@ -124,8 +117,6 @@ In this example, the "Button Text" setting will only appear if the "Show Buttons
 
 The language setting is a special case that allows users to select which language to display in the activity. This is a unique setting that can only be used once in your activity and must have the ID `lang`.
 
-![Language Setting Example](https://placehold.co/800x400?text=Language+Setting+Example)
-
 ```json
 {
   "id": "lang",
@@ -140,8 +131,6 @@ You cannot use `multiLanguage: true` with any other setting ID besides `lang`.
 ## Using Settings in Your Code
 
 To use settings in your code, you need to get their values using the `getSetting` method of the `Presence` class.
-
-![Settings in Activity Code](https://placehold.co/800x400?text=Settings+in+Activity+Code)
 
 ```typescript
 const presence = new Presence({
@@ -211,8 +200,6 @@ presence.on('UpdateData', async () => {
 
 You can dynamically show and hide settings based on the current state of the page using the `showSetting` and `hideSetting` methods.
 
-![Dynamic Settings Example](https://placehold.co/800x400?text=Dynamic+Settings+Example)
-
 ```typescript
 // Show the timestamp setting
 presence.showSetting('showTimestamp')
@@ -243,21 +230,24 @@ Here's a complete example of a `metadata.json` file with settings and a `presenc
 
 ```json
 {
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
   "author": {
     "name": "Your Name",
-    "id": "your_discord_id"
+    "id": "000000000000000000"
   },
   "service": "Example",
   "description": {
     "en": "Example is a website that does something cool."
   },
   "url": "example.com",
+  "regExp": "([a-z0-9-]+[.])*example[.]com[/]",
   "version": "1.0.0",
   "logo": "https://example.com/logo.png",
   "thumbnail": "https://example.com/thumbnail.png",
   "color": "#FF0000",
   "category": "other",
-  "tags": ["example", "tag"],
+  "tags": ["demo", "tag"],
   "settings": [
     {
       "id": "showButtons",
