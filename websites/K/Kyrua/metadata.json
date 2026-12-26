@@ -1,0 +1,43 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "name": "Kyrua",
+    "id": "1537179782658392214"
+  },
+  "service": "Kyrua",
+  "altnames": ["Kyrua Anime"],
+  "description": {
+    "en": "Kyrua is a French anime streaming site: this season's anime in VOSTFR and VF, free and without a subscription.",
+    "fr": "Kyrua est un site de streaming d'animes en français : les animes de la saison en VOSTFR et en VF, gratuitement et sans abonnement."
+  },
+  "url": "kyrua.fr",
+  "regExp": "^https?[:][/][/](www[.])?kyrua[.]fr[/]",
+  "version": "1.0.0",
+  "logo": "https://kyrua.fr/images/icones/icone-512.png",
+  "thumbnail": "https://kyrua.fr/images/banniere-equipe.jpg",
+  "color": "#3DFF6E",
+  "category": "anime",
+  "tags": ["anime", "streaming", "vostfr", "vf", "french", "video"],
+  "settings": [
+    {
+      "id": "confidentiel",
+      "title": "Mode discret",
+      "icon": "fad fa-user-secret",
+      "value": false,
+      "description": "Affiche seulement « Sur Kyrua », sans le nom de l'anime"
+    },
+    {
+      "id": "affiche",
+      "title": "Afficher l'affiche de l'anime",
+      "icon": "fad fa-image",
+      "value": true
+    },
+    {
+      "id": "boutons",
+      "title": "Afficher les boutons",
+      "icon": "fad fa-link",
+      "value": true
+    }
+  ]
+}
