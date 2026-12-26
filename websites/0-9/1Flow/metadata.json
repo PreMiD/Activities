@@ -1,0 +1,34 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "name": "_SierraEcho_",
+    "id": "1553825481399214141"
+  },
+  "service": "1Flow",
+  "description": {
+    "en": "1Flow lets you watch movies, TV shows, live TV, and sports online for free, play browser games, and search torrents."
+  },
+  "url": [
+    "1flow.st",
+    "www.1flow.st"
+  ],
+  "regExp": "^https?[:][/][/](www[.])?1flow[.]st[/]",
+  "version": "1.0.0",
+  "logo": "https://files.catbox.moe/c5gind.png",
+  "thumbnail": "https://files.catbox.moe/no7uw5.png",
+  "color": "#ff3131",
+  "category": "videos",
+  "tags": [
+    "movies",
+    "tv",
+    "streaming",
+    "live-tv",
+    "sports",
+    "games",
+    "torrents",
+    "video"
+  ],
+  "iframe": true,
+  "iFrameRegExp": "^https?[:][/][/]([^/]+[.])?(vidy[.]st|viduki[.]net|vidfast[.][a-z]+|vidlink[.]pro|vidrock[.]to|vidzee[.]wtf|xpass[.]top|streamer[.]st)[/]"
+}
