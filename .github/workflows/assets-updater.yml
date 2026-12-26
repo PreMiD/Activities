@@ -1,5 +1,14 @@
 name: Assets Updater
 
+# GITHUB_TOKEN only needs to read, writes go through the app token
+permissions:
+  contents: read
+
+# Queue every run, so each one sees the bot commit of the one before
+concurrency:
+  group: assets-updater
+  queue: max
+
 on:
   push:
     branches:
@@ -13,18 +22,22 @@ jobs:
     if: github.repository_owner == 'PreMiD'
     name: Update assets
     runs-on: ubuntu-latest
+    timeout-minutes: 180
 
     steps:
       - uses: actions/create-github-app-token@v3
         id: generate-token
         with:
-          app-id: ${{ secrets.APP_ID }}
+          client-id: ${{ secrets.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-statuses: write
 
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          ref: main
           token: ${{ steps.generate-token.outputs.token }}
 
       - name: Use Node.js

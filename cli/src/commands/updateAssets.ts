@@ -1,4 +1,4 @@
-import { execSync } from 'node:child_process'
+import { execFileSync, execSync } from 'node:child_process'
 import process from 'node:process'
 import * as core from '@actions/core'
 import * as github from '@actions/github'
@@ -68,30 +68,45 @@ export async function updateAssets() {
       context: NAME,
     })
 
-    let valid = true
+    //* A failing activity is skipped, the run still fails after the others are pushed
+    let failed = false
+    const valid: typeof changed = []
     for (const [index, activity] of changed.entries()) {
       const assetsManager = new AssetsManager(activity.folder, activity.metadata, activity.versionized)
 
       const assets = await assetsManager.getAssets()
+      let isValid = true
       for (const asset of assets) {
+        //* Only validate what is about to be uploaded, re-downloading CDN assets can outlive the app token
+        if (asset.url.startsWith('https://cdn.rcd.gg/'))
+          continue
+
         if (!(await assetsManager.validateImage({ asset, kill: false }))) {
-          valid = false
+          isValid = false
         }
       }
+
+      if (isValid)
+        valid.push(activity)
+      else
+        failed = true
 
       core.info(`Validated ${assets.length} assets for ${activity.metadata.service} (${index + 1}/${changed.length})`)
     }
 
-    if (!valid) {
+    const finish = async (count: number) => {
       await octokit.rest.repos.createCommitStatus({
         ...context.repo,
         sha,
-        state: 'failure',
-        description: MESSAGES.someInvalidAssets,
+        state: failed ? 'failure' : 'success',
+        description: failed
+          ? MESSAGES.someFailedAssets
+          : MESSAGES.assetsUpdatedCount(count),
         context: NAME,
       })
 
-      return exit(MESSAGES.someInvalidAssets)
+      if (failed)
+        exit(MESSAGES.someFailedAssets)
     }
 
     core.info('Assets validated, updating assets...')
@@ -102,20 +117,32 @@ export async function updateAssets() {
     for (const [index, activity] of deleted.entries()) {
       const assetsManager = new AssetsManager(activity.folder, activity.metadata, activity.versionized)
 
-      const deletedCount = await assetsManager.deleteCdnAssets()
-      count += deletedCount
+      try {
+        const deletedCount = await assetsManager.deleteCdnAssets()
+        count += deletedCount
 
-      core.info(`Deleted ${deletedCount} assets for ${activity.metadata.service} (${index + 1}/${deleted.length})`)
+        core.info(`Deleted ${deletedCount} assets for ${activity.metadata.service} (${index + 1}/${deleted.length})`)
+      }
+      catch (error) {
+        failed = true
+        core.error(`Error deleting assets for ${activity.metadata.service}: ${error}`)
+      }
     }
 
     //* Update assets for each activity
-    for (const [index, activity] of changed.entries()) {
+    for (const [index, activity] of valid.entries()) {
       const assetsManager = new AssetsManager(activity.folder, activity.metadata, activity.versionized)
 
-      const updatedCount = await assetsManager.updateCdnAssets()
-      count += updatedCount
+      try {
+        const updatedCount = await assetsManager.updateCdnAssets()
+        count += updatedCount
 
-      core.info(`Updated ${updatedCount} assets for ${activity.metadata.service} (${index + 1}/${changed.length})`)
+        core.info(`Updated ${updatedCount} assets for ${activity.metadata.service} (${index + 1}/${valid.length})`)
+      }
+      catch (error) {
+        failed = true
+        core.error(`Error updating assets for ${activity.metadata.service}: ${error}`)
+      }
     }
 
     core.info(`Updated ${count} assets`)
@@ -123,24 +150,24 @@ export async function updateAssets() {
     //* Check if there are any changes to commit
     if (!hasGitChanges()) {
       core.info('No changes to commit')
-      await octokit.rest.repos.createCommitStatus({
-        ...context.repo,
-        sha,
-        state: 'success',
-        description: MESSAGES.assetsUpdatedCount(count),
-        context: NAME,
-      })
-      return
+      return await finish(count)
     }
 
     //* Run ESLint on changed files
-    const changedFiles = execSync('git diff --name-only HEAD').toString().trim()
-    const tsAndJsonFiles = changedFiles.split('\n').filter(file => file.endsWith('.ts') || file.endsWith('.json'))
+    //* -z keeps non-ASCII paths unquoted
+    const changedFiles = execSync('git diff --name-only -z HEAD').toString()
+    const tsAndJsonFiles = changedFiles.split('\0').filter(file => file.endsWith('.ts') || file.endsWith('.json'))
 
     if (tsAndJsonFiles.length > 0) {
       core.info('Running ESLint on changed files')
       try {
-        execSync(`npx eslint --fix ${tsAndJsonFiles.map(file => `"${file}"`).join(' ')}`)
+        //* No shell, file names come from contributors
+        execFileSync('npx', [
+          'eslint',
+          '--fix',
+          '--',
+          ...tsAndJsonFiles,
+        ])
       }
       catch {}
     }
@@ -148,14 +175,7 @@ export async function updateAssets() {
     //* Eslint may have changed the files back to the original state, so we need to check again
     if (!hasGitChanges()) {
       core.info('No changes to commit')
-      await octokit.rest.repos.createCommitStatus({
-        ...context.repo,
-        sha,
-        state: 'success',
-        description: MESSAGES.assetsUpdatedCount(count),
-        context: NAME,
-      })
-      return
+      return await finish(count)
     }
 
     //* Commit and push changes
@@ -165,13 +185,7 @@ export async function updateAssets() {
     execSync('git pull --rebase')
     execSync('git push')
 
-    await octokit.rest.repos.createCommitStatus({
-      ...context.repo,
-      sha,
-      state: 'success',
-      description: MESSAGES.assetsUpdatedCount(count),
-      context: NAME,
-    })
+    await finish(count)
   }
   catch (error) {
     //* Update status to failure if something goes wrong

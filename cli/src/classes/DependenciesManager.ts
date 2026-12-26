@@ -38,9 +38,13 @@ export class DependenciesManager {
       prefix + chalk.yellow(` Installing dependencies for ${this.activity.service}...`),
     ).start()
 
+    //* Activity dependencies are untrusted, keep the CI secrets away from them
+    const { ADMIN_API_KEY, CDN_TOKEN, GITHUB_TOKEN, ...env } = process.env
+
     //* Run npm install
-    const job = exec('npm install --loglevel error --save-exact', {
+    const job = exec('npm install --ignore-scripts --loglevel error --save-exact', {
       cwd: this.cwd,
+      env,
     })
 
     let errorChunks: any[] = []
