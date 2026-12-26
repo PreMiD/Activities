@@ -17,7 +17,23 @@ interface PageInfo {
   button?: { label: string, url: string }
 }
 
-const HEADCODE = /^\d[A-Z]\d{2}$/
+const HEADCODE = /^(?:\d[A-Z]\d{2}|\d{3}[A-Z])$/
+
+// Share only the page's route (and any query values it needs), never other URL data
+function getPageUrl(keep: string[] = []): string {
+  const { origin, pathname, search } = document.location
+  const params = new URLSearchParams(search)
+  const kept = new URLSearchParams()
+  for (const key of keep) {
+    const value = params.get(key)
+    if (value)
+      kept.set(key, value)
+  }
+  const query = kept.toString()
+  return `${origin}${pathname}${query
+    ? `?${query}`
+    : ''}`
+}
 
 function clean(value?: string | null): string {
   return value?.replace(/\s+/g, ' ').trim() ?? ''
@@ -94,7 +110,10 @@ function getMapPage(panel: HTMLElement, parts: string[], showTrainCount: boolean
     state,
     smallImageKey: Assets.Live,
     smallImageText: 'Live signalling map',
-    button: { label: 'View Map', url: document.location.href },
+    button: {
+      label: 'View Map',
+      url: getPageUrl(),
+    },
   }
 }
 
@@ -111,7 +130,10 @@ function getBoardPage(panel: HTMLElement, details: string): PageInfo {
     ].filter(Boolean).join(' · '),
     smallImageKey: Assets.Viewing,
     smallImageText: 'Live timetable',
-    button: { label: 'View Trains', url: document.location.href },
+    button: {
+      label: 'View Trains',
+      url: getPageUrl(),
+    },
   }
 }
 
@@ -139,15 +161,24 @@ function getTrainPanelPage(panel: HTMLElement): PageInfo {
     state: [route, running].filter(Boolean).join(' · ') || undefined,
     smallImageKey: Assets.Viewing,
     smallImageText: info || undefined,
-    button: { label: 'View Train', url: document.location.href },
+    button: {
+      label: 'View Train',
+      url: getPageUrl(),
+    },
   }
 }
 
 function getLivePage(segments: string[], showTrainCount: boolean): PageInfo {
-  const parts = (segments.at(-1) ?? '').split('+').map(decodeSafe)
+  // The live app adds /menu to the URL while its menu is open
+  const parts = (segments.filter(segment => segment !== 'menu').at(-1) ?? '').split('+').map(decodeSafe)
   const type = parts[0] ?? ''
-  if (type === 'H')
-    return { details: 'Looking up a train', state: parts[1], smallImageKey: Assets.Search }
+  if (type === 'H') {
+    const page: PageInfo = { details: 'Looking up a train', smallImageKey: Assets.Search }
+    const headcode = parts[1]?.toUpperCase()
+    if (headcode && HEADCODE.test(headcode))
+      page.state = headcode
+    return page
+  }
 
   const panel = getPanel(type)
   if (!panel)
@@ -192,7 +223,10 @@ function getStationPage(path: string[]): PageInfo {
       : 'No trains'}`,
     smallImageKey: Assets.Viewing,
     smallImageText: path[2],
-    button: { label: 'View Trains', url: document.location.href },
+    button: {
+      label: 'View Trains',
+      url: getPageUrl(['date']),
+    },
   }
 }
 
@@ -214,7 +248,10 @@ function getTrainPage(): PageInfo {
       : undefined,
     smallImageKey: Assets.Viewing,
     smallImageText: timing || undefined,
-    button: { label: 'View Train', url: document.location.href },
+    button: {
+      label: 'View Train',
+      url: getPageUrl(),
+    },
   }
 }
 
