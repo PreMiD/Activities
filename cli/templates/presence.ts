@@ -46,8 +46,8 @@ presence.on('UpdateData', async () => {
     state: 'Reading section A',
     // The unix epoch timestamp for when to start counting from
     startTimestamp: browsingTimestamp,
-    // If you want to show Time Left instead of Elapsed, this is the unix epoch timestamp at which the timer ends
-    endTimestamp: 3133700400000,
+    // If you want to show Time Left instead of Elapsed, this is the unix epoch timestamp (in seconds) at which the timer ends
+    // endTimestamp: browsingTimestamp + 3600,
     // Optionally you can set a largeImageKey here and change the rest as variable subproperties, for example presenceData.type = "blahblah"; type examples: details, state, etc.
   }
 
@@ -55,5 +55,5 @@ presence.on('UpdateData', async () => {
   if (presenceData.details)
     presence.setActivity(presenceData)
   // Update the presence with no data, therefore clearing it and making the large image the Discord Application icon, and the text the Discord Application name
-  else presence.setActivity()
+  else presence.clearActivity()
 })
