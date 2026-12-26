@@ -194,6 +194,8 @@ function getPage(showTrainCount: boolean): PageInfo {
     case 'location':
       return getLocationPage(path)
     case 'schedule':
+      if (path[1] === 'search')
+        return { details: 'Searching for trains', state: 'Advanced search', smallImageKey: Assets.Search }
       return getSchedulePage(path)
     case 'maps':
       if (path[1] === 'signalling' && path[2])
