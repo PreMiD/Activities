@@ -1,0 +1,26 @@
+{
+  "ytify.home": {
+    "description": "Shown when browsing the ytify homepage",
+    "message": "Exploring ytify"
+  },
+  "ytify.library": {
+    "description": "Shown when browsing the music library",
+    "message": "Browsing library"
+  },
+  "ytify.search": {
+    "description": "Shown when searching for music",
+    "message": "Searching"
+  },
+  "ytify.searching": {
+    "description": "Shown when opening search without a query",
+    "message": "Searching music"
+  },
+  "ytify.exploring": {
+    "description": "Shown while browsing without playing music",
+    "message": "Exploring music"
+  },
+  "ytify.unknownArtist": {
+    "description": "Fallback when the artist name is unavailable",
+    "message": "Unknown artist"
+  }
+}
