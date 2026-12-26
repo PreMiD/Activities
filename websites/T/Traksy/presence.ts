@@ -178,8 +178,11 @@ function getStationPage(path: string[]): PageInfo {
     ].map(link => link.getAttribute('href')),
   ).size
   const date = new URLSearchParams(document.location.search).get('date')
-  const day = date
-    ? new Date(`${date}T00:00:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
+  const parsed = date && /^\d{4}-\d{2}-\d{2}$/.test(date)
+    ? new Date(`${date}T00:00:00`)
+    : undefined
+  const day = parsed && !Number.isNaN(parsed.getTime())
+    ? parsed.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
     : 'Today'
 
   return {
