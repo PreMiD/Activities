@@ -39,6 +39,9 @@ interface EpisodeName {
 }
 
 let episodeName: EpisodeName | undefined
+// Wait before repeating a failed request, as updates run often
+const RETRY_DELAY_MS = 30000
+
 let cached: { key: string, info: Promise<MediaInfo> } | undefined
 
 function parseMedia(pathname: string): Media | undefined {
@@ -138,11 +141,11 @@ function getInfo(media: Media): Promise<MediaInfo> {
       info: loadInfo(media),
     }
     cached = entry
-    // Forget failures so the next update retries
-    entry.info.catch(() => {
+    // Forget failures after the delay so a later update retries
+    entry.info.catch(() => setTimeout(() => {
       if (cached === entry)
         cached = undefined
-    })
+    }, RETRY_DELAY_MS))
   }
 
   return cached.info
@@ -160,11 +163,10 @@ function getEpisodeName({ type, id, season, episode }: Media): string | undefine
     episodeName = entry
     fetchTmdb<{ name?: string }>(`tv/${id}/season/${season}/episode/${episode}`)
       .then(data => (entry.name = data.name))
-      .catch(() => {
-        // Forget failures so the next update retries
+      .catch(() => setTimeout(() => {
         if (episodeName === entry)
           episodeName = undefined
-      })
+      }, RETRY_DELAY_MS))
   }
 
   return episodeName?.name
@@ -178,13 +180,14 @@ function getPlayback(): Playback | undefined {
 }
 
 presence.on('UpdateData', async () => {
+  const { pathname } = document.location
   const presenceData: PresenceData = {
     type: ActivityType.Watching,
     largeImageKey: LOGO,
     details: 'Browsing Cinejoy',
     startTimestamp: browsingTimestamp,
   }
-  const media = parseMedia(document.location.pathname)
+  const media = parseMedia(pathname)
 
   if (media) {
     const info = await getInfo(media).catch(() => undefined)
@@ -195,7 +198,7 @@ presence.on('UpdateData', async () => {
       presenceData.name = info.title
       presenceData.details = name
         ? `S${media.season} E${media.episode} · ${name}`
-        : info.subtitle
+        : info.subtitle || info.title
       presenceData.largeImageKey = info.poster
       presenceData.largeImageText = info.title
       delete presenceData.startTimestamp
@@ -232,6 +235,10 @@ presence.on('UpdateData', async () => {
     if (await presence.getSetting<boolean>('progressBar') && Number.isFinite(playback.duration))
       presenceData.endTimestamp = start + Math.floor(playback.duration)
   }
+
+  // The page may have changed while waiting, so drop the stale update
+  if (document.location.pathname !== pathname)
+    return
 
   presence.setActivity(presenceData)
 })
