@@ -18,6 +18,11 @@ interface PageInfo {
   button?: { label: string, url: string }
 }
 
+// Share only the page's route, never its query string or fragment
+function getPageUrl(): string {
+  return `${document.location.origin}${document.location.pathname}`
+}
+
 function clean(value?: string | null): string {
   return value?.replace(/\s+/g, ' ').trim() ?? ''
 }
@@ -91,7 +96,10 @@ function getTrainPage(showRunning: boolean): PageInfo {
       ? `Tracking the ${title}`
       : 'Tracking a train',
     smallImageKey: Assets.Viewing,
-    button: { label: 'View This Train', url: document.location.href },
+    button: {
+      label: 'View This Train',
+      url: getPageUrl(),
+    },
   }
   const running = showRunning
     ? getRunning()
@@ -148,7 +156,7 @@ function getBoardPage(path: string[]): PageInfo {
     smallImageKey: Assets.Viewing,
     button: {
       label: arrivals ? 'View Arrivals' : 'View Departures',
-      url: document.location.href,
+      url: getPageUrl(),
     },
   }
   if (first) {
@@ -241,7 +249,10 @@ function getPage(showRunning: boolean): PageInfo {
           details: 'Reading the RTT blog',
           state: post,
           smallImageKey: Assets.Reading,
-          button: { label: 'Read This Post', url: document.location.href },
+          button: {
+            label: 'Read This Post',
+            url: getPageUrl(),
+          },
         }
       : { details: 'Browsing the RTT blog', smallImageKey: Assets.Reading }
   }
