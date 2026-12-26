@@ -20,7 +20,7 @@
     "wiki.hoyolab.com"
   ],
   "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*hoyolab[.]com[/]",
-  "version": "1.5.0",
+  "version": "1.4.0",
   "logo": "https://cdn.rcd.gg/PreMiD/websites/H/Hoyolab/assets/logo.png",
   "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/H/Hoyolab/assets/thumbnail.png",
   "color": "#657ef8",
