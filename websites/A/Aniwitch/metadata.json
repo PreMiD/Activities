@@ -1,0 +1,24 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "id": "339223154608308225",
+    "name": "heavenlyizz"
+  },
+  "service": "Aniwitch",
+  "description": {
+    "en": "Watch anime online on Aniwitch, join Watch2Gether rooms, and browse the community."
+  },
+  "url": "aniwitch.cc",
+  "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*aniwitch[.]cc[/]",
+  "version": "1.0.0",
+  "logo": "https://i.imgur.com/AQFJPZC.jpeg",
+  "thumbnail": "https://i.imgur.com/AQFJPZC.jpeg",
+  "color": "#7c3aed",
+  "category": "anime",
+  "tags": [
+    "anime",
+    "streaming",
+    "community"
+  ]
+}
