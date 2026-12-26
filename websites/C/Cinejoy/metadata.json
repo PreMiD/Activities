@@ -5,13 +5,14 @@
     "id": "1233363061440512011",
     "name": "lxzy"
   },
+  "contributors": [{ "id": "667585414411976714", "name": "pennton" }],
   "service": "Cinejoy",
   "description": {
     "en": "Watch free movies and TV shows on Cinejoy."
   },
   "url": "cinejoy.pk",
   "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*cinejoy[.]pk[/]",
-  "version": "1.0.3",
+  "version": "1.1.0",
   "logo": "https://cdn.rcd.gg/PreMiD/websites/C/Cinejoy/assets/logo.png",
   "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/C/Cinejoy/assets/thumbnail.jpeg",
   "color": "#95FF50",
@@ -21,5 +22,13 @@
     "tv",
     "series",
     "streaming"
+  ],
+  "settings": [
+    {
+      "id": "progressBar",
+      "title": "Show Progress Bar",
+      "icon": "fas fa-bars-progress",
+      "value": true
+    }
   ]
 }
