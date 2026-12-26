@@ -12,8 +12,8 @@
   "url": "hearthis.at",
   "regExp": "^https?[:][/][/](www[.])?hearthis[.]at[/]",
   "version": "1.0.0",
-  "logo": "https://hearthis.at/_/images/icons/icon-512x512.png",
-  "thumbnail": "https://hearthis.at/_/newsletter/2026-redesign/desktop.jpg",
+  "logo": "https://i.imgur.com/zGsEzns.png",
+  "thumbnail": "https://i.imgur.com/jqnjr59.jpeg",
   "color": "#cb1606",
   "category": "music",
   "tags": [
