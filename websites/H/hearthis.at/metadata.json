@@ -1,0 +1,58 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "name": "hearthis.at",
+    "id": "1586475263326298182"
+  },
+  "service": "hearthis.at",
+  "description": {
+    "en": "hearthis.at is a platform for DJ mixes, music, podcasts and live streams. Artists upload their sounds in original quality, and everyone can listen."
+  },
+  "url": "hearthis.at",
+  "regExp": "^https?[:][/][/](www[.])?hearthis[.]at[/]",
+  "version": "1.0.0",
+  "logo": "https://hearthis.at/_/images/icons/icon-512x512.png",
+  "thumbnail": "https://hearthis.at/_/newsletter/2026-redesign/desktop.jpg",
+  "color": "#cb1606",
+  "category": "music",
+  "tags": [
+    "music",
+    "dj",
+    "mixes",
+    "podcasts",
+    "hearthis"
+  ],
+  "settings": [
+    {
+      "id": "browsing",
+      "title": "Show Browsing Status",
+      "icon": "fas fa-compass",
+      "value": true
+    },
+    {
+      "id": "hidePaused",
+      "title": "Hide While Paused",
+      "icon": "fas fa-pause",
+      "value": false
+    },
+    {
+      "id": "timestamps",
+      "title": "Show Timestamps",
+      "icon": "fas fa-clock",
+      "value": true
+    },
+    {
+      "id": "cover",
+      "title": "Show Cover",
+      "icon": "fas fa-image",
+      "value": true
+    },
+    {
+      "id": "buttons",
+      "title": "Show Buttons",
+      "icon": "fas fa-arrow-up-right-from-square",
+      "value": true
+    }
+  ]
+}
