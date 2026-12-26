@@ -33,6 +33,12 @@ interface MediaInfo {
   poster: string
 }
 
+interface EpisodeName {
+  key: string
+  name?: string
+}
+
+let episodeName: EpisodeName | undefined
 let cached: { key: string, info: Promise<MediaInfo> } | undefined
 
 function parseMedia(pathname: string): Media | undefined {
@@ -80,7 +86,9 @@ function getStaticPageInfo(): { details: string, state?: string } {
 }
 
 async function fetchTmdb<T>(path: string): Promise<T> {
-  const response = await fetch(`${TMDB_API}/${path}?api_key=${TMDB_KEY}&language=en-US`)
+  const response = await fetch(`${TMDB_API}/${path}?api_key=${TMDB_KEY}&language=en-US`, {
+    signal: AbortSignal.timeout(5000),
+  })
   if (!response.ok)
     throw new Error(`TMDB request failed: ${response.status}`)
   return response.json()
@@ -104,10 +112,6 @@ async function loadInfo({ type, id, season, episode }: Media): Promise<MediaInfo
 
     if (season && episode) {
       subtitle = `Season ${season}, Episode ${episode}`
-      // The episode name is a bonus, so its failure keeps the numbers
-      const details = await fetchTmdb<{ name?: string }>(`tv/${id}/season/${season}/episode/${episode}`).catch(() => undefined)
-      if (details?.name)
-        subtitle = `S${season} E${episode} · ${details.name}`
     }
   }
 
@@ -129,15 +133,41 @@ function getInfo(media: Media): Promise<MediaInfo> {
   ].join('-')
 
   if (cached?.key !== key) {
-    cached = {
+    const entry = {
       key,
       info: loadInfo(media),
     }
+    cached = entry
     // Forget failures so the next update retries
-    cached.info.catch(() => (cached = undefined))
+    entry.info.catch(() => {
+      if (cached === entry)
+        cached = undefined
+    })
   }
 
   return cached.info
+}
+
+// Never awaited, so the card shows the numbers until the name arrives
+function getEpisodeName({ type, id, season, episode }: Media): string | undefined {
+  if (type !== 'tv' || !season || !episode)
+    return undefined
+
+  const key = [id, season, episode].join('-')
+
+  if (episodeName?.key !== key) {
+    const entry: EpisodeName = { key }
+    episodeName = entry
+    fetchTmdb<{ name?: string }>(`tv/${id}/season/${season}/episode/${episode}`)
+      .then(data => (entry.name = data.name))
+      .catch(() => {
+        // Forget failures so the next update retries
+        if (episodeName === entry)
+          episodeName = undefined
+      })
+  }
+
+  return episodeName?.name
 }
 
 function getPlayback(): Playback | undefined {
@@ -156,27 +186,35 @@ presence.on('UpdateData', async () => {
   }
   const media = parseMedia(document.location.pathname)
 
-  if (!media) {
+  if (media) {
+    const info = await getInfo(media).catch(() => undefined)
+
+    if (info) {
+      const name = getEpisodeName(media)
+      // "name" is the header, so this reads "Watching <title>"
+      presenceData.name = info.title
+      presenceData.details = name
+        ? `S${media.season} E${media.episode} · ${name}`
+        : info.subtitle
+      presenceData.largeImageKey = info.poster
+      presenceData.largeImageText = info.title
+      delete presenceData.startTimestamp
+    }
+    else {
+      presenceData.details = 'Watching Cinejoy'
+    }
+  }
+  else {
     const page = getStaticPageInfo()
     presenceData.details = page.details
     if (page.state)
       presenceData.state = page.state
-    return presence.setActivity(presenceData)
   }
 
-  const info = await getInfo(media).catch(() => undefined)
-
-  if (!info)
-    return presence.setActivity(presenceData)
-
-  // "name" is the header, so this reads "Watching <title>"
-  presenceData.name = info.title
-  presenceData.details = info.subtitle
-  presenceData.largeImageKey = info.poster
-  presenceData.largeImageText = info.title
-  delete presenceData.startTimestamp
-
   const playback = getPlayback()
+
+  if (playback)
+    delete presenceData.startTimestamp
 
   if (playback?.paused) {
     const { pause } = await strings
