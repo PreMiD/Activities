@@ -4,6 +4,7 @@ import { setTimeout } from 'node:timers/promises'
 export interface DnsCheckResult {
   domain: string
   valid: boolean
+  inconclusive?: boolean
   error?: string
   message?: string
   aRecords?: number
@@ -72,6 +73,7 @@ export function isValidDomain(domain: string): boolean {
 
 /**
  * Check domain DNS with retry logic
+ * A domain is only invalid if both lookups definitively answer that there are no records
  */
 export async function checkDomainDns(
   domain: string,
@@ -79,85 +81,67 @@ export async function checkDomainDns(
 ): Promise<DnsCheckResult> {
   const delays = [1000, 3000, 5000] // Progressive backoff: 1s, 3s, 5s
 
-  for (let attempt = 0; attempt < maxRetries; attempt++) {
-    try {
-      // Check for both A and AAAA records
-      const [aRecords, aaaaRecords] = await Promise.allSettled([
-        resolveDns(domain, 'A'),
-        resolveDns(domain, 'AAAA'),
-      ])
+  for (let attempt = 0; ; attempt++) {
+    // Check for both A and AAAA records
+    const lookups = await Promise.allSettled([
+      resolveDns(domain, 'A'),
+      resolveDns(domain, 'AAAA'),
+    ])
 
-      // Consider valid if EITHER A or AAAA records exist
-      const hasARecords
-        = aRecords.status === 'fulfilled' && aRecords.value.length > 0
-      const hasAAAARecords
-        = aaaaRecords.status === 'fulfilled' && aaaaRecords.value.length > 0
+    const [aRecords, aaaaRecords] = lookups.map(lookup =>
+      lookup.status === 'fulfilled'
+        ? lookup.value.length
+        : 0,
+    )
 
-      if (hasARecords || hasAAAARecords) {
-        return {
-          domain,
-          valid: true,
-          aRecords: hasARecords ? aRecords.value.length : 0,
-          aaaaRecords: hasAAAARecords ? aaaaRecords.value.length : 0,
-        }
-      }
-
-      // No records found, but no error - domain exists but has no A/AAAA
+    // Consider valid if EITHER A or AAAA records exist
+    if (aRecords || aaaaRecords) {
       return {
         domain,
-        valid: false,
-        error: 'NO_RECORDS',
-        message: 'Domain exists but has no A or AAAA records',
+        valid: true,
+        aRecords,
+        aaaaRecords,
       }
     }
-    catch (error: any) {
-      const isLastAttempt = attempt === maxRetries - 1
 
-      // DNS error codes
-      if (error.code === 'ENOTFOUND') {
-        // Domain doesn't exist - no need to retry
-        return {
-          domain,
-          valid: false,
-          error: 'ENOTFOUND',
-          message: 'Domain does not exist',
-        }
-      }
+    const codes: string[] = lookups.flatMap(lookup =>
+      lookup.status === 'rejected'
+        ? [lookup.reason?.code || 'UNKNOWN']
+        : [],
+    )
 
-      if (error.code === 'ENODATA') {
-        // Domain exists but no records - no need to retry
-        return {
-          domain,
-          valid: false,
-          error: 'ENODATA',
-          message: 'Domain exists but has no DNS records',
-        }
-      }
+    // SERVFAIL, timeout, refused etc. say nothing about whether the domain exists
+    const failure = codes.find(code => code !== 'ENOTFOUND' && code !== 'ENODATA')
 
-      // Timeout or temporary failure - retry with backoff
-      if (
-        !isLastAttempt
-        && ['ETIMEOUT', 'ECONNREFUSED'].includes(error.code)
-      ) {
+    if (failure) {
+      if (attempt < maxRetries - 1) {
         await setTimeout(delays[attempt])
         continue
       }
 
-      // Unknown error or last attempt failed
+      return {
+        domain,
+        valid: true,
+        inconclusive: true,
+        error: failure,
+        message: `Lookup inconclusive (${failure}), keeping URL`,
+      }
+    }
+
+    if (codes.includes('ENOTFOUND')) {
       return {
         domain,
         valid: false,
-        error: error.code || 'UNKNOWN',
-        message: error.message,
+        error: 'ENOTFOUND',
+        message: 'Domain does not exist',
       }
     }
-  }
 
-  // Should never reach here, but TypeScript wants a return
-  return {
-    domain,
-    valid: false,
-    error: 'UNKNOWN',
-    message: 'Maximum retries exhausted',
+    return {
+      domain,
+      valid: false,
+      error: 'NO_RECORDS',
+      message: 'Domain exists but has no A or AAAA records',
+    }
   }
 }
