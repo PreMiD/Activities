@@ -1,0 +1,75 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "id": "335864780692783104",
+    "name": "ellipticbean"
+  },
+  "service": "PopcornFilmz",
+  "description": {
+    "en": "PopcornFilmz is a free website for streaming movies and TV shows."
+  },
+  "url": "popcornfilmz.com",
+  "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*popcornfilmz[.]com[/]",
+  "version": "1.0.0",
+  "logo": "https://i.imgur.com/353hBV8.png",
+  "thumbnail": "https://i.imgur.com/SGnuSnx.png",
+  "color": "#e50914",
+  "category": "videos",
+  "tags": [
+    "popcorn",
+    "movies",
+    "series",
+    "tv",
+    "streaming"
+  ],
+  "iframe": true,
+  "iFrameRegExp": "^https?[:][/][/]([a-z0-9-]+[.])*embedbandit[.]com[/]",
+  "settings": [
+    {
+      "id": "lang",
+      "multiLanguage": true
+    },
+    {
+      "id": "privacy",
+      "title": "Privacy Mode",
+      "description": "Hides what you're watching or searching for",
+      "icon": "fas fa-user-secret",
+      "value": false
+    },
+    {
+      "id": "cover",
+      "title": "Show Cover",
+      "description": "Uses the movie or show poster as the large image",
+      "icon": "fas fa-image",
+      "value": true,
+      "if": {
+        "privacy": false
+      }
+    },
+    {
+      "id": "timestamps",
+      "title": "Show Timestamps",
+      "description": "Shows how much time is left while playing",
+      "icon": "fas fa-stopwatch",
+      "value": true
+    },
+    {
+      "id": "browsing",
+      "title": "Show Browsing Status",
+      "description": "Shows your status while browsing, not only while watching",
+      "icon": "fas fa-compass",
+      "value": true
+    },
+    {
+      "id": "buttons",
+      "title": "Show Buttons",
+      "description": "Adds a button linking to what you're watching",
+      "icon": "fas fa-link",
+      "value": false,
+      "if": {
+        "privacy": false
+      }
+    }
+  ]
+}
