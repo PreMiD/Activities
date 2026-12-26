@@ -17,6 +17,11 @@ interface PageInfo {
   button?: { label: string, url: string }
 }
 
+// Share only the page's route, never its query string or fragment
+function getPageUrl(): string {
+  return `${document.location.origin}${document.location.pathname}`
+}
+
 function getText(selector: string): string {
   return document.querySelector(selector)?.textContent?.replace(/\s+/g, ' ').trim() ?? ''
 }
@@ -73,7 +78,10 @@ function getMapPage(showTrainCount: boolean): PageInfo {
     state,
     smallImageKey: Assets.Live,
     smallImageText: 'Live track diagram',
-    button: { label: 'View Map', url: document.location.href },
+    button: {
+      label: 'View Map',
+      url: getPageUrl(),
+    },
   }
 }
 
@@ -102,7 +110,10 @@ function getLocationPage(path: string[]): PageInfo {
     ].filter(Boolean).join(' · '),
     smallImageKey: Assets.Viewing,
     smallImageText: path[1]?.toUpperCase(),
-    button: { label: 'View Trains', url: document.location.href },
+    button: {
+      label: 'View Trains',
+      url: getPageUrl(),
+    },
   }
 }
 
@@ -165,7 +176,10 @@ function getSchedulePage(path: string[]): PageInfo {
     state: `${time} ${origin} to ${destination}`,
     smallImageKey: Assets.Viewing,
     smallImageText: [timings, date].filter(Boolean).join(' · ') || undefined,
-    button: { label: 'View Train', url: document.location.href },
+    button: {
+      label: 'View Train',
+      url: getPageUrl(),
+    },
   }
 }
 
@@ -182,7 +196,10 @@ function getPage(showTrainCount: boolean): PageInfo {
           details: 'Reading a blog post',
           state: title,
           smallImageKey: Assets.Reading,
-          button: { label: 'Read Post', url: document.location.href },
+          button: {
+            label: 'Read Post',
+            url: getPageUrl(),
+          },
         }
       : { details: 'Browsing the blog', smallImageKey: Assets.Reading }
   }
@@ -244,7 +261,8 @@ presence.on('UpdateData', async () => {
       presenceData.state = page.state
     if (page.smallImageKey) {
       presenceData.smallImageKey = page.smallImageKey
-      presenceData.smallImageText = page.smallImageText
+      if (page.smallImageText)
+        presenceData.smallImageText = page.smallImageText
     }
     if (showButtons && page.button)
       presenceData.buttons = [page.button]
