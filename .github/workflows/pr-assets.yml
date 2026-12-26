@@ -20,8 +20,10 @@ jobs:
       - uses: actions/create-github-app-token@v3
         id: generate-token
         with:
-          app-id: ${{ secrets.APP_ID }}
+          client-id: ${{ secrets.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-contents: read
+          permission-pull-requests: write
 
       # SECURITY: no `ref:` on purpose — this checks out the trusted base
       # branch, never fork code. All PR content is read via the GitHub API.
