@@ -1,4 +1,8 @@
 {
+  "staffmeets.accountSettings": {
+    "description": "Displayed when the user is viewing their account settings.",
+    "message": "Account Settings"
+  },
   "staffmeets.browsingJobs": {
     "description": "Displayed when the user is browsing the job offers directory.",
     "message": "Browsing job offers"
@@ -11,6 +15,10 @@
     "description": "Used as the label for the Discord button linking to the current job offer.",
     "message": "View Job Offer"
   },
+  "staffmeets.buttonViewProject": {
+    "description": "Used as the label for the Discord button linking to a project or community page.",
+    "message": "View Project"
+  },
   "staffmeets.candidateProfile": {
     "description": "Displayed when the user is viewing or editing their candidate profile.",
     "message": "Candidate Profile"
@@ -18,6 +26,10 @@
   "staffmeets.candidateSpace": {
     "description": "Displayed when the user is in the candidate area.",
     "message": "Candidate Space"
+  },
+  "staffmeets.configuringAccount": {
+    "description": "Displayed as the state when the user is editing their account settings.",
+    "message": "Configuring preferences"
   },
   "staffmeets.connectingDiscord": {
     "description": "Displayed as the state on the login page.",
@@ -55,6 +67,10 @@
     "description": "Displayed when the user is on the onboarding page.",
     "message": "Getting Started"
   },
+  "staffmeets.legalNotice": {
+    "description": "Displayed when viewing the legal notice page.",
+    "message": "Legal Notice"
+  },
   "staffmeets.managingActivities": {
     "description": "Displayed as the state on the dashboard page.",
     "message": "Managing activities"
@@ -71,6 +87,10 @@
     "description": "Displayed as the state in the recruiter space.",
     "message": "Managing recruitment listings"
   },
+  "staffmeets.managingProjects": {
+    "description": "Displayed when the user is managing their projects in the workspace.",
+    "message": "Managing Projects"
+  },
   "staffmeets.myApplications": {
     "description": "Displayed when a candidate is viewing their submitted applications.",
     "message": "My Applications"
@@ -79,9 +99,9 @@
     "description": "Displayed when a recruiter is creating a new job posting.",
     "message": "New Job Posting"
   },
-  "staffmeets.previewingOffer": {
-    "description": "Displayed when the user is previewing a job offer.",
-    "message": "Previewing job offer"
+  "staffmeets.projectOverview": {
+    "description": "Displayed as the state when viewing a project or community page.",
+    "message": "Overview & openings"
   },
   "staffmeets.publishedListings": {
     "description": "Displayed as the state when a recruiter is viewing their published job postings.",
@@ -94,10 +114,6 @@
   "staffmeets.recruitmentOffer": {
     "description": "Fallback state when viewing a job offer without an organization name.",
     "message": "Recruitment offer"
-  },
-  "staffmeets.reviewingAnnouncement": {
-    "description": "Displayed as the state when previewing a job offer.",
-    "message": "Reviewing announcement"
   },
   "staffmeets.reviewingApplicants": {
     "description": "Displayed when a recruiter is reviewing applicants.",
@@ -135,6 +151,10 @@
     "description": "Employment type label for volunteer roles.",
     "message": "Volunteer"
   },
+  "staffmeets.viewingAProject": {
+    "description": "Displayed when viewing a project page in privacy mode.",
+    "message": "Viewing a project"
+  },
   "staffmeets.viewingJobOffer": {
     "description": "Displayed when viewing a job offer in privacy mode or when the title is unavailable.",
     "message": "Viewing a job offer"
@@ -142,5 +162,9 @@
   "staffmeets.viewingOffer": {
     "description": "Displayed when viewing a specific job offer. {0} will be replaced with the job title.",
     "message": "Viewing offer: {0}"
+  },
+  "staffmeets.viewingProject": {
+    "description": "Displayed when viewing a specific project or community page. {0} will be replaced with the project name.",
+    "message": "Viewing project: {0}"
   }
 }
