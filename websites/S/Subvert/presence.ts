@@ -21,6 +21,7 @@ interface Track {
 
 let browsingTimestamp = Math.floor(Date.now() / 1000)
 let wasListening = false
+let hasPlayed = false
 let stableStart = 0
 let stableEnd = 0
 
@@ -41,11 +42,15 @@ function readPlayer(): Track | null {
   // a link to the track's page, or plain text if it doesn't have one
   const titleElement = bar?.querySelector('.globalPlayerTitleCol .global-audio-player-marquee')
   const title = titleElement?.textContent?.trim()
-  if (!bar || !audio || !title)
+  if (!bar || !audio || !title) {
+    hasPlayed = false
     return null
+  }
 
-  // loaded but never started
-  if (audio.paused && audio.currentTime === 0)
+  // A track at 0:00 may be loaded but never started, or paused after going back to the start
+  if (!audio.paused || audio.currentTime > 0)
+    hasPlayed = true
+  if (!hasPlayed)
     return null
 
   const artistElement = bar.querySelector('.globalPlayerTitleCol > a:not(.global-audio-player-marquee)')
