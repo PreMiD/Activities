@@ -1,0 +1,49 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "id": "482099071222415391",
+    "name": "ojsef39"
+  },
+  "service": "media.ccc.de",
+  "description": {
+    "en": "media.ccc.de hosts the recordings and live streams of talks from Chaos Computer Club events, such as the Chaos Communication Congress."
+  },
+  "url": [
+    "media.ccc.de",
+    "streaming.media.ccc.de"
+  ],
+  "regExp": "^https?[:][/][/](streaming[.])?media[.]ccc[.]de[/]",
+  "version": "1.0.0",
+  "logo": "https://i.imgur.com/lp0pbvQ.png",
+  "thumbnail": "https://i.imgur.com/cjVK0QF.png",
+  "color": "#1a1a1a",
+  "category": "videos",
+  "tags": [
+    "ccc",
+    "chaos-computer-club",
+    "congress",
+    "c3voc",
+    "hacking",
+    "talks",
+    "streaming"
+  ],
+  "settings": [
+    {
+      "id": "multiLanguage",
+      "multiLanguage": true
+    },
+    {
+      "id": "showBrowsingStatus",
+      "title": "Show Browsing Status",
+      "icon": "fad fa-book-reader",
+      "value": true
+    },
+    {
+      "id": "hidePaused",
+      "title": "Hide Paused",
+      "icon": "fad fa-pause-circle",
+      "value": false
+    }
+  ]
+}
