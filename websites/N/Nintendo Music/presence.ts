@@ -147,6 +147,91 @@ const classicFormattingList: Record<string, string> = {
   'Piranha Plant Pipeline (Mario Kart Tour)': 'Tour Piranha Plant Pipeline',
 }
 
+interface TrackLog {
+  id?: unknown
+  name?: unknown
+  game?: { id?: unknown, name?: unknown, thumbnailURL?: unknown }
+}
+
+interface PlayingTrackInfo {
+  trackUrl?: string
+  gameUrl?: string
+  gameArt?: string
+}
+
+function getLocale(): string {
+  const pathLocale = document.location.pathname.split('/')[1] ?? ''
+  return /^[a-z]{2}-[A-Z]{2}$/.test(pathLocale)
+    ? pathLocale
+    : 'en-US'
+}
+
+function getPlayingTrackLog(songName: string, gameName: string): TrackLog | undefined {
+  try {
+    const logs: unknown = JSON.parse(localStorage.getItem('znba_track_logs') ?? '[]')
+    if (!Array.isArray(logs))
+      return undefined
+    return (logs as TrackLog[]).find(log => log?.name === songName && log.game?.name === gameName)
+  }
+  catch {
+    return undefined
+  }
+}
+
+function findPlayingGameLink(gameName: string): string | undefined {
+  return [
+    ...document.querySelectorAll<HTMLAnchorElement>('a[href*="/game/"]'),
+  ]
+    .find((link) => {
+      const text = link.textContent?.trim() ?? ''
+      return text.includes(gameName) && !text.split(gameName).join('').trim()
+    })
+    ?.href
+}
+
+function getPlayingTrackInfo(songName: string, gameName: string): PlayingTrackInfo {
+  const locale = getLocale()
+  const country = locale.split('-')[1]
+  const trackLog = getPlayingTrackLog(songName, gameName)
+  const trackId = trackLog?.id
+  const gameId = trackLog?.game?.id
+  const gameArt = trackLog?.game?.thumbnailURL
+
+  return {
+    trackUrl: typeof trackId === 'string'
+      ? `https://music.nintendo.com/shared/${locale}/${country}/tracks/${trackId}`
+      : undefined,
+    gameUrl: typeof gameId === 'string'
+      ? `https://music.nintendo.com/${locale}/game/${gameId}/`
+      : findPlayingGameLink(gameName),
+    gameArt: typeof gameArt === 'string'
+      ? gameArt
+      : undefined,
+  }
+}
+
+function getLargestArtwork(artwork?: readonly MediaImage[]): string | undefined {
+  if (!artwork?.length)
+    return undefined
+  const size = (image: MediaImage) => Number.parseInt(image.sizes?.split('x')[0] ?? '0') || 0
+  return toSquareArtwork([...artwork].sort((a, b) => size(b) - size(a))[0]?.src)
+}
+
+function toSquareArtwork(src?: string): string | undefined {
+  if (!src)
+    return undefined
+  try {
+    const url = new URL(src)
+    if (url.hostname !== 'image-assets.m.nintendo.com')
+      return src
+    url.search = '?im=AspectCrop=(1,1),xPosition=.5,yPosition=.5;Resize=(512,512)'
+    return url.href
+  }
+  catch {
+    return src
+  }
+}
+
 presence.on('UpdateData', async () => {
   const { pathname } = document.location
   const title = document.title
@@ -157,12 +242,14 @@ presence.on('UpdateData', async () => {
   const duration = audio?.duration || 0
   const now = Math.floor(Date.now() / 1000)
 
-  const albumArt = document.querySelector<HTMLImageElement>('#main-column img')?.src ?? NintendoMusicLogo
+  const playlistArt = document.querySelector<HTMLImageElement>('#main-column img')?.src ?? NintendoMusicLogo
+  const gameBoxArt = document.querySelector<HTMLImageElement>('a[href*="/game/"] img[width="48"]')?.src ?? NintendoMusicLogo
 
-  const [showTimestamps, showSongArt, displayFormat, marioKartTrackOrigin, classicFormattingMKW] = await Promise.all([
+  const [showTimestamps, showSongArt, displayFormat, songDisplayFormat, marioKartTrackOrigin, classicFormattingMKW] = await Promise.all([
     presence.getSetting<boolean>('showTimestamps'),
     presence.getSetting<boolean>('showSongArt'),
     presence.getSetting<number>('displayFormat'),
+    presence.getSetting<number>('songDisplayFormat'),
     presence.getSetting<boolean>('marioKartTrackOrigin'),
     presence.getSetting<boolean>('classicFormattingMKW'),
   ])
@@ -173,9 +260,11 @@ presence.on('UpdateData', async () => {
   }
 
   if (isPlaying && mediaSession?.metadata) {
-    const songArt = mediaSession.metadata.artwork?.[0]?.src ?? NintendoMusicLogo
+    const songArt = getLargestArtwork(mediaSession.metadata.artwork) ?? NintendoMusicLogo
     const songName = mediaSession.metadata.title ?? 'Unknown'
     const gameName = mediaSession.metadata.album ?? 'Nintendo'
+
+    const trackInfo = getPlayingTrackInfo(songName, gameName)
 
     presenceData.details = songName
     presenceData.state = gameName
@@ -183,8 +272,28 @@ presence.on('UpdateData', async () => {
     presenceData.endTimestamp = now + Math.floor(duration - currentTime)
 
     if (showSongArt) {
-      presenceData.largeImageKey = songArt
+      switch (Number(songDisplayFormat)) {
+        case 0:
+          presenceData.largeImageKey = gameBoxArt
+          break
+        case 1:
+          presenceData.largeImageKey = songArt
+          break
+        case 2:
+          presenceData.largeImageKey = songArt
+          if (trackInfo.gameArt) {
+            presenceData.smallImageKey = trackInfo.gameArt
+            presenceData.smallImageText = gameName
+            if (trackInfo.gameUrl)
+              presenceData.smallImageUrl = trackInfo.gameUrl
+          }
+          break
+      }
     }
+
+    const largeImageLink = trackInfo.trackUrl ?? trackInfo.gameUrl
+    if (largeImageLink)
+      presenceData.largeImageUrl = largeImageLink
   }
   else if (pathname.includes('/search')) {
     presenceData.details = 'Searching...'
@@ -200,7 +309,7 @@ presence.on('UpdateData', async () => {
     presenceData.startTimestamp = now
 
     if (showSongArt) {
-      presenceData.largeImageKey = albumArt
+      presenceData.largeImageKey = playlistArt
     }
   }
   else if (pathname.includes('/user-playlist')) {
@@ -212,7 +321,7 @@ presence.on('UpdateData', async () => {
     presenceData.startTimestamp = now
 
     if (showSongArt) {
-      presenceData.largeImageKey = albumArt
+      presenceData.largeImageKey = playlistArt
     }
   }
   else if (pathname.includes('/playlist')) {
@@ -224,7 +333,7 @@ presence.on('UpdateData', async () => {
     presenceData.startTimestamp = now
 
     if (showSongArt) {
-      presenceData.largeImageKey = albumArt
+      presenceData.largeImageKey = playlistArt
     }
   }
   else if (pathname.includes('/my-music')) {
@@ -232,6 +341,26 @@ presence.on('UpdateData', async () => {
 
     presenceData.details = mainTitle
     presenceData.state = 'My Music'
+    presenceData.startTimestamp = now
+  }
+  else if (pathname.includes('/mix-playlist')) {
+    presenceData.details = 'Checking Out The Daily Mix'
+    presenceData.startTimestamp = now
+  }
+  else if (pathname.includes('/notice')) {
+    presenceData.details = 'Reading Notices'
+    presenceData.startTimestamp = now
+  }
+  else if (pathname.includes('/history')) {
+    presenceData.details = 'Checking Out My History'
+    presenceData.startTimestamp = now
+  }
+  else if (pathname.includes('settings')) {
+    presenceData.details = 'In Settings'
+    presenceData.startTimestamp = now
+  }
+  else if (pathname.includes('/language')) {
+    presenceData.details = 'In Languages'
     presenceData.startTimestamp = now
   }
   else {
