@@ -1,0 +1,73 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "name": "aspectra00",
+    "id": "828706584900927529"
+  },
+  "service": "Animix",
+  "description": {
+    "en": "Watch anime, follow the release calendar and read manga on Animix.",
+    "ru": "Смотрите аниме, следите за расписанием серий и читайте мангу на Animix."
+  },
+  "url": "animix.lol",
+  "regExp": "^https?://(?:www[.])?animix[.]lol/",
+  "version": "1.0.0",
+  "logo": "https://raw.githubusercontent.com/aspectra00/Activities/4f9de4248a483fd62269dd497548eff1a4c2cee7/animix/logo.png",
+  "thumbnail": "https://raw.githubusercontent.com/aspectra00/Activities/4f9de4248a483fd62269dd497548eff1a4c2cee7/animix/thumbnail.png",
+  "color": "#7545B5",
+  "category": "anime",
+  "tags": [
+    "anime",
+    "video",
+    "manga"
+  ],
+  "settings": [
+    {
+      "id": "language",
+      "title": "Language",
+      "icon": "fa-solid fa-language",
+      "value": 0,
+      "values": [
+        "Русский",
+        "English"
+      ]
+    },
+    {
+      "id": "posters",
+      "title": "Show covers",
+      "icon": "fa-solid fa-image",
+      "value": true
+    },
+    {
+      "id": "timer",
+      "title": "Show playback time",
+      "icon": "fa-solid fa-clock",
+      "value": true
+    },
+    {
+      "id": "buttons",
+      "title": "Show buttons",
+      "icon": "fa-solid fa-link",
+      "value": true
+    },
+    {
+      "id": "episodes",
+      "title": "Show season and episode",
+      "icon": "fa-solid fa-list",
+      "value": true
+    },
+    {
+      "id": "browsing",
+      "title": "Show activity outside the player",
+      "icon": "fa-solid fa-compass",
+      "value": true
+    },
+    {
+      "id": "privacy",
+      "title": "Privacy mode",
+      "icon": "fa-solid fa-user-secret",
+      "value": false
+    }
+  ]
+}
