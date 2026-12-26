@@ -29,7 +29,11 @@ presence.on('UpdateData', async () => {
 
   // The sound in the player keeps its list item while the user opens other pages
   const sound = document.querySelector<HTMLElement>('li.sm2_playing[data-detail], li.sm2_paused[data-detail]')
-  const metadata = navigator.mediaSession.metadata
+  const metadata = navigator.mediaSession?.metadata
+  const isPaused = !!sound?.classList.contains('sm2_paused')
+
+  if (isPaused && hidePaused)
+    return presence.clearActivity()
 
   if (!sound || !metadata?.title) {
     if (!showBrowsing)
@@ -37,22 +41,22 @@ presence.on('UpdateData', async () => {
     return presence.setActivity({
       details: browsing,
       largeImageKey: ActivityAssets.Logo,
-      startTimestamp: browsingTimestamp,
+      startTimestamp: showTimestamps ? browsingTimestamp : undefined,
     })
   }
 
   const path = sound.dataset.detail ?? ''
-  const isPaused = sound.classList.contains('sm2_paused')
   const isLive = sound.dataset.kind !== 'audio'
-  // A private sound carries a lock, its shared link a third part with the secret
-  const isPrivate = !!sound.querySelector('.fa-lock') || path.split('/').filter(Boolean).length > 2
+  const isVideo = sound.dataset.kind === 'live-video'
+  // A private sound carries a lock, its shared link a third part with the secret. Without a path there is no telling
+  const isPrivate = !path || !!sound.querySelector('.fa-lock') || path.split('/').filter(Boolean).length > 2
 
-  if (isPrivate || (isPaused && hidePaused))
+  if (isPrivate)
     return presence.clearActivity()
 
   // In a mix with a tracklist this is the song playing right now, the album is the mix
   const presenceData: PresenceData = {
-    type: ActivityType.Listening,
+    type: isVideo ? ActivityType.Watching : ActivityType.Listening,
     details: metadata.title,
     state: metadata.artist,
     largeImageKey: (showCover && metadata.artwork.at(-1)?.src) || ActivityAssets.Logo,
@@ -76,10 +80,10 @@ presence.on('UpdateData', async () => {
     )
   }
 
-  if (showButtons && path) {
+  if (showButtons) {
     presenceData.buttons = [
       {
-        label: sound.dataset.kind === 'live-video'
+        label: isVideo
           ? 'Watch Livestream'
           : 'Listen on hearthis.at',
         url: new URL(path, document.location.origin).href,
