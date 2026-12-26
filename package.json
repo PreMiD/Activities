@@ -3,11 +3,14 @@
   "type": "module",
   "private": true,
   "license": "MPL-2.0",
+  "workspaces": [
+    "cli"
+  ],
   "engines": {
     "node": ">=22.22.0"
   },
   "scripts": {
-    "prepare": "cd cli && npm ci && npm run build && cd .. && npm ci --ignore-scripts",
+    "prepare": "npm run build -w cli && npm rebuild pmd",
     "lint": "eslint . --cache",
     "lint:fix": "eslint . --fix --cache",
     "dev": "pmd dev"
