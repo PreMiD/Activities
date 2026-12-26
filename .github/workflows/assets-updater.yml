@@ -10,7 +10,10 @@ on:
 
 jobs:
   check-and-run:
-    if: github.repository_owner == 'PreMiD'
+    # Skip the updater's own commits, otherwise it can trigger itself in a loop
+    if: >-
+      github.repository_owner == 'PreMiD' &&
+      !(github.event.head_commit.author.name == 'DiMerP[bot]' && github.event.head_commit.message == 'chore: update assets')
     name: Update assets
     runs-on: ubuntu-latest
 

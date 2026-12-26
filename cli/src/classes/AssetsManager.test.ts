@@ -516,24 +516,17 @@ const presence = new Presence({ clientId: '123456789012345678' })`)
 
       //* Verify FormData was used correctly
       expect(mocks.formData).toHaveBeenCalledTimes(2)
-      const formInstances = mocks.formData.mock.results
-      expect(formInstances[0].value._lastAppended()).toEqual([
-        'file',
-        expect.any(Blob),
-        expect.any(String),
-      ])
-      expect(formInstances[0].value._lastAppended()[1].type).toEqual(MimeType.PNG)
-      expect(formInstances[0].value._lastAppended()).toEqual([
-        'file',
-        expect.any(Blob),
-        expect.any(String),
-      ])
-      expect(formInstances[1].value._lastAppended()).toEqual([
-        'file',
-        expect.any(Blob),
-        expect.any(String),
-      ])
-      expect(formInstances[1].value._lastAppended()[1].type).toEqual(MimeType.JPG)
+      const appended = mocks.formData.mock.results.map(({ value }) => value._lastAppended())
+      for (const args of appended) {
+        expect(args).toEqual([
+          'file',
+          expect.any(Blob),
+          expect.any(String),
+        ])
+      }
+
+      //* Uploads run in parallel, so their order is not guaranteed
+      expect(appended.map(([, blob]) => blob.type).sort()).toEqual([MimeType.JPG, MimeType.PNG].sort())
 
       //* Verify file content updates
       expect(mocks.writeFile).toHaveBeenCalledWith(
@@ -909,6 +902,212 @@ const presence = new Presence({ clientId: '123456789012345678' })`)
       expect(mocks.got.delete).not.toHaveBeenCalled()
       expect(mocks.formData).not.toHaveBeenCalled()
       expect(mocks.writeFile).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('updateCdnAssets convergence', () => {
+    const base = 'https://cdn.rcd.gg/PreMiD/websites/T/TestService/assets'
+    const image = 'https://example.com/image.png'
+
+    //* In-memory files and CDN, so consecutive runs see the result of the previous one
+    let files: Record<string, string>
+    let cdn: Set<string>
+
+    function setup({ logo, thumbnail, script, existing }: { logo: string, thumbnail: string, script: string, existing: string[] }) {
+      files = {
+        'metadata.json': JSON.stringify({ ...mockActivity, logo, thumbnail }, null, 2),
+        'presence.ts': script,
+      }
+      cdn = new Set(existing)
+    }
+
+    const fileName = (path: string) => path.split('/').pop()!
+
+    async function run() {
+      const manager = new AssetsManager('/test/path', JSON.parse(files['metadata.json']), false)
+      return manager.updateCdnAssets()
+    }
+
+    beforeEach(() => {
+      process.env.CDN_TOKEN = 'test-token'
+      mocks.globby.mockResolvedValue(['/test/path/presence.ts'])
+      mocks.readFile.mockImplementation(async (path: string) => files[fileName(path)])
+      mocks.writeFile.mockImplementation(async (path: string, content: string) => {
+        files[fileName(path)] = content
+      })
+      mocks.got.head.mockImplementation(async (url: string) => ({
+        ok: cdn.has(url),
+      }))
+      mocks.got.delete.mockImplementation(async (url: string) => {
+        cdn.delete(url)
+      })
+      mocks.got.stream.mockImplementation((url: string) => {
+        if (url.startsWith(base) && !cdn.has(url))
+          throw new Error(`Source does not exist: ${url}`)
+        return Readable.from([
+          Buffer.from('image'),
+        ])
+      })
+      mocks.got.mockImplementation(async (url: string) => {
+        cdn.add(url)
+        return { ok: true }
+      })
+    })
+
+    it.each([
+      ['a new external image', image, []],
+      [
+        'the CDN logo',
+        `${base}/logo.png`,
+        [`${base}/logo.png`, `${base}/thumbnail.png`],
+      ],
+      [
+        'the CDN thumbnail',
+        `${base}/thumbnail.png`,
+        [`${base}/logo.png`, `${base}/thumbnail.png`],
+      ],
+      [
+        'the CDN logo without a CDN thumbnail',
+        `${base}/logo.png`,
+        [`${base}/logo.png`],
+      ],
+    ])('should settle after one run when logo and thumbnail both use %s', async (_, url, existing) => {
+      setup({
+        logo: url,
+        thumbnail: url,
+        script: `const image = '${url}'`,
+        existing,
+      })
+
+      expect(await run()).toBeGreaterThan(0)
+
+      const metadata = JSON.parse(files['metadata.json'])
+      expect(metadata.logo).toBe(`${base}/logo.png`)
+      expect(metadata.thumbnail).toBe(`${base}/thumbnail.png`)
+      expect(metadata.version).toBe('1.0.1')
+      expect(cdn).toEqual(new Set([`${base}/logo.png`, `${base}/thumbnail.png`]))
+      expect(files['presence.ts']).toMatch(/assets\/(?:logo|thumbnail)\.png'$/)
+
+      const settled = { ...files }
+      expect(await run()).toBe(0)
+      expect(files).toEqual(settled)
+    })
+
+    it('should settle after one run when the thumbnail is also used in the presence', async () => {
+      setup({
+        logo: `${base}/logo.png`,
+        thumbnail: image,
+        script: `const image = '${image}'`,
+        existing: [`${base}/logo.png`],
+      })
+
+      await run()
+
+      expect(JSON.parse(files['metadata.json']).thumbnail).toBe(`${base}/thumbnail.png`)
+      expect(files['presence.ts']).toBe(`const image = '${base}/thumbnail.png'`)
+      expect(await run()).toBe(0)
+    })
+
+    it.each([
+      [
+        'deleted',
+        '',
+        '',
+        ['logo', 'thumbnail'],
+      ],
+      [
+        'moved',
+        `const icon = '${base}/2.png'`,
+        `const icon = '${base}/0.png'`,
+        ['logo', 'thumbnail', '0'],
+      ],
+    ])('should copy a numbered asset to the logo before it is %s', async (_, script, expected, names) => {
+      setup({
+        logo: `${base}/2.png`,
+        thumbnail: `${base}/thumbnail.png`,
+        script,
+        existing: ['logo', 'thumbnail', '0', '1', '2'].map(name => `${base}/${name}.png`),
+      })
+
+      await run()
+
+      expect(JSON.parse(files['metadata.json']).logo).toBe(`${base}/logo.png`)
+      expect(files['presence.ts']).toBe(expected)
+      expect(cdn).toEqual(new Set(names.map(name => `${base}/${name}.png`)))
+      expect(await run()).toBe(0)
+    })
+
+    it('should finish downloading before an upload can overwrite a source', async () => {
+      setup({
+        logo: image,
+        thumbnail: `${base}/logo.png`,
+        script: '',
+        existing: [`${base}/logo.png`, `${base}/thumbnail.png`],
+      })
+
+      const events: string[] = []
+      mocks.got.stream.mockImplementation((url: string) => Readable.from((async function* () {
+        //* Make the asset that is about to be overwritten the slowest download
+        if (url !== image)
+          await new Promise(resolve => setTimeout(resolve, 50))
+        yield Buffer.from('image')
+        events.push('download')
+      })()))
+      mocks.got.mockImplementation(async () => {
+        events.push('upload')
+        return { ok: true }
+      })
+
+      await run()
+
+      expect(events).toEqual([
+        'download',
+        'download',
+        'upload',
+        'upload',
+      ])
+    })
+
+    it('should only move assets down when closing gaps in the indices', async () => {
+      setup({
+        logo: `${base}/logo.png`,
+        thumbnail: `${base}/thumbnail.png`,
+        script: `const icons = ['${base}/0.png', '${base}/3.png']`,
+        existing: [
+          'logo',
+          'thumbnail',
+          '0',
+          '1',
+          '2',
+          '3',
+        ].map(name => `${base}/${name}.png`),
+      })
+
+      await run()
+
+      expect(files['presence.ts']).toBe(`const icons = ['${base}/0.png', '${base}/1.png']`)
+      expect(cdn).toEqual(new Set(['logo', 'thumbnail', '0', '1'].map(name => `${base}/${name}.png`)))
+      expect(await run()).toBe(0)
+    })
+
+    it('should update files for uploads when assets are moved in the same run', async () => {
+      setup({
+        logo: image,
+        thumbnail: `${base}/thumbnail.png`,
+        script: `const icon = '${base}/1.png'`,
+        existing: [
+          `${base}/logo.png`,
+          `${base}/thumbnail.png`,
+          `${base}/0.png`,
+          `${base}/1.png`,
+        ],
+      })
+
+      await run()
+
+      expect(files['presence.ts']).toBe(`const icon = '${base}/0.png'`)
+      expect(JSON.parse(files['metadata.json']).logo).toBe(`${base}/logo.png`)
+      expect(await run()).toBe(0)
     })
   })
 
