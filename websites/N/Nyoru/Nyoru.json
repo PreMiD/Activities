@@ -1,0 +1,166 @@
+{
+  "nyoru.activity": {
+    "description": "Page name. Feed of what friends are watching.",
+    "message": "Activity feed"
+  },
+  "nyoru.adultAnime": {
+    "description": "Shown instead of the title in privacy mode and for anime rated 18+.",
+    "message": "Watching an anime"
+  },
+  "nyoru.advent": {
+    "description": "Page name.",
+    "message": "Advent calendar"
+  },
+  "nyoru.awards": {
+    "description": "Page name.",
+    "message": "Nyoru Awards"
+  },
+  "nyoru.browsing": {
+    "description": "Shown above the name of the current page, for example \"Seasonal anime\".",
+    "message": "Browsing"
+  },
+  "nyoru.buttonGroup": {
+    "description": "Button on Discord. At most 32 characters.",
+    "message": "View Group"
+  },
+  "nyoru.buttonList": {
+    "description": "Button on Discord. At most 32 characters.",
+    "message": "View List"
+  },
+  "nyoru.buttonProfile": {
+    "description": "Button on Discord. At most 32 characters.",
+    "message": "View Profile"
+  },
+  "nyoru.by": {
+    "description": "Title and author of a list. {0} is the title, {1} is a nickname.",
+    "message": "{0} by {1}"
+  },
+  "nyoru.calendar": {
+    "description": "Page name.",
+    "message": "Episode release calendar"
+  },
+  "nyoru.character": {
+    "description": "Shown above the name of an anime character.",
+    "message": "Viewing a character"
+  },
+  "nyoru.conventions": {
+    "description": "Page name.",
+    "message": "Anime conventions"
+  },
+  "nyoru.discussion": {
+    "description": "Shown when the user reads the discussion of an episode. {0} is the episode number.",
+    "message": "Discussing episode {0}"
+  },
+  "nyoru.discussions": {
+    "description": "Page name.",
+    "message": "Episode discussions"
+  },
+  "nyoru.episode": {
+    "description": "{0} is the episode number.",
+    "message": "Episode {0}"
+  },
+  "nyoru.episodeOf": {
+    "description": "{0} is the episode number, {1} is the number of episodes.",
+    "message": "Episode {0} of {1}"
+  },
+  "nyoru.fantasy": {
+    "description": "Page name. A game where users pick a team of anime.",
+    "message": "Anime fantasy league"
+  },
+  "nyoru.forYou": {
+    "description": "Page name.",
+    "message": "Recommendations"
+  },
+  "nyoru.group": {
+    "description": "Shown above the name of a fansub group.",
+    "message": "Viewing a group"
+  },
+  "nyoru.groups": {
+    "description": "Page name.",
+    "message": "Fansub groups"
+  },
+  "nyoru.home": {
+    "description": "Shown on the home page.",
+    "message": "Looking for something to watch"
+  },
+  "nyoru.ideas": {
+    "description": "Page name. Users suggest and vote on new features.",
+    "message": "Community ideas"
+  },
+  "nyoru.journal": {
+    "description": "Page name.",
+    "message": "Watch journal"
+  },
+  "nyoru.list": {
+    "description": "Shown above the title of an anime list made by a user.",
+    "message": "Viewing an anime list"
+  },
+  "nyoru.marathon": {
+    "description": "Shown above the name of a watching challenge.",
+    "message": "Viewing a marathon"
+  },
+  "nyoru.profile": {
+    "description": "Shown above the nickname of a user.",
+    "message": "Viewing a profile"
+  },
+  "nyoru.quests": {
+    "description": "Page name.",
+    "message": "Quests"
+  },
+  "nyoru.rankings": {
+    "description": "Page name.",
+    "message": "Anime rankings"
+  },
+  "nyoru.recruitment": {
+    "description": "Page name. Joining the Nyoru team.",
+    "message": "Recruitment"
+  },
+  "nyoru.rewind": {
+    "description": "Page name. Yearly summary of watched anime.",
+    "message": "Nyoru Rewind"
+  },
+  "nyoru.room": {
+    "description": "Shown when watching with others. {0} is the number of people in the room, including the user.",
+    "message": "Watching together ({0})"
+  },
+  "nyoru.seasons": {
+    "description": "Page name.",
+    "message": "Seasonal anime"
+  },
+  "nyoru.shop": {
+    "description": "Page name. Profile frames and themes for coins earned on the site.",
+    "message": "Cosmetics shop"
+  },
+  "nyoru.staff": {
+    "description": "Shown above the name of a voice actor or another anime creator.",
+    "message": "Viewing a creator"
+  },
+  "nyoru.studio": {
+    "description": "Shown above the name of an anime studio.",
+    "message": "Viewing a studio"
+  },
+  "nyoru.tierlist": {
+    "description": "Shown above the title of a tier list.",
+    "message": "Viewing a tier list"
+  },
+  "nyoru.tierlistEdit": {
+    "description": "Shown when the user is making a tier list.",
+    "message": "Making a tier list"
+  },
+  "nyoru.tierlists": {
+    "description": "Page name.",
+    "message": "Tier lists"
+  },
+  "nyoru.together": {
+    "description": "Page name. Rooms where users watch anime at the same time.",
+    "message": "Watch together"
+  },
+  "nyoru.tv": {
+    "description": "Shown when the user watches in TV mode.",
+    "message": "Watching on TV"
+  },
+  "nyoru.updates": {
+    "description": "Page name.",
+    "message": "What's new"
+  }
+}
