@@ -18,6 +18,7 @@ async function getStrings() {
   return presence.getStrings({
     paused: 'general.paused',
     playing: 'general.playing',
+    progress: 'nyoru.progress',
     searchFor: 'general.searchFor',
     viewAnime: 'general.viewAnAnime',
     buttonEpisode: 'general.buttonViewEpisode',
@@ -25,6 +26,7 @@ async function getStrings() {
     activity: 'nyoru.activity',
     adultAnime: 'nyoru.adultAnime',
     advent: 'nyoru.advent',
+    announcements: 'nyoru.announcements',
     awards: 'nyoru.awards',
     browsing: 'nyoru.browsing',
     buttonGroup: 'nyoru.buttonGroup',
@@ -32,8 +34,12 @@ async function getStrings() {
     buttonProfile: 'nyoru.buttonProfile',
     by: 'nyoru.by',
     calendar: 'nyoru.calendar',
+    catalog: 'nyoru.catalog',
     character: 'nyoru.character',
+    clip: 'nyoru.clip',
     conventions: 'nyoru.conventions',
+    cosmetics: 'nyoru.cosmetics',
+    developers: 'nyoru.developers',
     discussion: 'nyoru.discussion',
     discussions: 'nyoru.discussions',
     episode: 'nyoru.episode',
@@ -42,6 +48,7 @@ async function getStrings() {
     forYou: 'nyoru.forYou',
     group: 'nyoru.group',
     groups: 'nyoru.groups',
+    help: 'nyoru.help',
     home: 'nyoru.home',
     ideas: 'nyoru.ideas',
     journal: 'nyoru.journal',
@@ -60,6 +67,7 @@ async function getStrings() {
     tierlist: 'nyoru.tierlist',
     tierlistEdit: 'nyoru.tierlistEdit',
     tierlists: 'nyoru.tierlists',
+    today: 'nyoru.today',
     together: 'nyoru.together',
     tv: 'nyoru.tv',
     updates: 'nyoru.updates',
@@ -68,19 +76,25 @@ async function getStrings() {
 
 type StringName = keyof Awaited<ReturnType<typeof getStrings>>
 
-// First path segment -> name of the section. Sections missing here (messages, settings, support
-// tickets, sign-in...) are private or minor and show only "Browsing".
+// First path segment -> name of the section. Sections missing here are minor and show only "Browsing".
 const sections: Record<string, StringName> = {
   'activity': 'activity',
   'advent': 'advent',
+  'announcements': 'announcements',
   'awards': 'awards',
+  'browse': 'catalog',
   'calendar': 'calendar',
+  'catalog': 'catalog',
+  'clip': 'clip',
   'conventions': 'conventions',
+  'cosmetics': 'cosmetics',
+  'developers': 'developers',
   'discover': 'forYou',
   'discussions': 'discussions',
   'fantasy': 'fantasy',
   'for-you': 'forYou',
   'groups': 'groups',
+  'help': 'help',
   'ideas': 'ideas',
   'journal': 'journal',
   'quests': 'quests',
@@ -92,6 +106,7 @@ const sections: Record<string, StringName> = {
   'seasons': 'seasons',
   'shop': 'shop',
   'tierlists': 'tierlists',
+  'today': 'today',
   'together': 'together',
   'updates': 'updates',
   'wrapped': 'rewind',
@@ -111,6 +126,19 @@ const subjects: Record<string, { text: StringName, button?: StringName }> = {
   studio: { text: 'studio' },
   tierlist: { text: 'tierlist', button: 'buttonList' },
   wrapped: { text: 'rewind' },
+}
+
+// Private pages and staff tools: nothing is shown there, not even "Browsing"
+const hidden = /^\/(?:access-blocked|admin|appeals|authorize|chat|discord-relink|forgot-password|help\/(?:admin|tickets)|login|maintenance|messages|notifications|oauth|offline|proposals|register|reset-password|room|screen|settings|support|verify-email)(?:\/|$)/
+
+function clock(seconds: number): string {
+  const s = Math.floor(seconds)
+  const h = Math.floor(s / 3600)
+  const m = Math.floor(s / 60) % 60
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return h
+    ? `${h}:${pad(m)}:${pad(s % 60)}`
+    : `${m}:${pad(s % 60)}`
 }
 
 let startTimestamp = Math.floor(Date.now() / 1000)
@@ -159,6 +187,9 @@ presence.on('UpdateData', async () => {
     startTimestamp = Math.floor(Date.now() / 1000)
   }
 
+  if (hidden.test(pathname))
+    return presence.clearActivity()
+
   const isTv = hostname.startsWith('tv.') || /^\/tv(?:\/|$)/.test(pathname)
   const isRecruitment = hostname.startsWith('rekrutacja.')
   // TV mode does not expose the age rating, so it is treated like anime rated 18+
@@ -204,10 +235,17 @@ presence.on('UpdateData', async () => {
       presenceData.smallImageKey = playback.paused ? Assets.Pause : Assets.Play
       presenceData.smallImageText = playback.paused ? strings.paused : strings.playing
 
-      if (playback.paused)
+      if (playback.paused) {
         delete presenceData.startTimestamp
-      else
+        // Discord shows no progress bar for a paused video, so the position goes into the text
+        const position = fill(strings.progress, clock(playback.currentTime), clock(playback.duration))
+        presenceData.state = presenceData.state
+          ? `${presenceData.state} (${position})`
+          : position
+      }
+      else {
         [presenceData.startTimestamp, presenceData.endTimestamp] = getTimestamps(playback.currentTime, playback.duration)
+      }
     }
   }
   else if (!showBrowsing) {

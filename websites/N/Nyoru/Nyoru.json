@@ -11,6 +11,10 @@
     "description": "Page name.",
     "message": "Advent calendar"
   },
+  "nyoru.announcements": {
+    "description": "Section with news from the site team.",
+    "message": "Announcements"
+  },
   "nyoru.awards": {
     "description": "Page name.",
     "message": "Nyoru Awards"
@@ -39,13 +43,29 @@
     "description": "Page name.",
     "message": "Episode release calendar"
   },
+  "nyoru.catalog": {
+    "description": "List of all anime on the site.",
+    "message": "Anime catalog"
+  },
   "nyoru.character": {
     "description": "Shown above the name of an anime character.",
     "message": "Viewing a character"
   },
+  "nyoru.clip": {
+    "description": "Shown when watching a short clip cut from an episode.",
+    "message": "Watching a clip"
+  },
   "nyoru.conventions": {
     "description": "Page name.",
     "message": "Anime conventions"
+  },
+  "nyoru.cosmetics": {
+    "description": "Profile decorations (frames, backgrounds, effects).",
+    "message": "Profile cosmetics"
+  },
+  "nyoru.developers": {
+    "description": "Documentation for developers of the public API.",
+    "message": "API for developers"
   },
   "nyoru.discussion": {
     "description": "Shown when the user reads the discussion of an episode. {0} is the episode number.",
@@ -79,6 +99,10 @@
     "description": "Page name.",
     "message": "Fansub groups"
   },
+  "nyoru.help": {
+    "description": "Help center with questions and answers.",
+    "message": "Help center"
+  },
   "nyoru.home": {
     "description": "Shown on the home page.",
     "message": "Looking for something to watch"
@@ -102,6 +126,10 @@
   "nyoru.profile": {
     "description": "Shown above the nickname of a user.",
     "message": "Viewing a profile"
+  },
+  "nyoru.progress": {
+    "description": "Position in a paused episode. {0} is the current time, {1} is the length, e.g. 12:03 / 23:40.",
+    "message": "{0} / {1}"
   },
   "nyoru.quests": {
     "description": "Page name.",
@@ -150,6 +178,10 @@
   "nyoru.tierlists": {
     "description": "Page name.",
     "message": "Tier lists"
+  },
+  "nyoru.today": {
+    "description": "Page with what is new on the site today.",
+    "message": "Today on Nyoru"
   },
   "nyoru.together": {
     "description": "Page name. Rooms where users watch anime at the same time.",
