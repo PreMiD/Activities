@@ -28,11 +28,20 @@ presence.on('UpdateData', async () => {
   const homepageStates: Record<string, string> = { // all homepage Fortnite islands
     '': 'Looking at the Battle Royale map',
     'blitz': 'Looking at the Blitz Royale map',
+    'asteria': 'Looking at the Blitz Royale map',
+    'stranger-things': 'Looking at the Blitz Royale map',
+    'starfall': 'Looking at the Blitz Royale map',
+    'stark': 'Looking at the Blitz Royale map',
     'og': 'Looking at the Fortnite OG map',
     'reload': 'Looking at the Reload map',
     'reload-desert': 'Looking at the Reload map',
     'slurp-rush': 'Looking at the Reload map',
     'squid-game': 'Looking at the Reload map',
+    'surfcity': 'Looking at the Reload map',
+    'nitemare': 'Looking at the Reload map',
+    'elite': 'Looking at the Reload map',
+    'springfield': 'Looking at the Reload map',
+    'doomsday': 'Looking at the Reload map',
   }
 
   const sitePages: Record<string, { details: string, state: string, key: string, button: string }> = { // list of all page RPCs that don't require extra code
@@ -226,17 +235,16 @@ presence.on('UpdateData', async () => {
 
   const statPages: Record<string, string> = { // all versions of the stats page
     'stats': 'Viewing player stats',
-    'br-stats': 'Viewing Battle Royale stats',
-    'blitz-stats': 'Viewing Blitz Royale stats',
-    'og-stats': 'Viewing Fortnite OG stats',
-    'reload-stats': 'Viewing Reload stats',
-    'ranked-stats': 'Viewing Ranked stats',
-    'ranked-reload-stats': 'Viewing Ranked Reload stats',
-    'ballistic-stats': 'Viewing Ballistic stats',
-    'racing-stats': 'Viewing Racing stats',
+    'br': 'Viewing Battle Royale stats',
+    'blitz': 'Viewing Blitz Royale stats',
+    'reload': 'Viewing Reload stats',
+    'ranked': 'Viewing Ranked stats',
+    'ranked-reload': 'Viewing Ranked Reload stats',
+    'arena': 'Viewing Ranked Arena Boxfights stats',
   }
 
   const page = urlpath[1] ?? ''
+  const mapKey = page || params.get('map') || ''
 
   if (setting.privacy) {
     presenceData.details = 'Browsing website'
@@ -244,9 +252,9 @@ presence.on('UpdateData', async () => {
     presenceData.smallImageKey = Assets.Question
   }
 
-  else if (homepageStates[page]) {
+  else if (homepageStates[mapKey]) {
     presenceData.details = 'Homepage'
-    presenceData.state = homepageStates[page]
+    presenceData.state = homepageStates[mapKey]
   }
   else if (sitePages[page]) {
     presenceData.details = sitePages[page].details
@@ -262,8 +270,9 @@ presence.on('UpdateData', async () => {
     }
   }
   else if (statPages[page]) {
+    const mode = urlpath[2] ?? ''
     presenceData.details = 'Stats'
-    presenceData.state = statPages[page]
+    presenceData.state = statPages[mode] ?? 'Viewing player stats'
     presenceData.smallImageKey = Assets.Search
   }
 
@@ -304,6 +313,32 @@ presence.on('UpdateData', async () => {
     }
   }
 
+  else if (urlpath[1] === 'sprites') {
+    presenceData.details = 'Sprites'
+    presenceData.state = 'Browsing all sprites'
+    if (!setting.privacy) {
+      presenceData.buttons = [
+        {
+          label: 'View Sprites',
+          url: document.location.href,
+        },
+      ]
+    }
+  }
+
+  if (urlpath[1] === 'sprites' && params.get('filter')) {
+    presenceData.details = 'Sprites'
+    presenceData.state = `Browsing all ${params.get('filter')} sprites`
+    if (!setting.privacy) {
+      presenceData.buttons = [
+        {
+          label: 'View Sprites',
+          url: document.location.href,
+        },
+      ]
+    }
+  }
+
   else if (urlpath[1] === 'cosmetics') {
     presenceData.details = 'Cosmetics'
     presenceData.state = 'Browsing all cosmetics'
@@ -314,7 +349,7 @@ presence.on('UpdateData', async () => {
       },
     ]
   }
-  if (params.get('id')) { // grab ID of a cosmetic and display information about it in the RPC
+  if (!['sprites', 'locker'].includes(page) && params.get('id')) { // grab ID of a cosmetic and display information about it in the RPC
     const cosmeticType = document.querySelector<HTMLMetaElement>('[class="fn-detail-type"]')
     const cosmeticName = document.querySelector<HTMLMetaElement>('[class="fn-detail-name"]')
     presenceData.details = `Viewing ${cosmeticType?.textContent ?? 'a cosmetic'}`
@@ -326,21 +361,50 @@ presence.on('UpdateData', async () => {
       },
     ]
   }
+  else if (urlpath[1] === 'locker') {
+    presenceData.details = 'Locker'
+    presenceData.state = 'Viewing their locker'
+    if (!setting.privacy) {
+      presenceData.buttons = [
+        {
+          label: 'View Locker',
+          url: document.location.href,
+        },
+      ]
+    }
+  }
   const cosmeticFilters: Record<string, string> = { // list of the main filter types on the cosmetics page along with their RPC state
-    outfit: 'Looking at outfits',
-    emote: 'Looking at emotes',
-    pickaxe: 'Looking at pickaxes',
-    backpack: 'Looking at backblings',
-    glider: 'Looking at gliders',
-    kicks: 'Looking at kicks',
-    wrap: 'Looking at wraps',
-    loadingscreen: 'Looking at loading screens',
-    music: 'Looking at jam tracks',
-    contrail: 'Looking at contrails',
-    spray: 'Looking at sprays',
-    emoji: 'Looking at emojis',
-    banner: 'Looking at banners',
-    bundle: 'Looking at bundles',
+    'outfit': 'Looking at outfits',
+    'emote': 'Looking at emotes',
+    'pickaxe': 'Looking at pickaxes',
+    'backpack': 'Looking at backblings',
+    'glider': 'Looking at gliders',
+    'kicks': 'Looking at kicks',
+    'wrap': 'Looking at wraps',
+    'loadingscreen': 'Looking at loading screens',
+    'music': 'Looking at music packs',
+    'contrail': 'Looking at contrails',
+    'spray': 'Looking at sprays',
+    'emoji': 'Looking at emojis',
+    'banner': 'Looking at banners',
+    'bundle': 'Looking at bundles',
+    'car': 'Looking at cars',
+    'decal': 'Looking at decals',
+    'wheels': 'Looking at wheels',
+    'trail': 'Looking at trails',
+    'boost': 'Looking at boosts',
+    'jamtrack': 'Looking at jam tracks',
+    'instrument': 'Looking at instruments',
+    'guitar': 'Looking at guitars',
+    'bass': 'Looking at basses',
+    'drums': 'Looking at drums',
+    'keytar': 'Looking at keytars',
+    'microphone': 'Looking at microphones',
+    'aura': 'Looking at auras',
+    'lego-outfit': 'Looking at lego outfits',
+    'lego-emote': 'Looking at lego emotes',
+    'build': 'Looking at lego builds',
+    'decor': 'Looking at lego decors',
   }
 
   const type = params.get('type')
