@@ -11,7 +11,7 @@
     "Tracksy"
   ],
   "description": {
-    "en": "Traksy has live signalling maps of Great Britain's railway, showing every train and signal in an area, plus live timetables for stations, journeys and trains, using Network Rail data. This is an unofficial activity, not made by or affiliated with Traksy Limited. It was built by Kieranl29 Productions (kl29.co.uk), a regular user of the site."
+    "en": "Traksy has live signalling maps of Great Britain's railway, showing every train and signal in an area, plus live timetables for stations, journeys and trains, using Network Rail data."
   },
   "url": "traksy.uk",
   "regExp": "^https?[:][/][/](www[.])?traksy[.]uk[/]",
