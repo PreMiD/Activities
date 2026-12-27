@@ -83,6 +83,14 @@
     "description": "{0} is the episode number, {1} is the number of episodes.",
     "message": "Episode {0} of {1}"
   },
+  "nyoru.episodeShort": {
+    "description": "Short episode number next to the anime title. {0} is the episode number.",
+    "message": "Ep. {0}"
+  },
+  "nyoru.episodeShortOf": {
+    "description": "Short episode number next to the anime title. {0} is the episode number, {1} is the number of episodes.",
+    "message": "Ep. {0}/{1}"
+  },
   "nyoru.fantasy": {
     "description": "Page name. A game where users pick a team of anime.",
     "message": "Anime fantasy league"
@@ -122,6 +130,10 @@
   "nyoru.marathon": {
     "description": "Shown above the name of a watching challenge.",
     "message": "Viewing a marathon"
+  },
+  "nyoru.pausedAt": {
+    "description": "Position in a paused episode. {0} is the current time, {1} is the length, e.g. 12:03 / 23:40.",
+    "message": "Paused {0} / {1}"
   },
   "nyoru.profile": {
     "description": "Shown above the nickname of a user.",

@@ -17,6 +17,7 @@ interface Playback {
 async function getStrings() {
   return presence.getStrings({
     paused: 'general.paused',
+    pausedAt: 'nyoru.pausedAt',
     playing: 'general.playing',
     searchFor: 'general.searchFor',
     viewAnime: 'general.viewAnAnime',
@@ -43,6 +44,8 @@ async function getStrings() {
     discussions: 'nyoru.discussions',
     episode: 'nyoru.episode',
     episodeOf: 'nyoru.episodeOf',
+    episodeShort: 'nyoru.episodeShort',
+    episodeShortOf: 'nyoru.episodeShortOf',
     fantasy: 'nyoru.fantasy',
     forYou: 'nyoru.forYou',
     group: 'nyoru.group',
@@ -130,6 +133,19 @@ const subjects: Record<string, { text: StringName, button?: StringName }> = {
 // Private pages and staff tools: nothing is shown there, not even "Browsing"
 const hidden = /^\/(?:access-blocked|admin|appeals|authorize|chat|discord-relink|forgot-password|help\/(?:admin|tickets)|login|maintenance|messages|notifications|oauth|offline|proposals|register|reset-password|room|screen|settings|support|verify-email)(?:\/|$)/
 
+// About as many characters as fit on the first line of the activity card, together with the episode number
+const TITLE_LENGTH = 24
+
+function clock(seconds: number): string {
+  const total = Math.floor(seconds)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  const hours = Math.floor(total / 3600)
+  const minutes = Math.floor(total / 60) % 60
+  return hours
+    ? `${hours}:${pad(minutes)}:${pad(total % 60)}`
+    : `${minutes}:${pad(total % 60)}`
+}
+
 let startTimestamp = Math.floor(Date.now() / 1000)
 let currentKey = ''
 let iframePlayback: Playback | null = null
@@ -197,15 +213,20 @@ presence.on('UpdateData', async () => {
       return presence.clearActivity()
 
     if (showDetails && title) {
-      const number = fill(episodes ? strings.episodeOf : strings.episode, episode, episodes)
+      const number = fill(episodes ? strings.episodeShortOf : strings.episodeShort, episode, episodes)
+      // Discord cuts the end of a long line, so the title is shortened and the episode number stays visible
+      const shortTitle = title.length > TITLE_LENGTH
+        ? `${title.slice(0, TITLE_LENGTH - 1).trimEnd()}…`
+        : title
+      if (shortTitle !== title)
+        presenceData.largeImageText = title
 
       if (titleAsName)
         presenceData.name = title
-      presenceData.details = title
+      // Name and episode stay on the first line, so it does not change between playing and paused
+      presenceData.details = `${shortTitle} · ${number}`
       presenceData.statusDisplayType = StatusDisplayType.Details
       presenceData.state = episodeTitle
-        ? `${number} - ${episodeTitle}`
-        : number
       presenceData.detailsUrl = `https://nyoru.pl/anime/${slug}`
       // Built by hand, because the current address may contain the code of a private room
       presenceData.buttons = [
@@ -224,11 +245,18 @@ presence.on('UpdateData', async () => {
       presenceData.smallImageKey = playback.paused ? Assets.Pause : Assets.Play
       presenceData.smallImageText = playback.paused ? strings.paused : strings.playing
 
-      // Also while paused: the bottom line then shows the position in the episode, not the time since the page opened.
-      // Recomputed on every update, so it does not run on while the video stands still.
-      const [start, end] = getTimestamps(playback.currentTime, playback.duration)
-      presenceData.startTimestamp = start
-      presenceData.endTimestamp = end
+      if (playback.paused) {
+        // Discord cannot stop a progress bar, so a paused episode gets its position as plain text instead
+        delete presenceData.startTimestamp
+        if (presenceData.state)
+          presenceData.largeImageText ??= presenceData.state
+        presenceData.state = fill(strings.pausedAt, clock(playback.currentTime), clock(playback.duration))
+      }
+      else {
+        const [start, end] = getTimestamps(playback.currentTime, playback.duration)
+        presenceData.startTimestamp = start
+        presenceData.endTimestamp = end
+      }
     }
   }
   else if (!showBrowsing) {
