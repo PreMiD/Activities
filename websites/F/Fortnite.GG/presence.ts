@@ -250,9 +250,11 @@ presence.on('UpdateData', async () => {
     presenceData.details = 'Browsing website'
     presenceData.smallImageText = 'Privacy mode enabled'
     presenceData.smallImageKey = Assets.Question
+    presence.setActivity(presenceData)
+    return
   }
 
-  else if (homepageStates[mapKey]) {
+  if (homepageStates[mapKey]) {
     presenceData.details = 'Homepage'
     presenceData.state = homepageStates[mapKey]
   }
