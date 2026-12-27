@@ -18,7 +18,6 @@ async function getStrings() {
   return presence.getStrings({
     paused: 'general.paused',
     playing: 'general.playing',
-    progress: 'nyoru.progress',
     searchFor: 'general.searchFor',
     viewAnime: 'general.viewAnAnime',
     buttonEpisode: 'general.buttonViewEpisode',
@@ -131,16 +130,6 @@ const subjects: Record<string, { text: StringName, button?: StringName }> = {
 // Private pages and staff tools: nothing is shown there, not even "Browsing"
 const hidden = /^\/(?:access-blocked|admin|appeals|authorize|chat|discord-relink|forgot-password|help\/(?:admin|tickets)|login|maintenance|messages|notifications|oauth|offline|proposals|register|reset-password|room|screen|settings|support|verify-email)(?:\/|$)/
 
-function clock(seconds: number): string {
-  const s = Math.floor(seconds)
-  const h = Math.floor(s / 3600)
-  const m = Math.floor(s / 60) % 60
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return h
-    ? `${h}:${pad(m)}:${pad(s % 60)}`
-    : `${m}:${pad(s % 60)}`
-}
-
 let startTimestamp = Math.floor(Date.now() / 1000)
 let currentKey = ''
 let iframePlayback: Playback | null = null
@@ -235,17 +224,11 @@ presence.on('UpdateData', async () => {
       presenceData.smallImageKey = playback.paused ? Assets.Pause : Assets.Play
       presenceData.smallImageText = playback.paused ? strings.paused : strings.playing
 
-      if (playback.paused) {
-        delete presenceData.startTimestamp
-        // Discord shows no progress bar for a paused video, so the position goes into the text
-        const position = fill(strings.progress, clock(playback.currentTime), clock(playback.duration))
-        presenceData.state = presenceData.state
-          ? `${presenceData.state} (${position})`
-          : position
-      }
-      else {
-        [presenceData.startTimestamp, presenceData.endTimestamp] = getTimestamps(playback.currentTime, playback.duration)
-      }
+      // Also while paused: the bottom line then shows the position in the episode, not the time since the page opened.
+      // Recomputed on every update, so it does not run on while the video stands still.
+      const [start, end] = getTimestamps(playback.currentTime, playback.duration)
+      presenceData.startTimestamp = start
+      presenceData.endTimestamp = end
     }
   }
   else if (!showBrowsing) {

@@ -127,10 +127,6 @@
     "description": "Shown above the nickname of a user.",
     "message": "Viewing a profile"
   },
-  "nyoru.progress": {
-    "description": "Position in a paused episode. {0} is the current time, {1} is the length, e.g. 12:03 / 23:40.",
-    "message": "{0} / {1}"
-  },
   "nyoru.quests": {
     "description": "Page name.",
     "message": "Quests"
