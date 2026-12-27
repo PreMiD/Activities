@@ -91,7 +91,7 @@ presence.on('UpdateData', async () => {
   const { hostname, href, pathname } = document.location
   const path = pathname.split('/').filter(Boolean)
   const media = document.querySelector<HTMLMediaElement>('video, audio')
-  const isPlaying = !!media && !media.paused
+  let isPlaying = !!media && !media.paused
   const heading = getText('h1')
   let isBrowsing = false
   const presenceData: PresenceData = {
@@ -105,10 +105,11 @@ presence.on('UpdateData', async () => {
 
     if (isRoom) {
       const room = await getRoom(conference, page)
-      const current = room?.talks.current
-      const talk = current && !current.special
-        ? current
-        : null
+      const now = Date.now() / 1000
+      const talk = [room?.talks.current, room?.talks.next]
+        .find(talk => talk && !talk.special && talk.start <= now && now < talk.end)
+      // Playback may have changed while the schedule was loading
+      isPlaying = !!media && !media.paused
       const roomName = `${room?.display.trim() ?? heading} (${conference.toUpperCase()})`
       const isWaiting = !talk && (!isPlaying || !!room?.talks.next)
 
