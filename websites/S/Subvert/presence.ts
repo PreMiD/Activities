@@ -5,7 +5,7 @@ const presence = new Presence({
 })
 
 enum ActivityAssets {
-  Logo = 'https://i.imgur.com/Z8fEa53.png',
+  Logo = 'https://cdn.rcd.gg/PreMiD/websites/S/Subvert/assets/logo.png',
 }
 
 interface Track {
