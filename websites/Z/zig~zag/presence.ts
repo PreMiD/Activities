@@ -313,8 +313,10 @@ presence.on('UpdateData', async () => {
 
   // the artist zig~zag lists comes first; then "Artist - Song" from the title; then the channel that uploaded it
   artist = readZigzagArtist() || artist
-  if (!artist && videoId)
-    artist = channels.get(videoId) ?? ''
+  // look the channel up by the video the title came from, so a song change can't pair one track's title with another's channel
+  const titleVideoId = player.videoId || videoId
+  if (!artist && titleVideoId)
+    artist = channels.get(titleVideoId) ?? ''
 
   const presenceData: PresenceData = {
     type: ActivityType.Listening,
