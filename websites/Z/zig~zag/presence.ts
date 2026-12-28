@@ -78,9 +78,10 @@ function channelFromMessage(data: unknown): [string, string] | null {
     }
   }
   const videoData = (message as { info?: { videoData?: { video_id?: string, author?: string } } } | null)?.info?.videoData
-  return videoData?.video_id && videoData.author
-    ? [videoData.video_id, videoData.author.replace(/ - Topic$/, '').trim()]
-    : null
+  if (!videoData?.video_id || !videoData.author)
+    return null
+  const channel = videoData.author.replace(/ - Topic$/, '').trim()
+  return [videoData.video_id, channel]
 }
 
 window.addEventListener('message', (event: MessageEvent) => {
