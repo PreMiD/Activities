@@ -151,8 +151,12 @@ presence.on('UpdateData', async () => {
   ])
 
   const requestedUrl = readPlayer()?.trackUrl ?? ''
+  // don't hold up the status for a slow page: the album is added by a later update instead
   const albumTitle = requestedUrl
-    ? await getAlbum(requestedUrl)
+    ? await Promise.race([
+        getAlbum(requestedUrl),
+        new Promise<string>(resolve => setTimeout(resolve, 1000, '')),
+      ])
     : ''
   // read after waiting for the album, so that the song and its time are current
   const track = readPlayer()
