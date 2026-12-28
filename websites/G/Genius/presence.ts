@@ -28,8 +28,27 @@ async function getStrings() {
 
 function getAvatarUrl() {
   const avatar = document.querySelector<HTMLElement>('.profile_header-avatar')
-  return avatar
+  const avatarUrl = avatar
     ? getComputedStyle(avatar).backgroundImage.split('"')[1]
+    : undefined
+
+  if (avatarUrl)
+    return avatarUrl
+
+  const reactAvatar = document.querySelector<HTMLElement>(
+    '[class*="ArtistAvatar__Container"] [role="img"]',
+  )
+  return reactAvatar
+    ? getComputedStyle(reactAvatar).backgroundImage.split('"')[1]
+    : undefined
+}
+
+function getAlbumCoverUrl() {
+  const coverArt = document.querySelector<HTMLElement>(
+    '[class*="AlbumHeader-desktop__CoverArtContainer"] [role="img"][aria-label^="Cover art"]',
+  )
+  return coverArt
+    ? getComputedStyle(coverArt).backgroundImage.split('"')[1]
     : undefined
 }
 
@@ -38,7 +57,15 @@ function getProfileName() {
     .querySelector<HTMLElement>('h1.profile_identity-name_iq_and_role_icon')
     ?.cloneNode(true) as HTMLElement | undefined
   profileName?.querySelector('.profile_identity-iq')?.remove()
-  return profileName?.textContent?.trim()
+
+  const legacyName = profileName?.textContent?.trim()
+  if (legacyName)
+    return legacyName
+
+  return document
+    .querySelector<HTMLElement>('h1[class*="ArtistName__Name"]')
+    ?.textContent
+    ?.trim()
 }
 
 let strings: Awaited<ReturnType<typeof getStrings>>
@@ -87,10 +114,18 @@ presence.on('UpdateData', async () => {
       .querySelector<HTMLElement>('.header_with_cover_art-primary_info-primary_artist')
       ?.textContent
       ?.trim()
+      || document
+        .querySelector<HTMLElement>('[class*="AlbumHeader-desktop__ArtistList"]')
+        ?.textContent
+        ?.trim()
     const title = document
       .querySelector<HTMLElement>('h1.header_with_cover_art-primary_info-title')
       ?.textContent
       ?.trim()
+      || document
+        .querySelector<HTMLElement>('h1[class*="AlbumHeader-desktop__Title"]')
+        ?.textContent
+        ?.trim()
     const albumState = artist && title
       ? `${artist} — ${title}`
       : title
@@ -98,6 +133,7 @@ presence.on('UpdateData', async () => {
       presenceData.state = albumState
 
     const coverArt = document.querySelector<HTMLImageElement>('.cover_art-image')?.src
+      || getAlbumCoverUrl()
     if (coverArt)
       presenceData.largeImageKey = coverArt
 
@@ -133,7 +169,16 @@ presence.on('UpdateData', async () => {
     if (artwork)
       presenceData.largeImageKey = artwork
 
-    const mainArtist = artist?.split(',')[0]?.trim()
+    const firstArtist = document
+      .querySelector<HTMLElement>('[class*="SongHeader-desktop__CreditList"] a[href*="/artists/"]')
+      ?.textContent
+      ?.trim()
+      || document
+        .querySelector<HTMLElement>('[class*="SongHeader-mobile__CreditList"] a[href*="/artists/"]')
+        ?.textContent
+        ?.trim()
+
+    const mainArtist = firstArtist || artist?.split(',')[0]?.trim()
     const songState = mainArtist && title
       ? `${mainArtist} — ${title}`
       : title
