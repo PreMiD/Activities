@@ -1,4 +1,4 @@
-import { ActivityType, Assets } from 'premid'
+import { ActivityType, Assets, StatusDisplayType } from 'premid'
 
 const presence = new Presence({
   clientId: '1534742028368347156',
@@ -181,27 +181,77 @@ function getPlayback(): Playback | undefined {
 
 presence.on('UpdateData', async () => {
   const { pathname } = document.location
+
+  const [
+    showTitle,
+    playbackOnly,
+    statusDisplay,
+    progressBar,
+    hidePaused,
+  ] = await Promise.all([
+    presence.getSetting<boolean>('showTitle'),
+    presence.getSetting<boolean>('playbackOnly'),
+    presence.getSetting<number>('statusDisplay'),
+    presence.getSetting<boolean>('progressBar'),
+    presence.getSetting<boolean>('hidePaused'),
+  ])
+
+  if (document.location.pathname !== pathname)
+    return
+
+  const media = parseMedia(pathname)
+
+  function shouldHide() {
+    const video = document.querySelector('video')
+
+    if (playbackOnly && (!media || !video || video.readyState === 0 || video.ended))
+      return true
+
+    if (media && video?.paused && hidePaused)
+      return true
+
+    if (playbackOnly && video?.paused && video.played.length === 0)
+      return true
+
+    return false
+  }
+
+  if (shouldHide()) {
+    presence.clearActivity()
+    return
+  }
+
   const presenceData: PresenceData = {
     type: ActivityType.Watching,
+    name: 'Cinejoy',
     largeImageKey: LOGO,
     details: 'Browsing Cinejoy',
-    startTimestamp: browsingTimestamp,
   }
-  const media = parseMedia(pathname)
 
   if (media) {
     const info = await getInfo(media).catch(() => undefined)
 
     if (info) {
-      const name = getEpisodeName(media)
-      // "name" is the header, so this reads "Watching <title>"
-      presenceData.name = info.title
-      presenceData.details = name
-        ? `S${media.season} E${media.episode} · ${name}`
-        : info.subtitle || info.title
+      const episode = getEpisodeName(media)
+
+      presenceData.name = showTitle ? info.title : 'Cinejoy'
+      presenceData.details = info.title
       presenceData.largeImageKey = info.poster
       presenceData.largeImageText = info.title
-      delete presenceData.startTimestamp
+
+      if (media.type === 'tv') {
+        presenceData.state = episode
+          ? `S${media.season} E${media.episode} · ${episode}`
+          : info.subtitle
+      }
+      else {
+        const year = info.subtitle.match(/· (\d{4})$/)?.[1]
+
+        if (year)
+          presenceData.state = `Movie · ${year}`
+        else
+          presenceData.state = 'Movie'
+      }
     }
     else {
       presenceData.details = 'Watching Cinejoy'
@@ -209,36 +259,51 @@ presence.on('UpdateData', async () => {
   }
   else {
     const page = getStaticPageInfo()
+
     presenceData.details = page.details
+
     if (page.state)
       presenceData.state = page.state
+
+    if (progressBar)
+      presenceData.startTimestamp = browsingTimestamp
   }
 
+  const { play, pause } = await strings
   const playback = getPlayback()
 
-  if (playback)
-    delete presenceData.startTimestamp
-
   if (playback?.paused) {
-    const { pause } = await strings
     presenceData.state = pause
     presenceData.smallImageKey = Assets.Pause
     presenceData.smallImageText = pause
   }
   else if (playback) {
-    const start = Math.floor(Date.now() / 1000 - playback.currentTime)
-    presenceData.startTimestamp = start
     presenceData.smallImageKey = Assets.Play
-    presenceData.smallImageText = (await strings).play
+    presenceData.smallImageText = play
 
-    // An end time makes Discord draw a progress bar
-    if (await presence.getSetting<boolean>('progressBar') && Number.isFinite(playback.duration))
-      presenceData.endTimestamp = start + Math.floor(playback.duration)
+    if (progressBar) {
+      const start = Math.floor(
+        Date.now() / 1000 - playback.currentTime,
+      )
+
+      presenceData.startTimestamp = start
+
+      if (Number.isFinite(playback.duration))
+        presenceData.endTimestamp = start + Math.floor(playback.duration)
+    }
   }
 
-  // The page may have changed while waiting, so drop the stale update
+  presenceData.statusDisplayType = statusDisplay === 1 && presenceData.details
+  ? StatusDisplayType.Details
+  : StatusDisplayType.Name
+
   if (document.location.pathname !== pathname)
     return
+
+  if (shouldHide()) {
+    presence.clearActivity()
+    return
+  }
 
   presence.setActivity(presenceData)
 })

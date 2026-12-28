@@ -12,7 +12,7 @@
   },
   "url": "cinejoy.pk",
   "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*cinejoy[.]pk[/]",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "logo": "https://cdn.rcd.gg/PreMiD/websites/C/Cinejoy/assets/logo.png",
   "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/C/Cinejoy/assets/thumbnail.jpeg",
   "color": "#95FF50",
@@ -24,11 +24,36 @@
     "streaming"
   ],
   "settings": [
-    {
-      "id": "progressBar",
-      "title": "Show Progress Bar",
-      "icon": "fas fa-bars-progress",
-      "value": true
-    }
-  ]
+  {
+    "id": "showTitle",
+    "title": "Show Media Title as Presence",
+    "icon": "fas fa-desktop",
+    "value": false
+  },
+  {
+    "id": "playbackOnly",
+    "title": "Only Show When Watching",
+    "icon": "fas fa-play",
+    "value": true
+  },
+  {
+  "id": "statusDisplay",
+  "title": "Pick Status Display",
+  "icon": "fas fa-user-pen",
+  "value": 0,
+  "values": ["Name", "Details"]
+},
+  {
+    "id": "progressBar",
+    "title": "Show Timestamps",
+    "icon": "fas fa-stopwatch",
+    "value": true
+  },
+  {
+    "id": "hidePaused",
+    "title": "Hide When Paused",
+    "icon": "fas fa-pause-circle",
+    "value": true
+  }
+]
 }
