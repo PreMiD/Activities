@@ -1,0 +1,45 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "id": "1368817799052525614",
+    "name": "rajkoli_145"
+  },
+  "service": "Flocus",
+  "description": {
+    "en": "Flocus is a productivity dashboard with a Pomodoro timer for focus sessions and breaks."
+  },
+  "url": [
+    "app.flocus.com",
+    "flocus.com",
+    "www.flocus.com"
+  ],
+  "regExp": "^https?://(?:(?:app|www)[.])?flocus[.]com/",
+  "version": "1.0.0",
+  "logo": "https://media.beehiiv.com/cdn-cgi/image/width=512,height=512,format=png,fit=scale-down,onerror=redirect/uploads/publication/logo/3626c338-dadd-485c-bf7f-b20947069021/Flocus_Avatar_Gradient_MASTER.jpg",
+  "thumbnail": "https://flocus.com/resources/images/2c0a0f5adb465c87fc9e.jpg",
+  "color": "#8B5CF6",
+  "category": "other",
+  "tags": [
+    "productivity",
+    "pomodoro",
+    "focus",
+    "timer"
+  ],
+  "settings": [
+    {
+      "id": "timestamps",
+      "title": "Show Timestamps",
+      "icon": "fad fa-stopwatch",
+      "value": true,
+      "description": "Show the countdown while the Pomodoro timer is running and elapsed time while browsing."
+    },
+    {
+      "id": "browsing",
+      "title": "Show Browsing",
+      "icon": "fad fa-compass",
+      "value": true,
+      "description": "Show activity outside the focus page. Disabling this keeps focus sessions visible."
+    }
+  ]
+}
