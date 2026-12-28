@@ -11,9 +11,9 @@
   },
   "url": "hearthis.at",
   "regExp": "^https?[:][/][/](www[.])?hearthis[.]at[/]",
-  "version": "1.0.0",
-  "logo": "https://i.imgur.com/zGsEzns.png",
-  "thumbnail": "https://i.imgur.com/jqnjr59.jpeg",
+  "version": "1.0.1",
+  "logo": "https://cdn.rcd.gg/PreMiD/websites/H/hearthis.at/assets/logo.png",
+  "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/H/hearthis.at/assets/thumbnail.jpeg",
   "color": "#cb1606",
   "category": "music",
   "tags": [
