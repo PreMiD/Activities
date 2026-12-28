@@ -6,7 +6,7 @@ const presence = new Presence({
 const browsingTimestamp = Math.floor(Date.now() / 1000)
 
 enum ActivityAssets {
-  Logo = 'https://i.ibb.co/wZWLsHgZ/logo.png',
+  Logo = 'https://i.imgur.com/ZdtieoF.png',
 }
 
 // Polymarket prefixes translated pages with the language, e.g. /de/politics
