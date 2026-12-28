@@ -92,7 +92,7 @@ presence.on('UpdateData', async () => {
   }
 
   const { hostname } = document.location
-  const pathList = location.pathname.split('/').filter(Boolean)
+  const pathList = document.location.pathname.split('/').filter(Boolean)
 
   // HoYoWiki
   if (hostname === 'wiki.hoyolab.com') {
@@ -105,13 +105,13 @@ presence.on('UpdateData', async () => {
         break
       }
       case 'aggregate': {
-        presenceData.details = `${wikiPath} | HoYoWiki`
+        presenceData.details = wikiPath ? `${wikiPath} | HoYoWiki` : 'Browsing HoYoWiki'
         presenceData.state = wikiGame
         break
       }
       case 'entry': {
         const wikiUrl = document.querySelector<HTMLMetaElement>('meta[property="og:url"]')?.content
-        presenceData.details = `${wikiPath} | HoYoWiki`
+        presenceData.details = wikiPath ? `${wikiPath} | HoYoWiki` : 'Browsing HoYoWiki'
         presenceData.state = document.querySelector<HTMLElement>('nav.bread-crumb > div:nth-child(3) > span')?.textContent?.trim()
         presenceData.largeImageKey = document.querySelector<HTMLMetaElement>('meta[property="og:image"]')?.content
         presenceData.smallImageKey = document.querySelector<HTMLImageElement>('.detail-header-cover-name-elementals-wrapper img, .detail-header-cover-name-elemental-wrapper img')?.currentSrc
