@@ -15,9 +15,9 @@
     "www.flocus.com"
   ],
   "regExp": "^https?://(?:(?:app|www)[.])?flocus[.]com/",
-  "version": "1.0.0",
-  "logo": "https://media.beehiiv.com/cdn-cgi/image/width=512,height=512,format=png,fit=scale-down,onerror=redirect/uploads/publication/logo/3626c338-dadd-485c-bf7f-b20947069021/Flocus_Avatar_Gradient_MASTER.jpg",
-  "thumbnail": "https://flocus.com/resources/images/2c0a0f5adb465c87fc9e.jpg",
+  "version": "1.0.1",
+  "logo": "https://cdn.rcd.gg/PreMiD/websites/F/Flocus/assets/logo.jpg",
+  "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/F/Flocus/assets/thumbnail.jpg",
   "color": "#8B5CF6",
   "category": "other",
   "tags": [

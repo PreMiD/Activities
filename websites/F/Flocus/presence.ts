@@ -12,7 +12,7 @@ const sessionLabels = new Map([
 ])
 
 // Replace with the uploaded Imgur URL before submitting the Activity.
-const logo = 'https://media.beehiiv.com/cdn-cgi/image/width=512,height=512,format=png,fit=scale-down,onerror=redirect/uploads/publication/logo/3626c338-dadd-485c-bf7f-b20947069021/Flocus_Avatar_Gradient_MASTER.jpg'
+const logo = 'https://cdn.rcd.gg/PreMiD/websites/F/Flocus/assets/logo.jpg'
 
 let browsingTimestamp = Math.floor(Date.now() / 1000)
 
