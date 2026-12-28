@@ -14,7 +14,7 @@
     "subvert.fm"
   ],
   "regExp": "^https?[:][/][/](www[.])?subvert[.]fm[/]",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "logo": "https://cdn.rcd.gg/PreMiD/websites/S/Subvert/assets/logo.png",
   "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/S/Subvert/assets/thumbnail.png",
   "color": "#1B1B1B",
