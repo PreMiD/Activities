@@ -20,7 +20,7 @@
   },
   "url": "aniworld.to",
   "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*aniworld[.]to[/]",
-  "version": "2.2.2",
+  "version": "2.3.0",
   "logo": "https://cdn.rcd.gg/PreMiD/websites/A/AniWorld/assets/logo.png",
   "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/A/AniWorld/assets/thumbnail.png",
   "color": "#637cf9",
@@ -48,6 +48,15 @@
       "title": "Show Anime Title as Presence",
       "icon": "fad fa-tv",
       "value": true,
+      "if": {
+        "privacy": false
+      }
+    },
+    {
+      "id": "showAccount",
+      "title": "Show My Account",
+      "icon": "fad fa-user-circle",
+      "value": false,
       "if": {
         "privacy": false
       }

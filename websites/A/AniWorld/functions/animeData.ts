@@ -21,15 +21,37 @@ interface KitsuAnimeResponse {
 
 const KITSU_ANIME_API = 'https://kitsu.io/api/edge/anime'
 
+function getAnimeTitle(): string {
+  //* Episode pages put "Title · Staffel 1 · Episode 1" into the heading.
+  const context = document.querySelector('.episode-title__context')?.textContent
+  if (context)
+    return context.split('·')[0]!.trim() || 'AniWorld'
+
+  return document.querySelector('.series-hero__title')?.textContent?.trim()
+    || document.title.replace(/\s*\|\s*AniWorld\s*$/i, '').replace(/\s+(?:S\d+E\d+|Staffel \d+|Season \d+)$/i, '').trim()
+    || 'AniWorld'
+}
+
 export function getAnimeData(): AnimeData {
   const path = document.location.pathname.toLowerCase()
+  const season = path.match(/\/staffel-(\d+)/)?.[1]
+  const episode = Number(path.match(/\/episode-(\d+)/)?.[1]) || undefined
+
+  //* Movies live under "staffel-0" since the redesign, /filme/film-N is the old scheme.
+  const movie = season === '0'
+    ? episode
+    : Number(path.match(/\/filme\/film-(\d+)/)?.[1]) || undefined
 
   return {
-    slug: path.match(/^\/anime\/stream\/([^/]+)/)?.[1] ?? null,
-    title: document.querySelector('h1')?.textContent?.trim() || 'AniWorld',
-    season: Number(path.match(/\/staffel-(\d+)/)?.[1]) || undefined,
-    episode: Number(path.match(/\/episode-(\d+)/)?.[1]) || undefined,
-    movie: Number(path.match(/\/filme\/film-(\d+)/)?.[1]) || undefined,
+    slug: path.match(/^\/anime\/(?:stream\/)?([^/]+)/)?.[1] ?? null,
+    title: getAnimeTitle(),
+    season: movie === undefined && season !== undefined
+      ? Number(season)
+      : undefined,
+    episode: movie === undefined
+      ? episode
+      : undefined,
+    movie,
   }
 }
 

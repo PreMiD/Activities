@@ -11,21 +11,29 @@ const NCT_LOGO = 'https://cdn.rcd.gg/PreMiD/websites/N/NhacCuaTui/assets/logo.pn
 const songCoverCache = new Map<string, string>()
 
 interface NctStorageMusic {
-  name?: string
-  title?: string
-  key?: string
-  id?: string | number
-  songId?: string | number
-  artist?: string | Array<{ name?: string }>
-  artists?: string | Array<{ name?: string }>
-  image?: string
-  thumbnail?: string
-  cover?: string
-  avatar?: string
-  bgImage?: string
-  album?: string
-  songUrl?: string
-  url?: string
+  name?: unknown
+  title?: unknown
+  key?: unknown
+  id?: unknown
+  songId?: unknown
+  artist?: unknown
+  artists?: unknown
+  artistName?: unknown
+  image?: unknown
+  thumbnail?: unknown
+  cover?: unknown
+  avatar?: unknown
+  bgImage?: unknown
+  album?: unknown
+  songUrl?: unknown
+  linkShare?: unknown
+  url?: unknown
+}
+
+function toTrimmedString(value: unknown): string {
+  return typeof value === 'string'
+    ? value.trim()
+    : ''
 }
 
 function getCurrentMusicFromStorage(): NctStorageMusic | null {
@@ -33,7 +41,10 @@ function getCurrentMusicFromStorage(): NctStorageMusic | null {
     const raw = localStorage.getItem('currentMusic')
     if (!raw)
       return null
-    return JSON.parse(raw) as NctStorageMusic
+    const parsed: unknown = JSON.parse(raw)
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed))
+      return null
+    return parsed as NctStorageMusic
   }
   catch {
     return null
@@ -42,14 +53,36 @@ function getCurrentMusicFromStorage(): NctStorageMusic | null {
 
 function parseArtist(artistField: unknown): string {
   if (typeof artistField === 'string')
-    return artistField
+    return artistField.trim()
   if (Array.isArray(artistField)) {
     return artistField
-      .map(a => (typeof a === 'string'
-        ? a
-        : a?.name || ''))
+      .map((item) => {
+        if (typeof item === 'string')
+          return item.trim()
+        if (item && typeof item === 'object' && 'name' in item)
+          return toTrimmedString((item as { name?: unknown }).name)
+        return ''
+      })
       .filter(Boolean)
       .join(', ')
+  }
+  return ''
+}
+
+function parseAlbum(albumField: unknown): string {
+  if (typeof albumField === 'string')
+    return albumField.trim()
+  if (Array.isArray(albumField)) {
+    for (const item of albumField) {
+      const name = parseAlbum(item)
+      if (name)
+        return name
+    }
+    return ''
+  }
+  if (albumField && typeof albumField === 'object') {
+    const record = albumField as { name?: unknown, title?: unknown }
+    return toTrimmedString(record.name) || toTrimmedString(record.title)
   }
   return ''
 }
@@ -59,17 +92,42 @@ function normalizeString(str: string): string {
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036F]/g, '')
-    .replace(/[^a-z0-9]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/[^\p{L}\p{N}]/gu, '')
+}
+
+function isPlaceholder(text: string): boolean {
+  const trimmed = text.trim()
+  if (!trimmed)
+    return true
+  const norm = normalizeString(trimmed)
+  return (
+    norm.includes('chooseasong')
+    || norm.includes('chonbaihat')
+    || norm.includes('pilihlagu')
+  )
+}
+
+function isExactSongNameMatch(nameA: string, nameB: string): boolean {
+  const rawA = nameA.trim().toLowerCase()
+  const rawB = nameB.trim().toLowerCase()
+  if (!rawA || !rawB)
+    return false
+  if (rawA === rawB)
+    return true
+  const a = normalizeString(rawA)
+  const b = normalizeString(rawB)
+  return Boolean(a && b && a === b)
 }
 
 function isSongNameMatch(nameA: string, nameB: string): boolean {
-  if (!nameA || !nameB)
-    return false
+  if (isExactSongNameMatch(nameA, nameB))
+    return true
   const a = normalizeString(nameA)
   const b = normalizeString(nameB)
   if (!a || !b)
     return false
-  return a === b || a.includes(b) || b.includes(a)
+  return Math.min(a.length, b.length) >= 4 && (a.includes(b) || b.includes(a))
 }
 
 function formatTime(seconds: number): string {
@@ -80,8 +138,28 @@ function formatTime(seconds: number): string {
   return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`
 }
 
-function cleanImageUrl(url: string | null | undefined): string | null {
-  if (!url)
+function getPlayerElements(): Element[] {
+  return [
+    document.querySelector('.play-ctrl-wrap'),
+    document.querySelector('.music-player-wrap'),
+  ].filter((el): el is Element => Boolean(el))
+}
+
+function getPlayerTimes(players: Element[]): { currentTime: string, duration: string } {
+  for (const player of players) {
+    const timeEls = player.querySelectorAll('.progress-bar-wrap .time, .time-wrap .time')
+    if (timeEls.length >= 2) {
+      const cur = timeEls[0]?.textContent?.trim() || ''
+      const dur = timeEls[1]?.textContent?.trim() || ''
+      if (cur && dur && !cur.includes('--') && !dur.includes('--'))
+        return { currentTime: cur, duration: dur }
+    }
+  }
+  return { currentTime: '', duration: '' }
+}
+
+function cleanImageUrl(url: unknown): string | null {
+  if (typeof url !== 'string')
     return null
   let trimmed = url.trim()
   if (!trimmed || trimmed.startsWith('data:') || trimmed.startsWith('blob:'))
@@ -91,6 +169,7 @@ function cleanImageUrl(url: string | null | undefined): string | null {
     || trimmed.includes('default-topic-img')
     || trimmed.includes('default-artist-img')
     || trimmed.includes('default-video-img')
+    || trimmed.includes('default-user-img')
     || trimmed.includes('nct-share.png')
     || trimmed.includes('1x1')
   ) {
@@ -105,11 +184,11 @@ function cleanImageUrl(url: string | null | undefined): string | null {
     : null
 }
 
-async function getSongImage(
-  player: Element | null,
+function getSongImage(
+  players: Element[],
   songName: string,
   artists: string,
-): Promise<string> {
+): string {
   const cacheKey = `${songName} - ${artists}`.trim()
 
   if (cacheKey && songCoverCache.has(cacheKey)) {
@@ -118,7 +197,7 @@ async function getSongImage(
       return cached
   }
 
-  // LocalStorage currentMusic
+  // LocalStorage currentMusic (works in foreground, background tabs, and fullscreen)
   const storageMusic = getCurrentMusicFromStorage()
   if (storageMusic) {
     const rawCover
@@ -128,15 +207,38 @@ async function getSongImage(
         || storageMusic.avatar
         || storageMusic.bgImage
     const candidate = cleanImageUrl(rawCover)
-    const storageName = storageMusic.name || storageMusic.title
-    if (candidate && (!storageName || isSongNameMatch(storageName, songName))) {
+    const storageName = toTrimmedString(storageMusic.name) || toTrimmedString(storageMusic.title)
+    if (candidate && storageName && isExactSongNameMatch(storageName, songName)) {
       if (cacheKey)
         songCoverCache.set(cacheKey, candidate)
       return candidate
     }
   }
 
-  // MediaSession
+  // Player DOM image (handles immediate updates before throttled localStorage write)
+  if (document.visibilityState === 'visible') {
+    for (const player of players) {
+      const playerImgs = player.querySelectorAll<HTMLImageElement>(
+        '.music-cover img, .cover-wrap img, .nct-cover-img img, img.cover-media',
+      )
+      for (const img of Array.from(playerImgs)) {
+        const candidate = cleanImageUrl(
+          img.getAttribute('data-real-src')
+          || img.currentSrc
+          || img.src
+          || img.getAttribute('data-src')
+          || img.getAttribute('data-original'),
+        )
+        if (candidate) {
+          if (cacheKey)
+            songCoverCache.set(cacheKey, candidate)
+          return candidate
+        }
+      }
+    }
+  }
+
+  // MediaSession artwork
   if ('mediaSession' in navigator && navigator.mediaSession?.metadata) {
     const meta = navigator.mediaSession.metadata
     if (meta.title && isSongNameMatch(meta.title, songName) && meta.artwork?.length) {
@@ -151,31 +253,13 @@ async function getSongImage(
     }
   }
 
-  // DOM player img (chi khi tab visible)
-  if (document.visibilityState === 'visible' && player) {
-    const playerImgs = player.querySelectorAll<HTMLImageElement>(
-      '.music-cover img, .cover-wrap img, .nct-cover-img img, img.cover-media',
-    )
-    for (const img of Array.from(playerImgs)) {
-      const candidate = cleanImageUrl(
-        img.getAttribute('data-real-src')
-        || img.currentSrc
-        || img.src
-        || img.getAttribute('data-src')
-        || img.getAttribute('data-original'),
-      )
-      if (candidate) {
-        if (cacheKey)
-          songCoverCache.set(cacheKey, candidate)
-        return candidate
-      }
-    }
-  }
-
   return NCT_LOGO
 }
 
-function getSongInfo(player: Element | null): {
+function getSongInfo(
+  players: Element[],
+  audio: HTMLAudioElement | null,
+): {
   songName: string
   artists: string
   album: string
@@ -183,66 +267,98 @@ function getSongInfo(player: Element | null): {
   let songName = ''
   let artists = ''
   let album = ''
+  let domHasPlaceholder = false
 
-  if (player) {
-    const nameEl = player.querySelector('.music-info .name, .music-info .song-name')
-    if (nameEl) {
-      const text = nameEl.textContent?.trim() || ''
-      if (text && !text.toLowerCase().includes('choose a song') && !text.toLowerCase().includes('chon bai hat'))
-        songName = text
-    }
-
-    let artistEls = player.querySelectorAll('.music-info .artist .name-text')
-    if (artistEls.length === 0)
-      artistEls = player.querySelectorAll('.music-info .artist a')
-    if (artistEls.length === 0)
-      artistEls = player.querySelectorAll('.music-info .artist .item-row')
-
-    if (artistEls.length > 0) {
-      const uniqueArtists = new Set<string>()
-      for (const el of Array.from(artistEls)) {
-        const name = el.textContent?.trim().replace(/^,\s*|\s*,$/g, '')
-        if (name)
-          uniqueArtists.add(name)
+  for (const player of players) {
+    if (!songName) {
+      const nameEl = player.querySelector('.music-info .name, .music-info .song-name')
+      if (nameEl) {
+        const text = nameEl.textContent?.trim() || ''
+        if (text && !isPlaceholder(text))
+          songName = text
+        else if (text)
+          domHasPlaceholder = true
       }
-      artists = Array.from(uniqueArtists).join(', ')
     }
-    else {
-      const artistContainer = player.querySelector('.music-info .artist')
-      if (artistContainer)
-        artists = artistContainer.textContent?.trim() || ''
+
+    if (!artists) {
+      let artistEls = player.querySelectorAll('.music-info .artist .name-text')
+      if (artistEls.length === 0)
+        artistEls = player.querySelectorAll('.music-info .artist a')
+      if (artistEls.length === 0)
+        artistEls = player.querySelectorAll('.music-info .artist .item-row')
+
+      if (artistEls.length > 0) {
+        const uniqueArtists = new Set<string>()
+        for (const el of Array.from(artistEls)) {
+          const name = el.textContent?.trim().replace(/^,\s*|\s*,$/g, '')
+          if (name)
+            uniqueArtists.add(name)
+        }
+        artists = Array.from(uniqueArtists).join(', ')
+      }
+      else {
+        const artistContainer = player.querySelector('.music-info .artist')
+        if (artistContainer)
+          artists = artistContainer.textContent?.trim() || ''
+      }
     }
+
+    if (songName && artists)
+      break
   }
+
+  const audioIsActive = Boolean(audio && !audio.paused && !audio.ended)
+
+  // If the player DOM explicitly shows the "Choose a song" placeholder and audio is not playing,
+  // do not fall back to stale localStorage data from an earlier session.
+  if (!songName && domHasPlaceholder && !audioIsActive)
+    return { songName: '', artists: '', album: '' }
 
   const storageMusic = getCurrentMusicFromStorage()
   if (storageMusic) {
-    if (!songName)
-      songName = (storageMusic.name || storageMusic.title || '').trim()
-    if (!artists) {
-      const parsed = parseArtist(storageMusic.artists || storageMusic.artist)
-      if (parsed)
-        artists = parsed.trim()
+    const storageName = toTrimmedString(storageMusic.name) || toTrimmedString(storageMusic.title)
+    const storageMatchesDom = !songName || !storageName || isSongNameMatch(storageName, songName)
+
+    if (!songName && storageName && !isPlaceholder(storageName))
+      songName = storageName
+
+    if (storageMatchesDom) {
+      if (!artists) {
+        const parsed
+          = parseArtist(storageMusic.artists || storageMusic.artist)
+            || toTrimmedString(storageMusic.artistName)
+        if (parsed)
+          artists = parsed
+      }
+      if (!album)
+        album = parseAlbum(storageMusic.album)
     }
-    if (!album && storageMusic.album)
-      album = storageMusic.album.trim()
   }
 
   if ('mediaSession' in navigator && navigator.mediaSession?.metadata) {
     const meta = navigator.mediaSession.metadata
-    if (!songName && meta.title)
-      songName = meta.title.trim()
+    const metaTitle = toTrimmedString(meta.title)
+    if (!songName && metaTitle && !isPlaceholder(metaTitle))
+      songName = metaTitle
     if (!artists && meta.artist)
-      artists = meta.artist.trim()
+      artists = toTrimmedString(meta.artist)
     if (!album && meta.album)
-      album = meta.album.trim()
+      album = toTrimmedString(meta.album)
   }
 
-  if (!songName && document.title) {
+  const isSongPage
+    = typeof document !== 'undefined'
+      && Boolean(document.location)
+      && (document.location.pathname.includes('/bai-hat/') || document.location.pathname.includes('/song/'))
+
+  if (!songName && isSongPage && document.title) {
     const cleanTitle = document.title
       .replace(/\s*\|\s*NhacCuaTui.*$/i, '')
       .replace(/\s*-\s*NhacCuaTui.*$/i, '')
       .trim()
-    if (cleanTitle && !cleanTitle.toLowerCase().includes('nghe nhac')) {
+    const normTitle = normalizeString(cleanTitle)
+    if (cleanTitle && !normTitle.includes('nghenhac') && !isPlaceholder(cleanTitle)) {
       const parts = cleanTitle.split(/\s*-\s*/)
       if (parts.length >= 2 && parts[0]) {
         songName = parts[0].trim()
@@ -265,12 +381,12 @@ function getSongInfo(player: Element | null): {
 
 function checkIsPlaying(
   audio: HTMLAudioElement | null,
-  player: Element | null,
+  players: Element[],
 ): boolean {
-  if (audio && !audio.paused && !audio.ended && audio.currentTime > 0)
+  if (audio && !audio.paused && !audio.ended)
     return true
 
-  if (player) {
+  for (const player of players) {
     const playBtn = player.querySelector('.play-btn')
     if (playBtn) {
       const useTag = playBtn.querySelector('use')
@@ -288,14 +404,25 @@ function checkIsPlaying(
   return false
 }
 
-function getSongUrl(): string | null {
+function getSongUrl(songName: string): string | null {
   const music = getCurrentMusicFromStorage()
-  const key = music?.key || music?.songId || music?.id
-  if (key)
-    return `https://www.nhaccuatui.com/song/${key}`
+  if (music) {
+    const storageName = toTrimmedString(music.name) || toTrimmedString(music.title)
+    if (!storageName || isSongNameMatch(storageName, songName)) {
+      const rawKey = music.key ?? music.songId ?? music.id
+      const key = typeof rawKey === 'string'
+        ? rawKey.trim()
+        : typeof rawKey === 'number'
+          ? String(rawKey)
+          : ''
+      if (key)
+        return `https://www.nhaccuatui.com/song/${encodeURIComponent(key)}`
 
-  if (music?.songUrl && music.songUrl.startsWith('http'))
-    return music.songUrl
+      const directUrl = toTrimmedString(music.songUrl) || toTrimmedString(music.linkShare)
+      if (directUrl.startsWith('https://') || directUrl.startsWith('http://'))
+        return directUrl.split('?')[0] || directUrl
+    }
+  }
 
   if (typeof document !== 'undefined' && document.location) {
     const path = document.location.pathname
@@ -327,12 +454,12 @@ presence.on('UpdateData', async () => {
       presence.getSetting<boolean>('showBrowsing').catch(() => true),
     ])
 
-  const player = document.querySelector('.music-player-wrap')
+  const players = getPlayerElements()
   const audio
     = document.querySelector<HTMLAudioElement>('audio.audio')
       ?? document.querySelector<HTMLAudioElement>('audio')
 
-  const { songName, artists, album } = getSongInfo(player)
+  const { songName, artists, album } = getSongInfo(players, audio)
 
   if (!songName) {
     if (showBrowsing)
@@ -342,29 +469,25 @@ presence.on('UpdateData', async () => {
     return
   }
 
-  const isPlaying = checkIsPlaying(audio, player)
+  const isPlaying = checkIsPlaying(audio, players)
   const isPaused = !isPlaying
   const hasValidDuration = Boolean(audio) && Number.isFinite(audio!.duration) && audio!.duration > 0
-  const currentTime = audio
+  const domTimes = getPlayerTimes(players)
+  const currentTime = (audio && Number.isFinite(audio.currentTime) && (audio.currentTime > 0 || hasValidDuration)
     ? formatTime(audio.currentTime)
-    : '0:00'
-  const duration = hasValidDuration
+    : '') || domTimes.currentTime || '0:00'
+  const duration = (hasValidDuration
     ? formatTime(audio!.duration)
-    : '0:00'
+    : '') || domTimes.duration || '0:00'
 
-  const songImage = showCover
-    ? await getSongImage(player, songName, artists)
+  const songImage = !privacy && showCover
+    ? getSongImage(players, songName, artists)
     : NCT_LOGO
 
   const presenceData: PresenceData = {
     type: ActivityType.Listening,
     name: 'NhacCuaTui',
     details: privacy ? 'Listening to music' : songName,
-    state: privacy
-      ? undefined
-      : isPaused
-        ? `${artists || 'Unknown artist'} • ⏸️ ${currentTime} / ${duration}`
-        : artists || 'Unknown artist',
     largeImageKey: songImage,
     smallImageKey: isPaused ? Assets.Pause : Assets.Play,
     smallImageText: isPaused
@@ -372,10 +495,16 @@ presence.on('UpdateData', async () => {
       : 'Listening',
   }
 
-  if (album && album.toLowerCase() !== songName.toLowerCase())
+  if (!privacy) {
+    presenceData.state = isPaused
+      ? `${artists || 'Unknown artist'} • ⏸️ ${currentTime} / ${duration}`
+      : artists || 'Unknown artist'
+  }
+
+  if (!privacy && album.length >= 2 && album.toLowerCase() !== songName.toLowerCase())
     presenceData.largeImageText = album
 
-  const songUrl = getSongUrl()
+  const songUrl = getSongUrl(songName)
   if (!privacy && songUrl) {
     presenceData.largeImageUrl = songUrl
     if (showButtons) {
