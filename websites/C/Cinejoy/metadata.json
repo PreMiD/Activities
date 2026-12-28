@@ -5,7 +5,16 @@
     "id": "1233363061440512011",
     "name": "lxzy"
   },
-  "contributors": [{ "id": "667585414411976714", "name": "pennton" }],
+  "contributors": [
+    {
+      "id": "667585414411976714",
+      "name": "pennton"
+    },
+    {
+      "id": "599927189974024202",
+      "name": "astrosnip3r"
+    }
+  ],
   "service": "Cinejoy",
   "description": {
     "en": "Watch free movies and TV shows on Cinejoy."
@@ -24,36 +33,36 @@
     "streaming"
   ],
   "settings": [
-  {
-    "id": "showTitle",
-    "title": "Show Media Title as Presence",
-    "icon": "fas fa-desktop",
-    "value": false
-  },
-  {
-    "id": "playbackOnly",
-    "title": "Only Show When Watching",
-    "icon": "fas fa-play",
-    "value": true
-  },
-  {
-  "id": "statusDisplay",
-  "title": "Pick Status Display",
-  "icon": "fas fa-user-pen",
-  "value": 0,
-  "values": ["Name", "Details"]
-},
-  {
-    "id": "progressBar",
-    "title": "Show Timestamps",
-    "icon": "fas fa-stopwatch",
-    "value": true
-  },
-  {
-    "id": "hidePaused",
-    "title": "Hide When Paused",
-    "icon": "fas fa-pause-circle",
-    "value": true
-  }
-]
+    {
+      "id": "showTitle",
+      "title": "Show Media Title as Presence",
+      "icon": "fas fa-desktop",
+      "value": false
+    },
+    {
+      "id": "playbackOnly",
+      "title": "Only Show When Watching",
+      "icon": "fas fa-play",
+      "value": true
+    },
+    {
+      "id": "statusDisplay",
+      "title": "Pick Status Display",
+      "icon": "fas fa-user-pen",
+      "value": 0,
+      "values": ["Name", "Details"]
+    },
+    {
+      "id": "progressBar",
+      "title": "Show Timestamps",
+      "icon": "fas fa-stopwatch",
+      "value": true
+    },
+    {
+      "id": "hidePaused",
+      "title": "Hide When Paused",
+      "icon": "fas fa-pause-circle",
+      "value": true
+    }
+  ]
 }

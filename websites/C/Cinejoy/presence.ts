@@ -294,8 +294,8 @@ presence.on('UpdateData', async () => {
   }
 
   presenceData.statusDisplayType = statusDisplay === 1 && presenceData.details
-  ? StatusDisplayType.Details
-  : StatusDisplayType.Name
+    ? StatusDisplayType.Details
+    : StatusDisplayType.Name
 
   if (document.location.pathname !== pathname)
     return
