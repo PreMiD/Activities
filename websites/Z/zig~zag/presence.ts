@@ -89,8 +89,9 @@ window.addEventListener('message', (event: MessageEvent) => {
   const channel = channelFromMessage(event.data)
   if (channel) {
     channels.set(channel[0], channel[1])
-    if (channels.size > 200)
-      channels.delete(channels.keys().next().value!)
+    const oldest = channels.keys().next().value
+    if (channels.size > 200 && oldest)
+      channels.delete(oldest)
   }
   const id = videoIdFromMessage(event.data)
   if (id && id !== apiVideoId) {
@@ -114,7 +115,7 @@ function readZigzagArtist(): string {
     let name = (label.nextElementSibling?.textContent ?? '').trim()
     if (!name && label.parentElement)
       name = (label.parentElement.textContent ?? '').replace(node.nodeValue ?? '', '').trim()
-    name = name.split('\n')[0]!.replace(/\s+/g, ' ').trim()
+    name = (name.split('\n')[0] ?? '').replace(/\s+/g, ' ').trim()
     if (name && name.length <= 80)
       return name
   }
