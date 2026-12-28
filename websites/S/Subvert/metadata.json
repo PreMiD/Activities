@@ -1,0 +1,70 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "name": "theo.gfx",
+    "id": "550915127906664488"
+  },
+  "service": "Subvert",
+  "description": {
+    "en": "Subvert is a collectively owned music marketplace where you can discover, stream and buy music directly from artists and labels."
+  },
+  "url": [
+    "www.subvert.fm",
+    "subvert.fm"
+  ],
+  "regExp": "^https?[:][/][/](www[.])?subvert[.]fm[/]",
+  "version": "1.0.0",
+  "logo": "https://i.imgur.com/Z8fEa53.png",
+  "thumbnail": "https://i.imgur.com/6PhtOJR.png",
+  "color": "#1B1B1B",
+  "category": "music",
+  "tags": [
+    "music",
+    "subvert-fm",
+    "co-op",
+    "marketplace",
+    "independent"
+  ],
+  "settings": [
+    {
+      "id": "lang",
+      "multiLanguage": true
+    },
+    {
+      "id": "showBrowsing",
+      "title": "Show status while browsing",
+      "icon": "fas fa-compass",
+      "value": true
+    },
+    {
+      "id": "showCover",
+      "title": "Show cover art",
+      "icon": "fas fa-image",
+      "value": true
+    },
+    {
+      "id": "showTimestamp",
+      "title": "Show song time",
+      "icon": "fas fa-stopwatch",
+      "value": true
+    },
+    {
+      "id": "showButtons",
+      "title": "Show buttons",
+      "icon": "fas fa-link",
+      "value": true
+    },
+    {
+      "id": "memberList",
+      "title": "Member list shows",
+      "icon": "fas fa-list",
+      "value": 0,
+      "values": [
+        "Subvert",
+        "Song title",
+        "Artist"
+      ]
+    }
+  ]
+}
