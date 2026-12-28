@@ -273,7 +273,10 @@ presence.on('UpdateData', async () => {
   const playback = getPlayback()
 
   if (playback?.paused) {
-    presenceData.state = pause
+    if (playback?.paused) {
+      presenceData.smallImageKey = Assets.Pause
+      presenceData.smallImageText = pause
+    }
     presenceData.smallImageKey = Assets.Pause
     presenceData.smallImageText = pause
   }
