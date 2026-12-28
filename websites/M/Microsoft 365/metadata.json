@@ -11,11 +11,11 @@
   },
   "url": [
     "www.office.com",
-    "-my.sharepoint.com",
+    "sharepoint.com",
     "onedrive.live.com"
   ],
-  "regExp": "^https?[:][/][/](www[.]office[.]com|([a-z0-9-_]+)?[-]my[.]sharepoint[.]com|onedrive[.]live[.]com)[/]",
-  "version": "1.1.2",
+  "regExp": "^https?[:][/][/](www[.]office[.]com|([a-z0-9-]+[.])?sharepoint[.]com|onedrive[.]live[.]com)[/]",
+  "version": "1.2.0",
   "logo": "https://cdn.rcd.gg/PreMiD/websites/M/Microsoft%20365/assets/logo.png",
   "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/M/Microsoft%20365/assets/thumbnail.png",
   "color": "#DE5001",
@@ -24,10 +24,11 @@
     "microsoft",
     "office",
     "work",
-    "document"
+    "document",
+    "sharepoint"
   ],
   "iframe": true,
-  "iFrameRegExp": ".*",
+  "iFrameRegExp": "^https?[:][/][/](([a-z0-9-]+[.])*(officeapps[.]live[.]com|office[.]com|office[.]net|cloud[.]microsoft|microsoft365[.]com|sharepoint[.]com)|onedrive[.]live[.]com)[/]",
   "settings": [
     {
       "id": "privacy",
