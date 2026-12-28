@@ -288,7 +288,8 @@ presence.on('UpdateData', async () => {
       const aboard = showSailors
         ? ` (${party.sailors} aboard)`
         : ''
-      presenceData.state = `${presenceData.state} · ⛵ ${boatName}${aboard}`.slice(0, 128)
+      // the boat party gets its own line on the card (where an album would go), under the artist
+      presenceData.largeImageText = `⛵ ${boatName}${aboard}`.slice(0, 128)
       presenceData.smallImageKey = ActivityAssets.Logo
       const crew = showSailors && party.names.length
         ? `sailing with ${party.names.join(', ')}`
