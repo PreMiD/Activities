@@ -6,7 +6,7 @@ const presence = new Presence({
 const browsingTimestamp = Math.floor(Date.now() / 1000)
 
 enum ActivityAssets {
-  Logo = 'https://raw.githubusercontent.com/DJKieranl29/Presences/premid-assets/rtt/logo.png',
+  Logo = 'https://cdn.rcd.gg/PreMiD/websites/R/Realtime%20Trains/assets/logo.png',
 }
 
 interface PageInfo {

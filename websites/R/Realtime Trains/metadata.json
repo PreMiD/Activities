@@ -24,9 +24,9 @@
     "my.railmiles.me"
   ],
   "regExp": "^https?[:][/][/]((www|blog|shop)[.]realtimetrains[.](co[.]uk|com)|www[.]realtimetickets[.]co[.]uk|(www|my)[.]railmiles[.]me)[/]",
-  "version": "1.0.0",
-  "logo": "https://raw.githubusercontent.com/DJKieranl29/Presences/premid-assets/rtt/logo.png",
-  "thumbnail": "https://raw.githubusercontent.com/DJKieranl29/Presences/premid-assets/rtt/thumbnail.png",
+  "version": "1.0.1",
+  "logo": "https://cdn.rcd.gg/PreMiD/websites/R/Realtime%20Trains/assets/logo.png",
+  "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/R/Realtime%20Trains/assets/thumbnail.png",
   "color": "#177287",
   "category": "other",
   "tags": [
