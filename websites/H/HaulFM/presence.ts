@@ -23,9 +23,15 @@ const PAGE_DETAILS: Record<string, string> = {
   '/history': 'Browsing recently played tracks',
   '/listen': 'On the listen page',
   '/privacy': 'Reading the privacy policy',
+  '/terms': 'Reading the terms of use',
+  '/refunds': 'Reading the refund policy',
   '/request': 'Requesting a song',
   '/schedule': 'Viewing the schedule',
   '/team': 'Meeting the team',
+  '/merch': 'Checking the merch',
+  '/vtc-partners': 'Viewing the VTC Partners',
+  '/advertise': 'Reading about advertising',
+  '/feedback': 'Leaving Feedback',
 }
 
 let startTimestamp: number | undefined

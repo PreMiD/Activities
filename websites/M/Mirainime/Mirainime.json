@@ -1,0 +1,82 @@
+{
+  "mirainime.badge": {
+    "description": "Badge and tier page",
+    "message": "Badge & Tier"
+  },
+  "mirainime.bookmarks": {
+    "description": "Bookmarks page",
+    "message": "Bookmarks"
+  },
+  "mirainime.browse": {
+    "description": "Anime catalog / anime list page",
+    "message": "Anime Catalog"
+  },
+  "mirainime.characters": {
+    "description": "Characters page",
+    "message": "Characters"
+  },
+  "mirainime.complete": {
+    "description": "Completed anime page",
+    "message": "Completed Anime"
+  },
+  "mirainime.download": {
+    "description": "Download page for an episode",
+    "message": "Download Page"
+  },
+  "mirainime.history": {
+    "description": "Watch history page",
+    "message": "Watch History"
+  },
+  "mirainime.movie": {
+    "description": "Label shown for anime movies (episode number 0)",
+    "message": "Movie"
+  },
+  "mirainime.notifications": {
+    "description": "Notifications page",
+    "message": "Notifications"
+  },
+  "mirainime.ongoing": {
+    "description": "Ongoing anime page",
+    "message": "Ongoing Anime"
+  },
+  "mirainime.people": {
+    "description": "Voice actors page",
+    "message": "Voice Actors"
+  },
+  "mirainime.playlist": {
+    "description": "My playlist page",
+    "message": "My Playlist"
+  },
+  "mirainime.premium": {
+    "description": "Premium page",
+    "message": "Premium"
+  },
+  "mirainime.ranking": {
+    "description": "Ranking / leaderboard page",
+    "message": "Leaderboard"
+  },
+  "mirainime.reels": {
+    "description": "Reels page",
+    "message": "Reels"
+  },
+  "mirainime.schedule": {
+    "description": "Airing schedule page",
+    "message": "Airing Schedule"
+  },
+  "mirainime.social": {
+    "description": "Social feed page (/home)",
+    "message": "Social Feed"
+  },
+  "mirainime.task": {
+    "description": "Premium tasks page",
+    "message": "Premium Tasks"
+  },
+  "mirainime.themes": {
+    "description": "Theme songs page",
+    "message": "Theme Songs"
+  },
+  "mirainime.upcoming": {
+    "description": "Upcoming anime page",
+    "message": "Upcoming Anime"
+  }
+}

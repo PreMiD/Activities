@@ -93,7 +93,10 @@ presence.on('UpdateData', async () => {
 
   switch (page) {
     case 'live': {
-      const liveItem = document.querySelector('a[class*=\'LiveItem_active\']')
+      const isSpecial = contentId === 'special'
+      const liveItem = document.querySelector(isSpecial
+        ? `a[class*='LiveEpisodeList_card__'][href="${pathname}"]`
+        : 'a[class*=\'RealtimeItem_active\']')
       const liveStatus = liveItem?.querySelector('[data-type]')?.getAttribute('data-type')
       const isScheduled = liveStatus === 'scheduled'
       if (privacy) {
@@ -101,8 +104,8 @@ presence.on('UpdateData', async () => {
         break
       }
       const description = document.querySelector('[class*=\'LiveDescription_root\']')
-      const tvStation = description?.querySelector('[class*=\'LiveDescription_producer\']')?.textContent?.trim()
-      const title = description?.querySelector('h1')?.textContent?.trim()
+      const tvStation = description?.querySelectorAll('[class*=\'LiveDescription_metaItem__\']')[isSpecial ? 1 : 0]?.textContent?.replace(/^・/, '').trim()
+      const title = (description?.querySelector('[class*=\'LiveDescription_seriesTitle__\']') ?? description?.querySelector('h1'))?.textContent?.trim()
       const seriesUrl = description?.querySelector<HTMLAnchorElement>('a[class*=\'LiveDescription_seriesLink\']')?.href
       if (videoPic) {
         const image = liveItem?.querySelector<HTMLImageElement>('img')?.src
@@ -136,10 +139,10 @@ presence.on('UpdateData', async () => {
       }
       if (videoPic)
         presenceData.largeImageKey = `https://statics.tver.jp/images/content/thumbnail/episode/small/${contentId}.jpg`
-      const titles = document.querySelector('[class*=\'EpisodeDescription_titleWrapper\'] > div')
-      const seriesTitle = titles?.querySelector('h2')?.textContent?.trim()
-      const episodeTitle = titles?.querySelector('h1')?.textContent?.trim()
-      const seriesUrl = document.querySelector<HTMLAnchorElement>('a[class*=\'EpisodeDescription_seriesLink\']')?.href
+      const summary = document.querySelector('[class*=\'EpisodeSummary_root\']')
+      const seriesTitle = summary?.querySelector('[class*=\'EpisodeSummary_seriesTitle__\']')?.textContent?.trim()
+      const episodeTitle = summary?.querySelector('h1')?.textContent?.trim()
+      const seriesUrl = summary?.querySelector<HTMLAnchorElement>('a[class*=\'EpisodeSummary_seriesLink\']')?.href
       setProgramRows(
         presenceData,
         { text: seriesTitle, url: seriesUrl },
@@ -167,7 +170,7 @@ presence.on('UpdateData', async () => {
     }
     case 'series': {
       if (contentId)
-        setList('[class*=\'SeriesInfo_title\']', true)
+        setList('[class*=\'SeriesInfo_title__\']', true)
       break
     }
     case 'specials': {
@@ -177,7 +180,7 @@ presence.on('UpdateData', async () => {
           presenceData.detailsUrl = href
       }
       else {
-        setList('[class*=\'SpecialFeature_title\']')
+        setList('[class*=\'SpecialHeader_title__\']')
       }
       break
     }
@@ -193,7 +196,12 @@ presence.on('UpdateData', async () => {
     }
     case 'tags': {
       if (contentId)
-        setList('[class*=\'TagTitle_tagTitle\']')
+        setList('[class*=\'TagHeader_title__\']')
+      break
+    }
+    case 'talents': {
+      if (contentId)
+        setList('[class*=\'TalentInfo_title__\']')
       break
     }
     case 'categories': {

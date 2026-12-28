@@ -26,7 +26,7 @@
   },
   "url": "chatgpt.com",
   "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*chatgpt[.]com[/]",
-  "version": "1.4.6",
+  "version": "1.4.7",
   "logo": "https://cdn.rcd.gg/PreMiD/websites/C/ChatGPT/assets/logo.png",
   "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/C/ChatGPT/assets/thumbnail.png",
   "color": "#FFFFFF",
