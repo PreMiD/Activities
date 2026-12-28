@@ -1,3 +1,5 @@
+import { ActivityType } from 'premid'
+
 const presence = new Presence({
   clientId: '1358341885772562553',
 })
@@ -159,7 +161,7 @@ function buildPresenceData(
   const platform = getPlatform(game)
 
   return {
-    type: 0,
+    type: ActivityType.Playing,
     name: gameName,
     largeImageKey: game.icon?.split('?')[0] || BOOSTEROID_LOGO,
     startTimestamp: getTimestamp(appId),
