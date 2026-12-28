@@ -120,7 +120,16 @@ function getTimestamp(gameId: string): number {
   const savedGame = sessionStorage.getItem('premid_last_game')
 
   if (savedGame === gameId && savedTime) {
-    return Number(savedTime)
+    const timestamp = Number(savedTime)
+
+    // Version 1.0.3 stored this value in milliseconds
+    if (timestamp > 1e11) {
+      const seconds = Math.floor(timestamp / 1000)
+      sessionStorage.setItem('premid_timestamp', String(seconds))
+      return seconds
+    }
+
+    return timestamp
   }
 
   const now = Math.floor(Date.now() / 1000)
