@@ -38,7 +38,8 @@ let lastFetchedVideoId: string | undefined
 
 // The site's public guest token, fetched lazily from its site.json.
 let guestToken: string | undefined
-let guestTokenFailed = false
+// Timestamp of the last guest-token fetch failure (0 = no failure yet).
+let guestTokenFailedAt = 0
 
 const TITLE_KEYS = [
   'title',
@@ -162,13 +163,12 @@ if (supports(presence, 'onRequest')) {
     }
 
     const found = findChapterPayload(data)
-    if (found && found.length > 0) {
-      // If the payload carries the site's structural chapter markers,
-      // prefer those over the full marker list (matches the site's panel).
-      const structural = found.filter(chapter => chapter.kind === 'chapter_start')
-      chapters = (structural.length >= 3
-        ? structural
-        : found).sort((a, b) => a.start - b.start)
+    if (found) {
+      // Only the site's structural chapter markers make up its chapters
+      // panel; leave chapters empty when there are none (e.g. live).
+      chapters = found
+        .filter(chapter => chapter.kind === 'chapter_start')
+        .sort((a, b) => a.start - b.start)
     }
   })
 }
@@ -186,8 +186,12 @@ function getVideoIdFromPath(): string | undefined {
  * as Authorization for anonymous visitors). Cached for the session.
  */
 async function ensureGuestToken(): Promise<string | undefined> {
-  if (guestToken || guestTokenFailed)
+  if (guestToken)
     return guestToken
+
+  // Retry after transient failures once the cooldown has elapsed.
+  if (guestTokenFailedAt && Date.now() - guestTokenFailedAt < 60_000)
+    return undefined
 
   try {
     const response = await fetch(`${document.location.origin}/event-management/${document.location.hostname}/site.json`)
@@ -205,7 +209,7 @@ async function ensureGuestToken(): Promise<string | undefined> {
     return guestToken
   }
   catch {
-    guestTokenFailed = true
+    guestTokenFailedAt = Date.now()
     return undefined
   }
 }
@@ -242,22 +246,13 @@ async function fetchChapters(videoId: string): Promise<void> {
 
     const raw = data.markers as Record<string, unknown>[]
 
-    // The site's chapters panel shows the structural chapter boundaries;
-    // prefer those, but keep the full list if nothing matches.
-    const structural = raw
+    // Only the site's structural chapter markers make up its chapters
+    // panel; leave chapters empty when there are none (e.g. live).
+    chapters = raw
       .filter(marker => marker.kind === 'chapter_start')
       .filter(isChapterLike)
       .map(normalizeChapter)
       .sort((a, b) => a.start - b.start)
-
-    const all = raw
-      .filter(isChapterLike)
-      .map(normalizeChapter)
-      .sort((a, b) => a.start - b.start)
-
-    chapters = structural.length > 0
-      ? structural
-      : all
   }
   catch {
     // Marker file missing (e.g. live stream) — chapters stay empty.
