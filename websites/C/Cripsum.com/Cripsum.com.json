@@ -75,10 +75,6 @@
     "description": "Fallback label when the opponent's name is not found",
     "message": "Opponent"
   },
-  "cripsum.pickingTeam": {
-    "description": "Shown during the team-picking phase. {{counter}} is the counter (e.g. 1/3).",
-    "message": "📋 Picking team {{counter}}"
-  },
   "cripsum.waitingOpponent": {
     "description": "Shown when waiting for an opponent in the arena",
     "message": "⏳ Waiting for an opponent"
@@ -102,18 +98,6 @@
   "cripsum.downloads": {
     "description": "Shown on any download page",
     "message": "Downloads"
-  },
-  "cripsum.downloadingFortnite": {
-    "description": "Shown when downloading Fortnite hacks",
-    "message": "Downloading Fortnite hacks"
-  },
-  "cripsum.downloadingOsu": {
-    "description": "Shown when downloading Osu!",
-    "message": "Downloading Osu!"
-  },
-  "cripsum.downloadingYoshukai": {
-    "description": "Shown when downloading the Yoshukai course",
-    "message": "Downloading the Yoshukai course"
   },
   "cripsum.downloadingStuff": {
     "description": "Fallback shown on any other download page",
@@ -142,6 +126,26 @@
   "cripsum.editingProfile": {
     "description": "State shown on the profile editor page",
     "message": "Editing their profile"
+  },
+  "cripsum.editorProfile": {
+    "description": "Profile editor tab: photo, name, bio and socials",
+    "message": "Profile"
+  },
+  "cripsum.editorSections": {
+    "description": "Profile editor tab: the blocks shown below the profile",
+    "message": "Sections"
+  },
+  "cripsum.editorAppearance": {
+    "description": "Profile editor tab: theme, colors, layout and background",
+    "message": "Style"
+  },
+  "cripsum.editorCosmetics": {
+    "description": "Profile editor tab: profile effects and cosmetics",
+    "message": "Cosmetics"
+  },
+  "cripsum.editorMusic": {
+    "description": "Profile editor tab: the song that plays on the profile",
+    "message": "Music"
   },
   "cripsum.aboutUs": {
     "description": "Shown on the about us / chi siamo page",
@@ -184,8 +188,8 @@
     "message": "Merch"
   },
   "cripsum.buyingMerch": {
-    "description": "State shown on the merch page",
-    "message": "Buying Simone Tussi's merch"
+    "description": "State shown on the merch page when no collection or product is open",
+    "message": "Browsing the Cripsum merch"
   },
   "cripsum.legalStuff": {
     "description": "Shown on privacy/TOS pages",
@@ -298,5 +302,297 @@
   "cripsum.lookingForSecrets": {
     "description": "Fallback state shown on unknown pages",
     "message": "Looking for secrets"
+  },
+  "cripsum.watchingReplay": {
+    "description": "Shown when watching the replay of a Cripsum Duel match",
+    "message": "📼 Watching a replay"
+  },
+  "cripsum.buildingTeam": {
+    "description": "Shown on the Cripsum Duel team builder page",
+    "message": "📋 Building their team"
+  },
+  "cripsum.climbingTower": {
+    "description": "Shown on the Cripsum Duel Tower page when no progress is found",
+    "message": "🗼 Climbing the Tower"
+  },
+  "cripsum.highestFloor": {
+    "description": "Shown on the Cripsum Duel Tower page. {{floor}} is the highest floor reached (e.g. 5/30).",
+    "message": "🗼 Highest floor: {{floor}}"
+  },
+  "cripsum.duelSeason": {
+    "description": "Shown on the Cripsum Duel season page",
+    "message": "Checking the season ranking"
+  },
+  "cripsum.matchSummary": {
+    "description": "Shown on the summary page after a Cripsum Duel match",
+    "message": "Looking at the match summary"
+  },
+  "cripsum.godoLobby": {
+    "description": "Shown in the lobby of GODO!, a card game. Do not translate GODO!",
+    "message": "GODO! · Lobby"
+  },
+  "cripsum.lookingForRoom": {
+    "description": "Shown in the GODO! lobby",
+    "message": "Looking for a room"
+  },
+  "cripsum.cardsInHand": {
+    "description": "Shown while playing GODO!. {{count}} is the number of cards in the hand.",
+    "message": "🃏 {{count}} cards in hand"
+  },
+  "cripsum.waitingPlayers": {
+    "description": "Shown when a GODO! room is waiting for players",
+    "message": "⏳ Waiting for players"
+  },
+  "cripsum.spectatingGame": {
+    "description": "Shown when spectating a GODO! game",
+    "message": "👁️ Spectating a game"
+  },
+  "cripsum.atTheTable": {
+    "description": "Fallback shown at the GODO! table",
+    "message": "At the table"
+  },
+  "cripsum.guessCount": {
+    "description": "Shown while playing a guessing game. {{guess}} is the current guess, {{max}} is the maximum number of guesses.",
+    "message": "Guess {{guess}}/{{max}}"
+  },
+  "cripsum.solvedIn": {
+    "description": "Shown after solving a guessing game. {{tries}} is the number of guesses used, {{max}} is the maximum.",
+    "message": "✅ Solved in {{tries}}/{{max}}"
+  },
+  "cripsum.guessed": {
+    "description": "Shown after guessing correctly in a guessing game",
+    "message": "✅ Guessed it"
+  },
+  "cripsum.outOfGuesses": {
+    "description": "Shown after losing a guessing game",
+    "message": "❌ Out of guesses"
+  },
+  "cripsum.exploringGoonland": {
+    "description": "Shown on the Goonland home page",
+    "message": "Exploring Goonland"
+  },
+  "cripsum.animeGirlQuiz": {
+    "description": "Shown on the Goonland anime girl quiz page",
+    "message": "Taking the anime girl quiz"
+  },
+  "cripsum.goonGenerator": {
+    "description": "Shown on the Goonland generator page",
+    "message": "Using the goon generator"
+  },
+  "cripsum.smashOrPass": {
+    "description": "Shown on the Goonland smash or pass page",
+    "message": "Playing smash or pass"
+  },
+  "cripsum.waifuArena": {
+    "description": "Shown on the Goonland waifu arena page",
+    "message": "Fighting in the waifu arena"
+  },
+  "cripsum.writingArticle": {
+    "description": "Shown when writing or editing a Cripsumpedia article",
+    "message": "Writing an article"
+  },
+  "cripsum.downloadingItem": {
+    "description": "Shown on the page of a single download. {{item}} is the name of the download.",
+    "message": "Downloading {{item}}"
+  },
+  "cripsum.checkingOut": {
+    "description": "Shown on checkout pages",
+    "message": "Checking out"
+  },
+  "cripsum.buyingItem": {
+    "description": "Shown on the checkout page. {{item}} is the product being bought.",
+    "message": "🛒 Buying {{item}}"
+  },
+  "cripsum.giftingItem": {
+    "description": "Shown on the checkout page when buying something as a gift. {{item}} is the product.",
+    "message": "🎁 Gifting {{item}}"
+  },
+  "cripsum.justBought": {
+    "description": "Shown on the order confirmation page. {{item}} is the product that was bought.",
+    "message": "✅ Just bought {{item}}"
+  },
+  "cripsum.buyingShards": {
+    "description": "Shown on the shards shop page",
+    "message": "Buying Godo Shards"
+  },
+  "cripsum.godosShop": {
+    "description": "Title of the Godos Shop page. Godos is the site currency, do not translate it.",
+    "message": "Godos Shop"
+  },
+  "cripsum.shopShowcase": {
+    "description": "Shown on the showcase tab of the Godos Shop",
+    "message": "Browsing the showcase"
+  },
+  "cripsum.shopCatalog": {
+    "description": "Shown on the cosmetics catalog tab of the Godos Shop",
+    "message": "Browsing the cosmetics"
+  },
+  "cripsum.shopSets": {
+    "description": "Shown on the sets tab of the Godos Shop",
+    "message": "Browsing the cosmetic sets"
+  },
+  "cripsum.viewingCosmetic": {
+    "description": "Shown when a cosmetic is open in the Godos Shop. {{item}} is the cosmetic name.",
+    "message": "👕 Looking at {{item}}"
+  },
+  "cripsum.viewingSet": {
+    "description": "Shown when a cosmetic set is open in the Godos Shop. {{item}} is the set name.",
+    "message": "🧩 Looking at the {{item}} set"
+  },
+  "cripsum.cosmeticsLab": {
+    "description": "Shown on the cosmetics lab page",
+    "message": "Cosmetics Lab"
+  },
+  "cripsum.tryingCosmetics": {
+    "description": "State shown on the cosmetics lab page",
+    "message": "Trying on cosmetics"
+  },
+  "cripsum.leaderboard": {
+    "description": "Shown on the leaderboard page",
+    "message": "Leaderboard"
+  },
+  "cripsum.lookingAtLeaderboard": {
+    "description": "State shown on the leaderboard page",
+    "message": "Checking who's on top"
+  },
+  "cripsum.viewingLeaderboard": {
+    "description": "Shown on the leaderboard page. {{board}} is the leaderboard being viewed (e.g. Duels · Active Season).",
+    "message": "🏆 Looking at {{board}}"
+  },
+  "cripsum.friends": {
+    "description": "Shown on the friends page",
+    "message": "Friends"
+  },
+  "cripsum.managingFriends": {
+    "description": "State shown on the friends page",
+    "message": "Managing their friends"
+  },
+  "cripsum.privateChat": {
+    "description": "Shown on the private chat page",
+    "message": "Private Chat"
+  },
+  "cripsum.chattingPrivately": {
+    "description": "State shown on the private chat page",
+    "message": "Chatting privately"
+  },
+  "cripsum.inbox": {
+    "description": "Shown on the inbox page",
+    "message": "Inbox"
+  },
+  "cripsum.readingNotifications": {
+    "description": "State shown on the inbox page",
+    "message": "Reading their notifications"
+  },
+  "cripsum.readingMessage": {
+    "description": "Shown when a message is open in the inbox",
+    "message": "📩 Reading a message"
+  },
+  "cripsum.viewingTicket": {
+    "description": "Shown when a support ticket is open in the inbox",
+    "message": "🎫 Viewing a support ticket"
+  },
+  "cripsum.ticketOpen": {
+    "description": "Small image tooltip when the open support ticket is still open",
+    "message": "Open ticket"
+  },
+  "cripsum.ticketClosed": {
+    "description": "Small image tooltip when the open support ticket is closed",
+    "message": "Closed ticket"
+  },
+  "cripsum.browsingTickets": {
+    "description": "Shown on the tickets section of the inbox",
+    "message": "Browsing their support tickets"
+  },
+  "cripsum.lookingAtRewind": {
+    "description": "Shown on the user's own Rewind (yearly recap) page",
+    "message": "Looking back at their year"
+  },
+  "cripsum.lookingAtSharedRewind": {
+    "description": "Shown when viewing a Rewind (yearly recap) shared by someone else",
+    "message": "Looking at someone's Rewind"
+  },
+  "cripsum.lore": {
+    "description": "Shown on the lore page",
+    "message": "Lore"
+  },
+  "cripsum.readingLore": {
+    "description": "State shown on the lore page",
+    "message": "Reading the Cripsum lore"
+  },
+  "cripsum.esports": {
+    "description": "Shown on the OHPY esports team pages",
+    "message": "OHPY Esports"
+  },
+  "cripsum.botDashboard": {
+    "description": "Shown on the Discord bot dashboard page",
+    "message": "Bot Dashboard"
+  },
+  "cripsum.configuringBot": {
+    "description": "State shown on the Discord bot dashboard page",
+    "message": "Configuring the Discord bot"
+  },
+  "cripsum.apiDocs": {
+    "description": "Shown on the API documentation page",
+    "message": "API Docs"
+  },
+  "cripsum.readingDocs": {
+    "description": "State shown on the API documentation page",
+    "message": "Reading the developer docs"
+  },
+  "cripsum.aura": {
+    "description": "Shown on the aura page",
+    "message": "Aura"
+  },
+  "cripsum.checkingAura": {
+    "description": "State shown on the aura page",
+    "message": "Checking their aura"
+  },
+  "cripsum.serviceStatus": {
+    "description": "Shown on the service status page",
+    "message": "Service Status"
+  },
+  "cripsum.checkingStatus": {
+    "description": "State shown on the service status page",
+    "message": "Checking if Cripsum is down"
+  },
+  "cripsum.gettingFlashbanged": {
+    "description": "State shown on the uwu page, which flashes black and white",
+    "message": "Getting flashbanged"
+  },
+  "cripsum.maintenance": {
+    "description": "Shown on the maintenance page",
+    "message": "Maintenance"
+  },
+  "cripsum.waitingMaintenance": {
+    "description": "State shown on the maintenance page",
+    "message": "Waiting for the site to come back"
+  },
+  "cripsum.bioPages": {
+    "description": "Shown on the bio.cripsum.com pages (custom link-in-bio pages)",
+    "message": "Cripsum Bio"
+  },
+  "cripsum.exploringBios": {
+    "description": "Shown on the bio explore page",
+    "message": "Exploring bio pages"
+  },
+  "cripsum.editingBio": {
+    "description": "Shown on the bio editor page",
+    "message": "Editing their bio page"
+  },
+  "cripsum.claimingName": {
+    "description": "Shown on the page where users claim a bio name",
+    "message": "Claiming a bio name"
+  },
+  "cripsum.collectionProgress": {
+    "description": "Shown on the inventory page. {{percent}} is the collection completion (e.g. 42%).",
+    "message": "Collection {{percent}} complete"
+  },
+  "cripsum.verifyingAccount": {
+    "description": "Shown on account verification pages (email, 2FA)",
+    "message": "Verifying their account"
+  },
+  "cripsum.recoveringPassword": {
+    "description": "Shown on password recovery pages",
+    "message": "Recovering their password"
   }
 }
