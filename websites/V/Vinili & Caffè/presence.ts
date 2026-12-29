@@ -6,7 +6,7 @@ const browsingTimestamp = Math.floor(Date.now() / 1000)
 
 enum ActivityAssets {
   // stesso logo del metadata (brand attuale)
-  Logo = 'https://i.imgur.com/0yoqKet.png',
+  Logo = 'https://cdn.rcd.gg/PreMiD/websites/V/Vinili%20%26%20Caff%C3%A8/assets/logo.png',
 }
 
 /** Stato scritto dal sito in <html data-vc-presence="…"> (Music Quiz, Serata film, …) */
