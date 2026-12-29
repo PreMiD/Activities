@@ -114,9 +114,13 @@ presence.on('UpdateData', async () => {
       : 'Visitando um café'
   }
   else if (ownCafe) {
-    presenceData.state = showCafe
+    const level = showStatus && (getText('room-top-bar-blue-level') || getText('room-top-bar-ring-1')?.replace(/\D/g, ''))
+    const cafeText = showCafe
       ? `No próprio café: ${ownCafe}`
       : 'No próprio café'
+    presenceData.state = level
+      ? `${cafeText} · Nível ${level}`
+      : cafeText
   }
   else {
     presenceData.state = 'Abrindo o café'
@@ -125,15 +129,10 @@ presence.on('UpdateData', async () => {
   if (showStatus && !visitedCafe) {
     const moodIcon = document.querySelector<HTMLImageElement>('[data-testid="room-action-bar-mood-icon"], [data-testid="room-cafe-identity-mood-icon"]')
     const mood = getText('room-action-bar-mood-value') || getText('room-cafe-identity-mood-value')
-    const level = getText('room-top-bar-blue-level')
-    const status = [
-      level && `Nível ${level}`,
-      mood && `Satisfação ${mood}`,
-    ].filter(Boolean).join(' · ')
 
-    if (moodIcon && status) {
+    if (moodIcon && mood) {
       presenceData.smallImageKey = moodIcon.src
-      presenceData.smallImageText = status
+      presenceData.smallImageText = `Satisfação ${mood}`
     }
   }
 
