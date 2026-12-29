@@ -11,12 +11,9 @@
     "nl": "Lees online Vietnamees vertaalde licht- / webromans.",
     "vi": "Đọc light/web novels đã đươc dịch online"
   },
-  "url": [
-    "docln.net",
-    "ln.hako.re"
-  ],
-  "regExp": "^https?[:][/][/](docln[.]net|(ln)[.]hako[.]re)[/]",
-  "version": "1.1.2",
+  "url": "docln.net",
+  "regExp": "^https?[:][/][/]docln[.]net[/]",
+  "version": "1.1.3",
   "logo": "https://cdn.rcd.gg/PreMiD/websites/H/Hako/assets/logo.png",
   "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/H/Hako/assets/thumbnail.png",
   "color": "#1e5069",

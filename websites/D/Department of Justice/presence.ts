@@ -6,7 +6,7 @@ const presence = new Presence({
 const browsingTimestamp = Math.floor(Date.now() / 1000)
 
 enum ActivityAssets {
-  Logo = 'https://images.weserv.nl/?url=www.justice.gov%2Fd9%2Fstyles%2Fcoh_medium%2Fpublic%2F2025-03%2Fdoj-seal-257x257.png%3Fitok%3DqL5GWp29&w=512&h=512&fit=contain&output=png&filename=logo.png',
+  Logo = 'https://cdn.rcd.gg/PreMiD/websites/D/Department%20of%20Justice/assets/logo.png',
 }
 
 function getPageTitle(): string {
