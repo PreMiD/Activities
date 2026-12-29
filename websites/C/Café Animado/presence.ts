@@ -8,7 +8,7 @@ const browsingTimestamp = Math.floor(Date.now() / 1000)
 const RETRY_INTERVAL = 60_000
 
 enum ActivityAssets {
-  Logo = 'https://cafeanimado.com/assets/ui/app-icon/icon-512.png',
+  Logo = 'https://i.imgur.com/C9oKqU8.png',
 }
 
 interface Player {
