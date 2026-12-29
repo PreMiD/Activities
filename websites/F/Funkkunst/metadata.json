@@ -12,9 +12,9 @@
   },
   "url": "funkkunst.de",
   "regExp": "^https?[:][/][/](www[.])?funkkunst[.]de[/]",
-  "version": "1.0.0",
-  "logo": "https://i.imgur.com/SxFPY6v.png",
-  "thumbnail": "https://i.imgur.com/vcOP5gJ.png",
+  "version": "1.0.1",
+  "logo": "https://cdn.rcd.gg/PreMiD/websites/F/Funkkunst/assets/logo.png",
+  "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/F/Funkkunst/assets/thumbnail.png",
   "color": "#5EEAD4",
   "category": "music",
   "tags": [
