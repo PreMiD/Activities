@@ -146,6 +146,42 @@ describe('optional workspace and browsing details', () => {
     expect(search.buttons?.[0]?.url).toBe('https://stormy.rest/anisto/search?q=private')
   })
 
+  it('removes search terms from library links while details are hidden', () => {
+    const library = buildPageActivity(
+      {
+        name: 'Anime',
+        url: 'https://stormy.rest/anisto/library?q=private&page=2',
+        kind: 'library',
+        subject: '3 titles',
+      },
+      false,
+      false,
+    )
+    const detailedLibrary = buildPageActivity(
+      {
+        name: 'Anime',
+        url: 'https://stormy.rest/anisto/library?q=private&page=2',
+        kind: 'library',
+        subject: '3 titles',
+      },
+      false,
+      true,
+    )
+    const plainLibrary = buildPageActivity(
+      {
+        name: 'Anime',
+        url: 'https://stormy.rest/anisto/library',
+        kind: 'library',
+      },
+      false,
+      false,
+    )
+
+    expect(library.buttons?.[0]?.url).toBe('https://stormy.rest/anisto/library?page=2')
+    expect(detailedLibrary.buttons?.[0]?.url).toBe('https://stormy.rest/anisto/library?q=private&page=2')
+    expect(plainLibrary.buttons?.[0]?.url).toBe('https://stormy.rest/anisto/library')
+  })
+
   it('does not publish room member counts with privacy mode enabled', () => {
     const room = buildRoomActivity(
       {

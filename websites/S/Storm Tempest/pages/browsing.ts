@@ -137,37 +137,37 @@ export function getPageState(): PageState {
 
 /** Picks the button for a browsing page: the profile, the search results, or the page itself, but never the home page. */
 export function pageButton(page: PageState, hideSubject = false): ButtonData | undefined {
-  if (new URL(page.url).pathname === '/') {
+  const url = new URL(page.url)
+
+  if (url.pathname === '/') {
     return undefined
   }
 
+  if (hideSubject) {
+    for (const key of Array.from(url.searchParams.keys())) {
+      if (/^(?:q|query|search)$/i.test(key)) {
+        url.searchParams.delete(key)
+      }
+    }
+  }
+
   if (page.kind === 'profile') {
-    return { label: 'View Profile', url: page.url }
+    return { label: 'View Profile', url: url.href }
   }
 
   if (page.kind === 'search') {
-    const url = new URL(page.url)
-
-    if (hideSubject) {
-      for (const key of Array.from(url.searchParams.keys())) {
-        if (/^(?:q|query|search)$/i.test(key)) {
-          url.searchParams.delete(key)
-        }
-      }
-    }
-
     return { label: 'View Results', url: url.href }
   }
 
   if (page.kind === 'library') {
-    return { label: 'Open Library', url: page.url }
+    return { label: 'Open Library', url: url.href }
   }
 
   const name = page.name.split(' • ').pop() ?? page.name
 
   return {
     label: `Open ${name}`.slice(0, 32),
-    url: page.url,
+    url: url.href,
   }
 }
 
