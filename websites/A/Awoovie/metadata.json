@@ -1,0 +1,69 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "name": "maybeJari",
+    "id": "817275612430336022"
+  },
+  "service": "Awoovie",
+  "description": {
+    "en": "Awoovie is a free media server that you run on your own PC, for movies, series, music and radio."
+  },
+  "url": [
+    "localhost",
+    "127.0.0.1"
+  ],
+  "regExp": "^https?[:][/][/]((localhost|127[.]0[.]0[.]1)[/]|[^/]+[/][^?#]*[?]awoovie)",
+  "version": "1.0.0",
+  "logo": "https://i.imgur.com/Tl7Wchj.png",
+  "thumbnail": "https://i.imgur.com/8gqknOF.png",
+  "color": "#8b7bff",
+  "category": "videos",
+  "tags": [
+    "video",
+    "movie",
+    "series",
+    "media",
+    "music",
+    "radio"
+  ],
+  "settings": [
+    {
+      "id": "privacy",
+      "title": "Privacy Mode",
+      "icon": "fad fa-user-secret",
+      "value": false
+    },
+    {
+      "id": "showPicture",
+      "title": "Show Posters and Covers",
+      "icon": "fas fa-images",
+      "value": true,
+      "if": {
+        "privacy": false
+      }
+    },
+    {
+      "id": "showTime",
+      "title": "Show Time",
+      "icon": "fad fa-stopwatch",
+      "value": true,
+      "if": {
+        "privacy": false
+      }
+    },
+    {
+      "id": "showPaused",
+      "title": "Show When Paused",
+      "icon": "fad fa-pause",
+      "value": true
+    },
+    {
+      "id": "showBrowsing",
+      "title": "Show When Nothing Plays",
+      "icon": "fad fa-book-reader",
+      "value": false
+    }
+  ],
+  "allowURLOverrides": true
+}
