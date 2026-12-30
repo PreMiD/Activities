@@ -12,11 +12,11 @@ presence.on('UpdateData', async () => {
   if (supports(presence, 'execInPage')) {
     try {
       const strings = await presence.getStrings({
-        home: 'ytify.home',
+        home: 'general.viewHome',
         library: 'ytify.library',
-        search: 'ytify.search',
-        searching: 'ytify.searching',
-        exploring: 'ytify.exploring',
+        search: 'general.searchFor',
+        searching: 'general.search',
+        exploring: 'general.browsing',
         playing: 'general.playing',
         paused: 'general.paused',
         unknownArtist: 'ytify.unknownArtist',
@@ -24,7 +24,7 @@ presence.on('UpdateData', async () => {
 
       const data = await presence.execInPage(() => {
         const w = window as any
-        const url = new URL(window.location.href)
+        const url = new URL(document.location.href)
         const mediaSession = navigator.mediaSession
 
         let section = 'home'
@@ -129,9 +129,7 @@ presence.on('UpdateData', async () => {
       const hasTrack = Boolean(data.title)
       const playing = data.playbackState === 'playing'
       const validDuration = data.duration > 0
-      const rate = data.playbackRate > 0
-        ? data.playbackRate
-        : 1
+      const rate = data.playbackRate > 0 ? data.playbackRate : 1
       const position = Math.max(0, Math.min(data.position, data.duration))
       const now = Math.floor(Date.now() / 1000)
 
