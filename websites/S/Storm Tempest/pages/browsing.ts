@@ -173,21 +173,22 @@ export function buildFallbackActivity(): PresenceData {
 }
 
 /** Builds the presence shown while browsing, keeping the elapsed time fixed. */
-export function buildPageActivity(page: PageState, privacy: boolean): PresenceData {
+export function buildPageActivity(page: PageState, privacy: boolean, showDetails = true): PresenceData {
+  const hideSubject = privacy || !showDetails
   const details = page.kind === 'profile'
     ? 'Viewing a profile'
     : page.kind === 'search'
-      ? privacy
+      ? hideSubject
         ? 'Searching Storm Tempest'
         : `Searching ${page.name}`
       : page.kind === 'library'
-        ? privacy
+        ? hideSubject
           ? 'Browsing a library'
           : `Browsing ${page.name} library`
         : privacy
           ? 'Browsing Storm Tempest'
           : `Browsing ${page.name}`
-  const state = privacy || !page.subject
+  const state = hideSubject || !page.subject
     ? 'Storm Tempest'
     : page.kind === 'profile'
       ? `@${page.subject}`

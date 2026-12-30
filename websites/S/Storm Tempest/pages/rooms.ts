@@ -86,14 +86,15 @@ export function getRoomState(): RoomState | undefined {
 }
 
 /** Builds the presence shown on a watch-together room, with the member count as the party and the room's playback. */
-export function buildRoomActivity(room: RoomState, privacy: boolean): PresenceData {
+export function buildRoomActivity(room: RoomState, privacy: boolean, showDetails = true): PresenceData {
+  const hideDetails = privacy || !showDetails
   const playback = room.joined
     ? getPlayback(room.video)
     : undefined
-  const party = room.members
+  const party = !hideDetails && room.members
     ? { partySize: room.members, maxPartySize: 50 }
     : undefined
-  const state = privacy
+  const state = hideDetails
     ? room.hosting ? 'Hosting • Roomsto' : 'Roomsto'
     : [
         distinctParts(room.title, [room.episode, room.name]),
@@ -103,7 +104,7 @@ export function buildRoomActivity(room: RoomState, privacy: boolean): PresenceDa
 
   return {
     type: ActivityType.Playing,
-    details: privacy
+    details: hideDetails
       ? room.joined ? 'In a watch party' : 'Joining a watch party'
       : room.joined
         ? room.title ?? room.name ?? 'Watch party'

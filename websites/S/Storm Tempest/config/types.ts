@@ -80,4 +80,5 @@ export interface Options {
   buttons: boolean
   cover: boolean
   time: boolean
+  details: boolean
 }

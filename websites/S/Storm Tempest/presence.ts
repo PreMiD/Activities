@@ -34,18 +34,19 @@ async function readSettings(): Promise<{ privacy: boolean, options: Options }> {
       buttons: await readSetting('showButtons', true),
       cover: await readSetting('showCover', true),
       time: await readSetting('showTime', true),
+      details: await readSetting('showDetails', false),
     },
   }
 }
 
 /** Picks the page's activity, fetching a missing cover only when `covers` is true, and returns how to build it for a privacy setting. */
-async function pickActivity(covers: boolean): Promise<{ build: (privacy: boolean) => PresenceData, watching: boolean }> {
+async function pickActivity(covers: boolean, details: boolean): Promise<{ build: (privacy: boolean) => PresenceData, watching: boolean }> {
   if (isCodestoWorkspace()) {
     const code = safely(getCodestoState)
 
     if (code) {
       return {
-        build: privacy => buildCodestoActivity(code, privacy),
+        build: privacy => buildCodestoActivity(code, privacy, details),
         watching: false,
       }
     }
@@ -62,7 +63,7 @@ async function pickActivity(covers: boolean): Promise<{ build: (privacy: boolean
       }
 
       return {
-        build: privacy => buildRoomActivity(room, privacy),
+        build: privacy => buildRoomActivity(room, privacy, details),
         watching: room.joined,
       }
     }
@@ -132,7 +133,7 @@ async function pickActivity(covers: boolean): Promise<{ build: (privacy: boolean
 
   return {
     build: privacy => page
-      ? buildPageActivity(page, privacy)
+      ? buildPageActivity(page, privacy, details)
       : buildFallbackActivity(),
     watching: false,
   }
@@ -158,7 +159,10 @@ function trackWatching(watching: boolean, liveChannel: boolean): void {
 presence.on('UpdateData', async () => {
   const href = document.location.href
   const before = await readSettings()
-  const { build, watching } = await pickActivity(!before.privacy && before.options.cover)
+  const { build, watching } = await pickActivity(
+    !before.privacy && before.options.cover,
+    before.options.details,
+  )
   const { privacy, options } = await readSettings()
 
   if (document.location.href !== href) {

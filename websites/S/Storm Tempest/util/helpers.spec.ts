@@ -1,9 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { countLibraryItems } from '../pages/browsing.js'
+import { buildPageActivity, countLibraryItems } from '../pages/browsing.js'
+import { buildCodestoActivity } from '../pages/codesto.js'
 import { getPomodoroState } from '../pages/pomodoro.js'
 import { extractChapter, parseCount } from '../pages/reader.js'
+import { buildRoomActivity } from '../pages/rooms.js'
 import { getSectionState } from '../pages/section.js'
-import { extractEpisode, getChannelLogo, getEpisode, stripEpisode } from '../pages/watch.js'
+import { extractEpisode, getAnimeTitle, getChannelLogo, getEpisode, stripEpisode } from '../pages/watch.js'
 import { distinctParts } from './activity.js'
 import { latinDigits, prettify, safeDecode, safely, titleName } from './dom.js'
 
@@ -70,6 +72,80 @@ describe('titles and text', () => {
   })
 })
 
+describe('optional workspace and browsing details', () => {
+  it('hides identifying details without removing buttons', () => {
+    const codesto = buildCodestoActivity(
+      {
+        project: 'Secret Project',
+        file: 'private.ts',
+        running: false,
+        url: 'https://stormy.rest/codesto/p/123',
+      },
+      false,
+      false,
+    )
+    const search = buildPageActivity(
+      {
+        name: 'Anime',
+        url: 'https://stormy.rest/anisto/search?q=private',
+        kind: 'search',
+        subject: 'private',
+      },
+      false,
+      false,
+    )
+    const room = buildRoomActivity(
+      {
+        joined: false,
+        name: 'Private Room',
+        title: 'Private Show',
+        members: 8,
+        url: 'https://stormy.rest/r/12345678',
+      },
+      false,
+      false,
+    )
+
+    expect(codesto).toMatchObject({
+      details: 'Editing a file',
+      state: 'Codesto',
+      buttons: [
+        { label: 'Open Project' },
+      ],
+    })
+    expect(search).toMatchObject({
+      details: 'Searching Storm Tempest',
+      state: 'Storm Tempest',
+      buttons: [
+        { label: 'View Results' },
+      ],
+    })
+    expect(room).toMatchObject({
+      details: 'Joining a watch party',
+      state: 'Roomsto',
+      buttons: [
+        { label: 'Join Room' },
+      ],
+    })
+    expect(room).not.toHaveProperty('party')
+  })
+
+  it('does not publish room member counts with privacy mode enabled', () => {
+    const room = buildRoomActivity(
+      {
+        joined: true,
+        name: 'Private Room',
+        members: 8,
+        url: 'https://stormy.rest/r/12345678',
+      },
+      true,
+      true,
+    )
+
+    expect(room).not.toHaveProperty('party')
+  })
+})
+
 describe('title section artwork', () => {
   afterEach(() => vi.unstubAllGlobals())
 
@@ -113,6 +189,23 @@ describe('name from the page title', () => {
     expect(titleName()).toBeUndefined()
     vi.stubGlobal('document', { title: 'Storm Tempest' })
     expect(titleName()).toBeUndefined()
+  })
+
+  it('rejects missing-source titles', () => {
+    vi.stubGlobal('document', {
+      title: 'Storm Tempest',
+      querySelector: (selector: string) => {
+        if (selector === 'meta[property="og:title"]') {
+          return {
+            getAttribute: () => 'This source isn\'t here anymore',
+          }
+        }
+        return null
+      },
+      querySelectorAll: () => [],
+    })
+
+    expect(getAnimeTitle()).toBeUndefined()
   })
 })
 
