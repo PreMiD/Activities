@@ -5,13 +5,19 @@
     "id": "1171471152695214094",
     "name": "ownernotfound"
   },
+  "contributors": [
+    {
+      "id": "1513173138685432062",
+      "name": "MuinainenBanaani"
+    }
+  ],
   "service": "Enma",
   "description": {
     "en": "Enma is a free anime website where millions visit to watch anime online."
   },
   "url": "enma.lol",
   "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*enma[.]lol[/]",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "logo": "https://cdn.rcd.gg/PreMiD/websites/E/Enma/assets/logo.png",
   "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/E/Enma/assets/thumbnail.png",
   "color": "#121212",

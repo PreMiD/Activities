@@ -11,6 +11,17 @@ enum ActivityAssets {
 
 let sessionStartTime: number | null = null
 
+function resolveImage(src?: string): string | undefined {
+  if (!src)
+    return undefined
+  try {
+    return new URL(src, document.location.origin).href
+  }
+  catch {
+    return undefined
+  }
+}
+
 presence.on('UpdateData', async () => {
   if (sessionStartTime === null)
     sessionStartTime = Math.floor(Date.now() / 1000)
@@ -27,6 +38,7 @@ presence.on('UpdateData', async () => {
   const scope = searchParams.get('scope')?.toLowerCase()
   const sub = searchParams.get('sub')?.toLowerCase()
   const filter = searchParams.get('filter')?.toLowerCase()
+  const category = searchParams.get('category')?.toLowerCase()
   const normalizedPathname = pathname.replace(/\/+$/, '') || '/'
 
   const dataEl = document.getElementById('initial-data')
@@ -34,7 +46,7 @@ presence.on('UpdateData', async () => {
     ? JSON.parse(dataEl.textContent)
     : null
 
-  const mangaKey = data
+  const mangaKey = data?.queries
     ? Object.keys(data.queries).find(k => k.includes('manga') && k.includes('detail'))
     : null
   const manga = mangaKey && data
@@ -42,7 +54,7 @@ presence.on('UpdateData', async () => {
     : null
 
   const mangaName = manga?.title || 'Manga'
-  const mangaPoster = manga?.poster?.large || manga?.poster?.medium
+  const mangaPoster = resolveImage(manga?.poster?.large) || resolveImage(manga?.poster?.medium)
 
   const chapterNum = data?.read?.chapterNumber
   const isChapterPage = data?.page === 'read'
@@ -91,6 +103,25 @@ presence.on('UpdateData', async () => {
   else if (normalizedPathname === '/browse') {
     presenceData.details = 'Browsing comix...'
     presenceData.smallImageKey = Assets.Search
+  }
+  else if (normalizedPathname === '/community') {
+    if (category === 'announcement') {
+      presenceData.details = 'Viewing Community Announcements'
+    }
+    else if (category === 'feedback') {
+      presenceData.details = 'Viewing Community Feedbacks'
+    }
+    else if (category === 'feature') {
+      presenceData.details = 'Viewing Community Feature Requests'
+    }
+    else {
+      presenceData.details = 'Viewing Community Posts'
+    }
+    presenceData.smallImageKey = Assets.Viewing
+  }
+  else if (/^\/community\/post\/[^/]+$/.test(normalizedPathname)) {
+    presenceData.details = 'Reading a Community Post'
+    presenceData.smallImageKey = Assets.Reading
   }
   else if (normalizedPathname === '/user') {
     if (!tab || tab === 'edit') {

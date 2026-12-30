@@ -13,3 +13,7 @@ export const ReviewsCdn = (id: string) => `https://${Host}/api/reviews/${id}`
 export const TeamsCdn = (slug: string) => `https://${Host}/api/teams/${slug}`
 export const PublisherCdn = (slug: string) => `https://${Host}/api/publisher/${slug}`
 export const CardCdn = (slug: string) => `https://${Host}/api/cards/${slug}`
+export const CardAlbumCdn = (id: string) => `https://${Host}/api/cards/albums/${id}`
+export const CardTradeCdn = (id: string) => `https://${Host}/api/cards/trade-market/cards/${id}`
+export const CardTradeLotCdn = (id: string) => `https://${Host}/api/cards/trade-market/lots/${id}`
+export const DiscussionCdn = (id: string) => `https://${Host}/api/forum/discussion/${id}`

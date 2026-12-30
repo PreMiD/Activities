@@ -1,7 +1,8 @@
 import type { AnimeData } from './models/anime.js'
-import type { CardData } from './models/card.js'
+import type { CardAlbumData, CardData, CardTradeData, CardTradeLotData } from './models/card.js'
 import type { CharacterData } from './models/character.js'
 import type { CollectionData } from './models/collections.js'
+import type { DiscussionData } from './models/discussion.js'
 import type { MangaData } from './models/manga.js'
 import type { PersonData } from './models/people.js'
 import type { PublisherData } from './models/publisher.js'
@@ -9,10 +10,23 @@ import type { RanobeData } from './models/ranobe.js'
 import type { ReviewData } from './models/reviews.js'
 import type { TeamData } from './models/teams.js'
 import type { UserData } from './models/user.js'
-import { AnimeCdn, CardCdn, CharacterCdn, CollectionsCdn, MangaCdn, PeopleCdn, PublisherCdn, ReviewsCdn, TeamsCdn, UserCdn } from './cdnlibs.js'
-import { assurePd, SiteId } from './utils.js'
+import { AnimeCdn, CardAlbumCdn, CardCdn, CardTradeCdn, CardTradeLotCdn, CharacterCdn, CollectionsCdn, DiscussionCdn, MangaCdn, PeopleCdn, PublisherCdn, ReviewsCdn, TeamsCdn, UserCdn } from './cdnlibs.js'
+import { assurePd, SiteId, webmToWebp } from './utils.js'
 
-type DataType = AnimeData | UserData | CharacterData | PersonData | PublisherData | TeamData | CollectionData | ReviewData | CardData
+type DataType
+  = | AnimeData
+    | UserData
+    | CharacterData
+    | PersonData
+    | PublisherData
+    | TeamData
+    | CollectionData
+    | ReviewData
+    | CardData
+    | CardTradeData
+    | CardTradeLotData
+    | CardAlbumData
+    | DiscussionData
 
 interface CachedResponse<T extends DataType = DataType> {
   id: string
@@ -32,18 +46,34 @@ export class Lib {
     })
     const json = await response.json()
 
-    const { data } = json
+    const data = json.data ?? json.discussion
 
-    if (data.cover)
-      data.cover.adjusted = assurePd(data.cover.default, siteId)
+    if (data.cover) {
+      if (data.cover.default.endsWith('.webm'))
+        data.cover.adjusted = await webmToWebp(data.cover.default)
+      else
+        data.cover.adjusted = assurePd(data.cover.default, siteId)
+    }
+    if (data.card) {
+      if (data.card.cover.default.endsWith('.webm'))
+        data.card.cover.adjusted = await webmToWebp(data.card.cover.default)
+      else
+        data.card.cover.adjusted = assurePd(data.card.cover.default, siteId)
+    }
+    if (data.album)
+      data.album.cover.adjusted = assurePd(data.album.cover.default, siteId)
     if (data.related)
       data.related.cover.adjusted = assurePd(data.related.cover.default, siteId)
-    if (data.media)
+    if (data.media && data.media.length)
       data.media[0].cover.adjusted = assurePd(data.media[0].cover.default, siteId)
     if (data.avatar)
       data.avatar.adjusted = assurePd(data.avatar.url, siteId)
+    if (data.author)
+      data.author.avatar.adjusted = assurePd(data.author.avatar.url, siteId)
     if (data.user)
       data.user.avatar.adjusted = assurePd(data.user.avatar.url, siteId)
+    if (data.discussion)
+      data.discussion.user.avatar.adjusted = assurePd(data.discussion.user.avatar.url, siteId)
 
     return {
       id: this.extractId(url),
@@ -81,6 +111,27 @@ export class Lib {
     return this.cache as CachedResponse<CardData>
   }
 
+  public async getCardTrade(id: string, siteId: SiteId): Promise<CachedResponse<CardTradeData>> {
+    if (!this.cache || this.cache.id !== id)
+      this.cache = await this.fetch<CardTradeData>(CardTradeCdn(id), siteId)
+
+    return this.cache as CachedResponse<CardTradeData>
+  }
+
+  public async getCardTradeLot(id: string, siteId: SiteId): Promise<CachedResponse<CardTradeLotData>> {
+    if (!this.cache || this.cache.id !== id)
+      this.cache = await this.fetch<CardTradeLotData>(CardTradeLotCdn(id), siteId)
+
+    return this.cache as CachedResponse<CardTradeLotData>
+  }
+
+  public async getCardAlbum(id: string, siteId: SiteId): Promise<CachedResponse<CardAlbumData>> {
+    if (!this.cache || this.cache.id !== id)
+      this.cache = await this.fetch<CardAlbumData>(CardAlbumCdn(id), siteId)
+
+    return this.cache as CachedResponse<CardAlbumData>
+  }
+
   public async getCollection(id: string, siteId: SiteId): Promise<CachedResponse<CollectionData>> {
     if (!this.cache || this.cache.id !== id)
       this.cache = await this.fetch<CollectionData>(CollectionsCdn(id), siteId)
@@ -93,6 +144,13 @@ export class Lib {
       this.cache = await this.fetch<ReviewData>(ReviewsCdn(id), siteId)
 
     return this.cache as CachedResponse<ReviewData>
+  }
+
+  public async getDiscussion(id: string, siteId: SiteId): Promise<CachedResponse<DiscussionData>> {
+    if (!this.cache || this.cache.id !== id)
+      this.cache = await this.fetch<DiscussionData>(DiscussionCdn(id), siteId)
+
+    return this.cache as CachedResponse<DiscussionData>
   }
 
   public async getCharacter(slug: string, siteId: SiteId): Promise<CachedResponse<CharacterData>> {

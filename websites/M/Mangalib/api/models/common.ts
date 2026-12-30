@@ -28,7 +28,7 @@ export interface Cover {
   /**
    * Custom property with adjusted cover
    */
-  adjusted: Blob
+  adjusted: string | Blob
 }
 
 export type ContentType = 'anime' | 'manga'

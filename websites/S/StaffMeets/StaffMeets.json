@@ -1,0 +1,146 @@
+{
+  "staffmeets.browsingJobs": {
+    "description": "Displayed when the user is browsing the job offers directory.",
+    "message": "Browsing job offers"
+  },
+  "staffmeets.buttonBrowseJobs": {
+    "description": "Used as the label for the Discord button linking to the job directory.",
+    "message": "Browse All Jobs"
+  },
+  "staffmeets.buttonViewOffer": {
+    "description": "Used as the label for the Discord button linking to the current job offer.",
+    "message": "View Job Offer"
+  },
+  "staffmeets.candidateProfile": {
+    "description": "Displayed when the user is viewing or editing their candidate profile.",
+    "message": "Candidate Profile"
+  },
+  "staffmeets.candidateSpace": {
+    "description": "Displayed when the user is in the candidate area.",
+    "message": "Candidate Space"
+  },
+  "staffmeets.connectingDiscord": {
+    "description": "Displayed as the state on the login page.",
+    "message": "Connecting with Discord"
+  },
+  "staffmeets.creatingAnnouncement": {
+    "description": "Displayed as the state when a recruiter is creating a new job listing.",
+    "message": "Creating an announcement"
+  },
+  "staffmeets.dashboard": {
+    "description": "Displayed when the user is on their dashboard.",
+    "message": "Viewing Dashboard"
+  },
+  "staffmeets.editingProfile": {
+    "description": "Displayed as the state when the user is editing their candidate profile.",
+    "message": "Editing candidate profile"
+  },
+  "staffmeets.evaluatingCandidates": {
+    "description": "Displayed as the state when a recruiter is reviewing applications.",
+    "message": "Evaluating candidates"
+  },
+  "staffmeets.exploringOpportunities": {
+    "description": "Displayed as the state when browsing the job offers directory.",
+    "message": "Looking for talent & opportunities"
+  },
+  "staffmeets.forOrganization": {
+    "description": "Displayed as the state when viewing a job offer. {0} will be replaced with the organization or community name.",
+    "message": "for {0}"
+  },
+  "staffmeets.forOrganizationWithType": {
+    "description": "Displayed as the state when viewing a job offer with its employment type. {0} will be replaced with the organization name, and {1} with the employment type.",
+    "message": "for {0} · {1}"
+  },
+  "staffmeets.gettingStarted": {
+    "description": "Displayed when the user is on the onboarding page.",
+    "message": "Getting Started"
+  },
+  "staffmeets.managingActivities": {
+    "description": "Displayed as the state on the dashboard page.",
+    "message": "Managing activities"
+  },
+  "staffmeets.managingApplications": {
+    "description": "Displayed as the state in the candidate space.",
+    "message": "Managing applications"
+  },
+  "staffmeets.managingJobPostings": {
+    "description": "Displayed when a recruiter is managing their job postings.",
+    "message": "Managing Job Postings"
+  },
+  "staffmeets.managingListings": {
+    "description": "Displayed as the state in the recruiter space.",
+    "message": "Managing recruitment listings"
+  },
+  "staffmeets.myApplications": {
+    "description": "Displayed when a candidate is viewing their submitted applications.",
+    "message": "My Applications"
+  },
+  "staffmeets.newJobPosting": {
+    "description": "Displayed when a recruiter is creating a new job posting.",
+    "message": "New Job Posting"
+  },
+  "staffmeets.previewingOffer": {
+    "description": "Displayed when the user is previewing a job offer.",
+    "message": "Previewing job offer"
+  },
+  "staffmeets.publishedListings": {
+    "description": "Displayed as the state when a recruiter is viewing their published job postings.",
+    "message": "Published listings"
+  },
+  "staffmeets.recruiterSpace": {
+    "description": "Displayed when the user is in the recruiter area.",
+    "message": "Recruiter Space"
+  },
+  "staffmeets.recruitmentOffer": {
+    "description": "Fallback state when viewing a job offer without an organization name.",
+    "message": "Recruitment offer"
+  },
+  "staffmeets.reviewingAnnouncement": {
+    "description": "Displayed as the state when previewing a job offer.",
+    "message": "Reviewing announcement"
+  },
+  "staffmeets.reviewingApplicants": {
+    "description": "Displayed when a recruiter is reviewing applicants.",
+    "message": "Reviewing Applicants"
+  },
+  "staffmeets.settingUpAccount": {
+    "description": "Displayed as the state on the onboarding page.",
+    "message": "Setting up account"
+  },
+  "staffmeets.signingIn": {
+    "description": "Displayed when the user is on the login page.",
+    "message": "Signing In"
+  },
+  "staffmeets.trackingApplications": {
+    "description": "Displayed as the state when a candidate is tracking their application status.",
+    "message": "Tracking application status"
+  },
+  "staffmeets.typeContract": {
+    "description": "Employment type label for contract or paid roles.",
+    "message": "Contract"
+  },
+  "staffmeets.typeFullTime": {
+    "description": "Employment type label for full-time roles.",
+    "message": "Full-time"
+  },
+  "staffmeets.typeInternship": {
+    "description": "Employment type label for internship roles.",
+    "message": "Internship"
+  },
+  "staffmeets.typePartTime": {
+    "description": "Employment type label for part-time roles.",
+    "message": "Part-time"
+  },
+  "staffmeets.typeVolunteer": {
+    "description": "Employment type label for volunteer roles.",
+    "message": "Volunteer"
+  },
+  "staffmeets.viewingJobOffer": {
+    "description": "Displayed when viewing a job offer in privacy mode or when the title is unavailable.",
+    "message": "Viewing a job offer"
+  },
+  "staffmeets.viewingOffer": {
+    "description": "Displayed when viewing a specific job offer. {0} will be replaced with the job title.",
+    "message": "Viewing offer: {0}"
+  }
+}

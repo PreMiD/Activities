@@ -5,6 +5,12 @@
     "name": "Kyrie",
     "id": "368399721494216706"
   },
+  "contributors": [
+    {
+      "name": "OI1ver",
+      "id": "712601013676408894"
+    }
+  ],
   "service": "Microsoft 365",
   "description": {
     "en": "Microsoft 365 is a product family of productivity software, collaboration and cloud-based services owned by Microsoft."
@@ -15,7 +21,7 @@
     "onedrive.live.com"
   ],
   "regExp": "^https?[:][/][/](www[.]office[.]com|([a-z0-9-]+[.])?sharepoint[.]com|onedrive[.]live[.]com)[/]",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "logo": "https://cdn.rcd.gg/PreMiD/websites/M/Microsoft%20365/assets/logo.png",
   "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/M/Microsoft%20365/assets/thumbnail.png",
   "color": "#DE5001",
