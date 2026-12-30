@@ -87,7 +87,7 @@ describe('optional workspace and browsing details', () => {
     const search = buildPageActivity(
       {
         name: 'Anime',
-        url: 'https://stormy.rest/anisto/search?q=private',
+        url: 'https://stormy.rest/anisto/search?q=private&query=secret&search=other&page=2',
         kind: 'search',
         subject: 'private',
       },
@@ -120,6 +120,7 @@ describe('optional workspace and browsing details', () => {
         { label: 'View Results' },
       ],
     })
+    expect(search.buttons?.[0]?.url).toBe('https://stormy.rest/anisto/search?page=2')
     expect(room).toMatchObject({
       details: 'Joining a watch party',
       state: 'Roomsto',
@@ -128,6 +129,21 @@ describe('optional workspace and browsing details', () => {
       ],
     })
     expect(room).not.toHaveProperty('party')
+  })
+
+  it('keeps search terms in the results link when details are enabled', () => {
+    const search = buildPageActivity(
+      {
+        name: 'Anime',
+        url: 'https://stormy.rest/anisto/search?q=private',
+        kind: 'search',
+        subject: 'private',
+      },
+      false,
+      true,
+    )
+
+    expect(search.buttons?.[0]?.url).toBe('https://stormy.rest/anisto/search?q=private')
   })
 
   it('does not publish room member counts with privacy mode enabled', () => {

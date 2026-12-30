@@ -136,7 +136,7 @@ export function getPageState(): PageState {
 }
 
 /** Picks the button for a browsing page: the profile, the search results, or the page itself, but never the home page. */
-export function pageButton(page: PageState): ButtonData | undefined {
+export function pageButton(page: PageState, hideSubject = false): ButtonData | undefined {
   if (new URL(page.url).pathname === '/') {
     return undefined
   }
@@ -146,7 +146,17 @@ export function pageButton(page: PageState): ButtonData | undefined {
   }
 
   if (page.kind === 'search') {
-    return { label: 'View Results', url: page.url }
+    const url = new URL(page.url)
+
+    if (hideSubject) {
+      for (const key of Array.from(url.searchParams.keys())) {
+        if (/^(?:q|query|search)$/i.test(key)) {
+          url.searchParams.delete(key)
+        }
+      }
+    }
+
+    return { label: 'View Results', url: url.href }
   }
 
   if (page.kind === 'library') {
@@ -204,6 +214,6 @@ export function buildPageActivity(page: PageState, privacy: boolean, showDetails
     startTimestamp: getBrowsingTimestamp(),
     buttons: privacy
       ? buildButtons()
-      : buildButtons(pageButton(page)),
+      : buildButtons(pageButton(page, hideSubject)),
   }
 }
