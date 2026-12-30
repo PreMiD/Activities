@@ -31,7 +31,9 @@ test('browsing the home page', async ({ page, activity }) => {
   })
 })
 
-test('searching the anime catalog', async ({ page, activity }) => {
+test('searching the anime catalog', {
+  settings: { showDetails: true },
+}, async ({ page, activity }) => {
   activity.clear()
   await page.goto(`${HOME}/anisto/search?q=naruto`)
 
@@ -39,6 +41,18 @@ test('searching the anime catalog', async ({ page, activity }) => {
     type: ActivityType.Watching,
     details: 'Searching Anime',
     state: '"naruto"',
+    largeImageKey: LOGO,
+  })
+})
+
+test('search details stay hidden by default', async ({ page, activity }) => {
+  activity.clear()
+  await page.goto(`${HOME}/anisto/search?q=naruto`)
+
+  expect(await nextActivity(activity, presence => presence.details === 'Searching Storm Tempest')).toMatchObject({
+    type: ActivityType.Watching,
+    details: 'Searching Storm Tempest',
+    state: 'Storm Tempest',
     largeImageKey: LOGO,
   })
 })
@@ -93,10 +107,12 @@ test('privacy mode hides the episode details', {
   activity.clear()
   await page.goto(`${HOME}/anisto/watch/s/example?ep=2`)
 
-  expect(await nextActivity(activity, presence => presence.details === 'Watching an anime')).toMatchObject({
+  const presence = await nextActivity(activity, presence => presence.details === 'Watching an anime')
+
+  expect(presence).toMatchObject({
     type: ActivityType.Watching,
     details: 'Watching an anime',
-    state: undefined,
     largeImageKey: LOGO,
   })
+  expect(presence).not.toHaveProperty('state')
 })

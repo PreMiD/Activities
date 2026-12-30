@@ -145,7 +145,8 @@ export function getCodestoState(): CodestoState {
 }
 
 /** Builds the presence shown while working in a Codesto project, like an editor. */
-export function buildCodestoActivity(code: CodestoState, privacy: boolean): PresenceData {
+export function buildCodestoActivity(code: CodestoState, privacy: boolean, showDetails = true): PresenceData {
+  const hideDetails = privacy || !showDetails
   const icon = privacy
     ? undefined
     : codestoIcon(code.file)
@@ -154,15 +155,15 @@ export function buildCodestoActivity(code: CodestoState, privacy: boolean): Pres
   return {
     type: ActivityType.Playing,
     details: code.running
-      ? privacy || !code.project
+      ? hideDetails || !code.project
         ? 'Running a project'
         : `Running ${code.project}`
       : idle
         ? 'Idling'
-        : `Editing ${privacy
+        : `Editing ${hideDetails
           ? 'a file'
           : code.file ?? 'a file'}`,
-    state: privacy || !code.project
+    state: hideDetails || !code.project
       ? 'Codesto'
       : `Workspace: ${code.project}`,
     largeImageKey: idle

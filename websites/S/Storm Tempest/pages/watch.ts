@@ -273,6 +273,9 @@ export function getAnimeTitle(): string | undefined {
       && !/^(?:storm|stormd|storm tempest|anisto|mangasto|movisto|novelsto|booksto|tvsto|anime|watch anime)$/i.test(
         title,
       )
+      && !/^(?:404\b|page (?:was )?not found\b|this (?:page|source) (?:isn'?t|doesn'?t|is not|does not) (?:here|available|found)|source.*(?:not found|doesn'?t exist|isn'?t here))/i.test(
+        title,
+      )
     ) {
       return title
     }

@@ -40,6 +40,13 @@
       "value": false
     },
     {
+      "id": "showDetails",
+      "title": "Show Workspace and Browsing Details",
+      "description": "Shows project names, active files, search terms and room names and member counts.",
+      "icon": "fad fa-eye",
+      "value": false
+    },
+    {
       "id": "showButtons",
       "title": "Show Buttons",
       "description": "Shows the button that opens what you are viewing.",
