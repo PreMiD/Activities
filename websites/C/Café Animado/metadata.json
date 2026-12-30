@@ -57,7 +57,10 @@
       "id": "showButtons",
       "title": "Mostrar botão para visitar o café",
       "icon": "fas fa-hand-pointer",
-      "value": true
+      "value": true,
+      "if": {
+        "showCafe": true
+      }
     }
   ]
 }

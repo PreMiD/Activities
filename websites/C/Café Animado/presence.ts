@@ -54,8 +54,8 @@ async function updatePlayer() {
     fetchJson<{ profile?: { handle?: string } }>('/api/coffe/neighbors'),
   ])
 
-  player.name = session?.displayName?.trim()
-  player.handle = neighbors?.profile?.handle
+  player.name = session?.displayName?.trim() || player.name
+  player.handle = neighbors?.profile?.handle || player.handle
 }
 
 function getText(testId: string) {
