@@ -12,7 +12,7 @@
   },
   "url": "jam-club.tv",
   "regExp": "^https?[:][/][/](www[.])?jam-club[.]tv[/]",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "logo": "https://cdn.rcd.gg/PreMiD/websites/J/JAM%20Club/assets/logo.jpg",
   "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/J/JAM%20Club/assets/thumbnail.jpg",
   "color": "#1a1a2e",
@@ -23,7 +23,7 @@
     "russian-dub"
   ],
   "iframe": true,
-  "iFrameRegExp": "(kodik[.](info|cc|biz|online)|aniqit[.]com)",
+  "iFrameRegExp": "(kodik[.](info|cc|biz|online)|kodikplayer[.]com|aniqit[.]com|thealloha[.]club)",
   "settings": [
     {
       "id": "buttons",
