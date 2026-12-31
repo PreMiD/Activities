@@ -46,6 +46,8 @@ presence.on('iFrameData', (data: unknown) => {
  */
 let apiVideoId = ''
 let apiVideoIdAt = 0
+// the channel that uploaded each video (also in those messages), used as the artist when the title has no "Artist - Song"
+const channels = new Map<string, string>()
 
 function videoIdFromMessage(data: unknown): string {
   let message = data
@@ -65,15 +67,61 @@ function videoIdFromMessage(data: unknown): string {
     || ''
 }
 
+function channelFromMessage(data: unknown): [string, string] | null {
+  let message = data
+  if (typeof message === 'string') {
+    try {
+      message = JSON.parse(message)
+    }
+    catch {
+      return null
+    }
+  }
+  const videoData = (message as { info?: { videoData?: { video_id?: string, author?: string } } } | null)?.info?.videoData
+  if (!videoData?.video_id || !videoData.author)
+    return null
+  const channel = videoData.author.replace(/ - Topic$/, '').trim()
+  return [videoData.video_id, channel]
+}
+
 window.addEventListener('message', (event: MessageEvent) => {
   if (!/^https:\/\/(?:www\.)?youtube(?:-nocookie)?\.com$/.test(event.origin))
     return
+  const channel = channelFromMessage(event.data)
+  if (channel) {
+    channels.set(channel[0], channel[1])
+    const oldest = channels.keys().next().value
+    if (channels.size > 200 && oldest)
+      channels.delete(oldest)
+  }
   const id = videoIdFromMessage(event.data)
   if (id && id !== apiVideoId) {
     apiVideoId = id
     apiVideoIdAt = Date.now()
   }
 })
+
+/**
+ * The artist zig~zag lists for the track: the "ARTIST" heading in zig~zag's track panel, followed by the name.
+ * Better than the YouTube upload, which is often a label or a fan channel.
+ */
+function readZigzagArtist(): string {
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (!/^\s*artists?\s*$/i.test(node.nodeValue ?? ''))
+      continue
+    const label = node.parentElement
+    if (!label || !label.getClientRects().length)
+      continue
+    let name = (label.nextElementSibling?.textContent ?? '').trim()
+    if (!name && label.parentElement)
+      name = (label.parentElement.textContent ?? '').replace(node.nodeValue ?? '', '').trim()
+    name = (name.split('\n')[0] ?? '').replace(/\s+/g, ' ').trim()
+    if (name && name.length <= 80)
+      return name
+  }
+  return ''
+}
 
 const isTimer = (text: string) => /^\d{1,3}(?::\d{2}){1,2}$/.test(text.trim())
 
@@ -263,12 +311,20 @@ presence.on('UpdateData', async () => {
     ? apiVideoId || iframeVideoId
     : iframeVideoId || apiVideoId
 
+  // the artist zig~zag lists comes first; then "Artist - Song" from the title; then the channel that uploaded it
+  artist = readZigzagArtist() || artist
+  // look the channel up by the video the title came from, so a song change can't pair one track's title with another's channel
+  const titleVideoId = player.videoId || videoId
+  if (!artist && titleVideoId)
+    artist = channels.get(titleVideoId) ?? ''
+
   const presenceData: PresenceData = {
     type: ActivityType.Listening,
     details: song.slice(0, 128),
+    // no artist in the title: leave the line out (the card already says "Listening to zig~zag")
     state: artist
       ? `by ${artist}`
-      : 'on zig~zag',
+      : undefined,
     largeImageKey: videoId
       ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`
       : ActivityAssets.Logo,
@@ -285,10 +341,10 @@ presence.on('UpdateData', async () => {
       const boatName = party.name
         ? `“${party.name}”`
         : 'boat party'
-      const aboard = showSailors
-        ? ` (${party.sailors} aboard)`
-        : ''
-      presenceData.state = `${presenceData.state} · ⛵ ${boatName}${aboard}`.slice(0, 128)
+      // how many are aboard always shows; "Show who is aboard" only decides whether their names are shown
+      const aboard = ` (${party.sailors} aboard)`
+      // the boat party gets its own line on the card (where an album would go), under the artist
+      presenceData.largeImageText = `⛵ ${boatName}${aboard}`.slice(0, 128)
       presenceData.smallImageKey = ActivityAssets.Logo
       const crew = showSailors && party.names.length
         ? `sailing with ${party.names.join(', ')}`
