@@ -10,7 +10,7 @@
     "en": "Watch anime on MeguAnimes and share the anime, episode, and playback progress in your Discord activity."
   },
   "url": "meguanime.com",
-  "regExp": "^https?://(?:www\\.)?meguanime\\.com/",
+  "regExp": "^https?[:][/][/](www[.])?meguanime[.]com[/]",
   "version": "1.0.0",
   "logo": "https://i.imgur.com/GY3kDQ0.png",
   "thumbnail": "https://i.imgur.com/P4wMON0.png",
