@@ -1,0 +1,71 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "name": "Vensin",
+    "id": "531896089096486922"
+  },
+  "service": "OpenFret",
+  "description": {
+    "de": "OpenFret ist eine kostenlose Browser-Plattform für Gitarristen und Bassisten mit Gitarren-RPG, Backing-Tracks, Lektionen, Übungstagebuch, Stimmgerät und Instrumentensammlung.",
+    "en": "OpenFret is a free, browser-based platform for guitarists and bass players with a guitar RPG, backing tracks, lessons, a practice tracker, a tuner and a gear inventory."
+  },
+  "url": "openfret.com",
+  "regExp": "^https?[:][/][/](www[.])?openfret[.]com[/]",
+  "version": "1.0.0",
+  "logo": "https://openfret.com/icon-512.png",
+  "thumbnail": "https://raw.githubusercontent.com/vxnsin/Activities/03ebdf2ce0af14ec56a45dec36ba2a5e774159d0/banner.png",
+  "color": "#0071e3",
+  "category": "music",
+  "tags": [
+    "guitar",
+    "bass",
+    "practice",
+    "music",
+    "learning",
+    "backing-tracks",
+    "tuner",
+    "guitar-quest"
+  ],
+  "settings": [
+    {
+      "id": "privacy",
+      "title": "Privacy Mode",
+      "icon": "fad fa-user-secret",
+      "value": false
+    },
+    {
+      "id": "liveDetails",
+      "title": "Show Live Chords and Quest Stats",
+      "icon": "fad fa-guitar",
+      "value": true,
+      "if": {
+        "privacy": false
+      }
+    },
+    {
+      "id": "showAccount",
+      "title": "Show My Account",
+      "icon": "fad fa-user-circle",
+      "value": false,
+      "if": {
+        "privacy": false
+      }
+    },
+    {
+      "id": "timestamp",
+      "title": "Show Timestamps",
+      "icon": "fad fa-stopwatch",
+      "value": true
+    },
+    {
+      "id": "buttons",
+      "title": "Show Buttons",
+      "icon": "fad fa-link",
+      "value": true,
+      "if": {
+        "privacy": false
+      }
+    }
+  ]
+}
