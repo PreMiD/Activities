@@ -1,0 +1,158 @@
+{
+  "naka.cx.finished": {
+    "description": "Small image tooltip shown when a video has ended",
+    "message": "Finished"
+  },
+  "naka.cx.movie": {
+    "description": "Label for a movie (single word)",
+    "message": "Movie"
+  },
+  "naka.cx.series": {
+    "description": "Label for a TV series (single word)",
+    "message": "Series"
+  },
+  "naka.cx.movies": {
+    "description": "Name of the movies catalogue page",
+    "message": "Movies"
+  },
+  "naka.cx.tvShows": {
+    "description": "Name of the TV series catalogue page",
+    "message": "TV Shows"
+  },
+  "naka.cx.catalog": {
+    "description": "Name of the full catalogue page",
+    "message": "Catalog"
+  },
+  "naka.cx.offlinePlayback": {
+    "description": "Shown when the user watches a downloaded video offline",
+    "message": "Offline playback"
+  },
+  "naka.cx.reels": {
+    "description": "Name of the short videos (reels) page",
+    "message": "Reels"
+  },
+  "naka.cx.watchParty": {
+    "description": "A shared viewing session where several users watch together",
+    "message": "Watch party"
+  },
+  "naka.cx.buttonJoinWatchParty": {
+    "description": "Button label to join a watch party (max 32 characters)",
+    "message": "Join Watch Party"
+  },
+  "naka.cx.viewingTitle": {
+    "description": "Fallback shown when the user views a movie or series page whose title is unknown",
+    "message": "Viewing a title"
+  },
+  "naka.cx.playlist": {
+    "description": "Label for a single playlist",
+    "message": "Playlist"
+  },
+  "naka.cx.playlists": {
+    "description": "Name of the playlists page",
+    "message": "Playlists"
+  },
+  "naka.cx.watchlist": {
+    "description": "Name of the watchlist page (list of titles to watch later)",
+    "message": "Watchlist"
+  },
+  "naka.cx.collection": {
+    "description": "Label for a single collection of movies",
+    "message": "Collection"
+  },
+  "naka.cx.viewingCollection": {
+    "description": "Followed by the name of a collection",
+    "message": "Collection:"
+  },
+  "naka.cx.collections": {
+    "description": "Name of the collections page",
+    "message": "Collections"
+  },
+  "naka.cx.memberProfile": {
+    "description": "Shown when viewing another member's profile",
+    "message": "Member profile"
+  },
+  "naka.cx.person": {
+    "description": "Shown when viewing an actor or director page",
+    "message": "Cast & crew"
+  },
+  "naka.cx.theme": {
+    "description": "Label for a themed selection of titles",
+    "message": "Theme"
+  },
+  "naka.cx.viewingTheme": {
+    "description": "Followed by the name of a theme",
+    "message": "Theme:"
+  },
+  "naka.cx.adminPanel": {
+    "description": "Name of the administration panel page",
+    "message": "Admin panel"
+  },
+  "naka.cx.community": {
+    "description": "Name of the community page",
+    "message": "Community"
+  },
+  "naka.cx.settings": {
+    "description": "Name of the settings page",
+    "message": "Settings"
+  },
+  "naka.cx.calendar": {
+    "description": "Name of the release calendar page",
+    "message": "Calendar"
+  },
+  "naka.cx.orbs": {
+    "description": "Name of the page for Orbs, the site's reward points",
+    "message": "Orbs"
+  },
+  "naka.cx.patchNotes": {
+    "description": "Name of the patch notes page",
+    "message": "What's new"
+  },
+  "naka.cx.profileSelect": {
+    "description": "Shown on the page where the user picks a profile",
+    "message": "Choosing a profile"
+  },
+  "naka.cx.security": {
+    "description": "Name of the account security page",
+    "message": "Security"
+  },
+  "naka.cx.subscription": {
+    "description": "Name of the subscription page",
+    "message": "Subscription"
+  },
+  "naka.cx.tvApp": {
+    "description": "Name of the page about the TV application",
+    "message": "TV app"
+  },
+  "naka.cx.downloads": {
+    "description": "Name of the downloads page",
+    "message": "Downloads"
+  },
+  "naka.cx.wishboard": {
+    "description": "Name of the page where users request new titles",
+    "message": "Wishboard"
+  },
+  "naka.cx.newRequest": {
+    "description": "Shown when creating a new title request on the wishboard",
+    "message": "New request"
+  },
+  "naka.cx.login": {
+    "description": "Name of the login page",
+    "message": "Logging in"
+  },
+  "naka.cx.register": {
+    "description": "Name of the sign-up page",
+    "message": "Signing up"
+  },
+  "naka.cx.forgotPassword": {
+    "description": "Name of the forgotten password page",
+    "message": "Forgot password"
+  },
+  "naka.cx.resetPassword": {
+    "description": "Name of the password reset page",
+    "message": "Resetting password"
+  },
+  "naka.cx.blocked": {
+    "description": "Shown when access to the site is blocked",
+    "message": "Access blocked"
+  }
+}
