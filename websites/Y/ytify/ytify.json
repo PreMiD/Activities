@@ -1,0 +1,10 @@
+{
+  "ytify.library": {
+    "description": "Shown when browsing the music library",
+    "message": "Browsing library"
+  },
+  "ytify.unknownArtist": {
+    "description": "Fallback when the artist name is unavailable",
+    "message": "Unknown artist"
+  }
+}
