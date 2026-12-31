@@ -1,0 +1,48 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "id": "892753952976801792",
+    "name": "wasabisocute"
+  },
+  "service": "WASABISOCUTE Music Collection",
+  "description": {
+    "en": "WASABISOCUTE Music Collection Player",
+    "zh": "WASABISOCUTE 音乐收藏播放器"
+  },
+  "url": "https://wasabisocute.github.io/music_collection",
+  "regExp": "^https?:\\/\\/wasabisocute\\.github\\.io\\/music_collection",
+  "version": "1.0.0",
+  "logo": "https://raw.githubusercontent.com/WASABISOCUTE/music_collection/main/picture/logo.png",
+  "thumbnail": "https://raw.githubusercontent.com/WASABISOCUTE/music_collection/main/picture/logo.png",
+  "color": "#333459",
+  "category": "music",
+  "tags": [
+    "music",
+    "player",
+    "youtube"
+  ],
+  "settings": [
+    {
+      "id": "buttons",
+      "title": "Show Buttons",
+      "description": "Show buttons to open the player in Discord Rich Presence",
+      "icon": "fas fa-play",
+      "value": true
+    },
+    {
+      "id": "cover",
+      "title": "Show Track Cover",
+      "description": "Display the album cover of the current track as the large image",
+      "icon": "fas fa-image",
+      "value": true
+    },
+    {
+      "id": "timestamps",
+      "title": "Show Timestamps",
+      "description": "Show playback progress and remaining time",
+      "icon": "fas fa-clock",
+      "value": true
+    }
+  ]
+}
