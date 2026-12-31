@@ -1,5 +1,4 @@
 import { ActivityType } from 'premid'
-import metadata from './metadata.json' with { type: 'json' }
 
 const presence = new Presence({
   clientId: '782358522628145153',
@@ -57,7 +56,7 @@ presence.on('UpdateData', async () => {
   const data: PresenceData = {
     name: 'Atlassian Jira',
     type: ActivityType.Playing,
-    largeImageKey: metadata.logo,
+    largeImageKey: 'https://raw.githubusercontent.com/OI1ver/Activities/eba699b88035dca2cbd22050c4391b1b569b1b63/jira-logo.png',
     startTimestamp: browsingTimestamp,
     details: 'Browsing Jira',
   }
