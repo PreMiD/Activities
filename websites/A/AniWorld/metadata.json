@@ -20,7 +20,7 @@
   },
   "url": "aniworld.to",
   "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*aniworld[.]to[/]",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "logo": "https://cdn.rcd.gg/PreMiD/websites/A/AniWorld/assets/logo.png",
   "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/A/AniWorld/assets/thumbnail.png",
   "color": "#637cf9",
@@ -31,7 +31,7 @@
     "anicloud"
   ],
   "iframe": true,
-  "iFrameRegExp": "^https?:\\/\\/[^\\/]+\\/(?:[a-z]{1,6}\\d{0,4}\\/[a-z0-9]{8,16}|embed-[a-z0-9]{8,16}\\.html)",
+  "iFrameRegExp": "^https?:\\/\\/[^\\/]+\\/(?:[a-z0-9]{1,10}\\/[a-z0-9]{8,16}|embed-[a-z0-9]{8,16}\\.html)",
   "settings": [
     {
       "id": "lang",
