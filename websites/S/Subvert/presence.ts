@@ -22,6 +22,8 @@ interface Track {
 let browsingTimestamp = Math.floor(Date.now() / 1000)
 let wasListening = false
 let hasPlayed = false
+let albumTrackUrl = ''
+let album: Promise<string> = Promise.resolve('')
 let stableStart = 0
 let stableEnd = 0
 
@@ -64,6 +66,39 @@ function readPlayer(): Track | null {
     duration: audio.duration,
     paused: audio.paused,
   }
+}
+
+/** The album a track is on, from the "Album • Track 2" line of the track's page. Empty for standalone tracks. */
+async function fetchAlbum(trackUrl: string): Promise<string> {
+  try {
+    const response = await fetch(trackUrl, {
+      signal: AbortSignal.timeout(5000),
+    })
+    if (!response.ok)
+      return ''
+    const page = new DOMParser().parseFromString(await response.text(), 'text/html')
+    for (const link of page.querySelectorAll('a[href^="/"]')) {
+      const title = link.textContent?.trim()
+      const afterLink = link.parentElement?.textContent?.trim().slice(title?.length)
+      if (title && afterLink && /^\s*•\s*Track\s+\d+$/.test(afterLink))
+        return title
+    }
+  }
+  catch {
+    // the album is optional, so the rest of the status is shown without it
+  }
+  return ''
+}
+
+/** The player bar doesn't have the album, so the track's page is requested once per track. */
+function getAlbum(trackUrl: string): Promise<string> {
+  if (trackUrl !== albumTrackUrl) {
+    albumTrackUrl = trackUrl
+    album = trackUrl
+      ? fetchAlbum(trackUrl)
+      : Promise.resolve('')
+  }
+  return album
 }
 
 function getMeta(property: string): string {
@@ -115,6 +150,15 @@ presence.on('UpdateData', async () => {
     }),
   ])
 
+  const requestedUrl = readPlayer()?.trackUrl ?? ''
+  // don't hold up the status for a slow page: the album is added by a later update instead
+  const albumTitle = requestedUrl
+    ? await Promise.race([
+        getAlbum(requestedUrl),
+        new Promise<string>(resolve => setTimeout(resolve, 1000, '')),
+      ])
+    : ''
+  // read after waiting for the album, so that the song and its time are current
   const track = readPlayer()
 
   if (!track) {
@@ -136,7 +180,10 @@ presence.on('UpdateData', async () => {
     largeImageKey: showCover && track.cover
       ? track.cover
       : ActivityAssets.Logo,
-    largeImageText: 'Subvert',
+    // Discord needs at least 2 characters here
+    largeImageText: track.trackUrl === requestedUrl && albumTitle.length > 1
+      ? albumTitle.slice(0, 128)
+      : 'Subvert',
     statusDisplayType: [
       StatusDisplayType.Name,
       StatusDisplayType.Details,
