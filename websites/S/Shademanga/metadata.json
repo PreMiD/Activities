@@ -1,0 +1,26 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "id": "1252969886536171580",
+    "name": "deankoro2"
+  },
+  "service": "Shademanga",
+  "description": {
+    "en": "Read manga, manhwa and manhua online in Spanish on Shademanga.",
+    "es": "Lee manga, manhwa y manhua online en español en Shademanga."
+  },
+  "url": "shademanga.com",
+  "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*shademanga[.]com[/]",
+  "version": "1.0.0",
+  "logo": "https://i.imgur.com/wQAQxSp.png",
+  "thumbnail": "https://i.imgur.com/0xeSFjD.png",
+  "color": "#6400c3",
+  "category": "anime",
+  "tags": [
+    "manga",
+    "manhwa",
+    "spanish",
+    "reading"
+  ]
+}
