@@ -38,6 +38,7 @@ presence.on('UpdateData', async () => {
   const scope = searchParams.get('scope')?.toLowerCase()
   const sub = searchParams.get('sub')?.toLowerCase()
   const filter = searchParams.get('filter')?.toLowerCase()
+  const category = searchParams.get('category')?.toLowerCase()
   const normalizedPathname = pathname.replace(/\/+$/, '') || '/'
 
   const dataEl = document.getElementById('initial-data')
@@ -45,7 +46,7 @@ presence.on('UpdateData', async () => {
     ? JSON.parse(dataEl.textContent)
     : null
 
-  const mangaKey = data
+  const mangaKey = data?.queries
     ? Object.keys(data.queries).find(k => k.includes('manga') && k.includes('detail'))
     : null
   const manga = mangaKey && data
@@ -102,6 +103,25 @@ presence.on('UpdateData', async () => {
   else if (normalizedPathname === '/browse') {
     presenceData.details = 'Browsing comix...'
     presenceData.smallImageKey = Assets.Search
+  }
+  else if (normalizedPathname === '/community') {
+    if (category === 'announcement') {
+      presenceData.details = 'Viewing Community Announcements'
+    }
+    else if (category === 'feedback') {
+      presenceData.details = 'Viewing Community Feedbacks'
+    }
+    else if (category === 'feature') {
+      presenceData.details = 'Viewing Community Feature Requests'
+    }
+    else {
+      presenceData.details = 'Viewing Community Posts'
+    }
+    presenceData.smallImageKey = Assets.Viewing
+  }
+  else if (/^\/community\/post\/[^/]+$/.test(normalizedPathname)) {
+    presenceData.details = 'Reading a Community Post'
+    presenceData.smallImageKey = Assets.Reading
   }
   else if (normalizedPathname === '/user') {
     if (!tab || tab === 'edit') {
