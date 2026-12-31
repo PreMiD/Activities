@@ -1,0 +1,34 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "id": "1211178949137399829",
+    "name": "SandrixHD"
+  },
+  "service": "Promiedos",
+  "description": {
+    "en": "Promiedos is a Spanish-language football website that offers schedules, results, competitions, teams, and match information."
+  },
+  "url": "promiedos.com.ar",
+  "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*promiedos[.]com[.]ar[/]",
+  "version": "1.0.0",
+  "logo": "https://i.imgur.com/RpYBAQP.jpeg",
+  "thumbnail": "https://i.imgur.com/Px5gWff.jpeg",
+  "color": "#171717",
+  "category": "other",
+  "tags": [
+    "football",
+    "soccer",
+    "sports",
+    "argentina",
+    "scores"
+  ],
+  "settings": [
+    {
+      "id": "english",
+      "title": "English",
+      "icon": "fas fa-language",
+      "value": false
+    }
+  ]
+}
