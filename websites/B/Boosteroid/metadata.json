@@ -17,7 +17,7 @@
   },
   "url": "cloud.boosteroid.com",
   "regExp": "^https?[:][/][/]cloud[.]boosteroid[.]com[/]",
-  "version": "1.0.3",
+  "version": "1.1.0",
   "logo": "https://cdn.rcd.gg/PreMiD/websites/B/Boosteroid/assets/logo.png",
   "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/B/Boosteroid/assets/thumbnail.png",
   "color": "#8c3dff",
@@ -25,5 +25,28 @@
   "tags": [
     "gaming",
     "streaming"
+  ],
+  "settings": [
+    {
+      "id": "showPlatform",
+      "title": "Show Platform",
+      "icon": "fad fa-desktop",
+      "value": true
+    },
+    {
+      "id": "showPlayingOn",
+      "title": "Show \"Playing on Boosteroid\"",
+      "icon": "fad fa-gamepad",
+      "value": true,
+      "if": {
+        "showPlatform": true
+      }
+    },
+    {
+      "id": "showBrowsingStatus",
+      "title": "Show Browsing Status",
+      "icon": "fad fa-book-reader",
+      "value": true
+    }
   ]
 }
