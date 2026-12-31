@@ -14,7 +14,7 @@
     "www.typegg.io"
   ],
   "regExp": "^https?[:][/][/](www[.])?typegg[.]io[/]",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "logo": "https://cdn.rcd.gg/PreMiD/websites/T/TypeGG/assets/logo.png",
   "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/T/TypeGG/assets/thumbnail.png",
   "color": "#00B3E4",
@@ -31,6 +31,34 @@
       "title": "Show What I'm Browsing",
       "icon": "fad fa-eye",
       "value": true
+    },
+    {
+      "id": "showAvatar",
+      "title": "Show My Avatar",
+      "icon": "fad fa-user-circle",
+      "value": true
+    },
+    {
+      "id": "showImages",
+      "title": "Show Cover Art and Avatars",
+      "icon": "fad fa-image",
+      "value": true
+    },
+    {
+      "id": "showButtons",
+      "title": "Show Buttons",
+      "icon": "fad fa-link",
+      "value": true
+    },
+    {
+      "id": "statusText",
+      "title": "Member List Status",
+      "icon": "fad fa-list",
+      "value": 0,
+      "values": [
+        "Playing TypeGG",
+        "What I'm Doing"
+      ]
     }
   ]
 }
