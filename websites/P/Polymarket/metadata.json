@@ -1,0 +1,52 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "name": "quido95",
+    "id": "927116669652983878"
+  },
+  "service": "Polymarket",
+  "description": {
+    "en": "Polymarket is a prediction market where you can follow and trade on the outcomes of future events across politics, sports, crypto, finance and more."
+  },
+  "url": "polymarket.com",
+  "regExp": "^https?[:][/][/](www[.])?polymarket[.]com[/]",
+  "version": "1.0.0",
+  "logo": "https://i.imgur.com/ZdtieoF.png",
+  "thumbnail": "https://i.imgur.com/Jp53Ve8.png",
+  "color": "#1652f0",
+  "category": "other",
+  "tags": [
+    "prediction-market",
+    "predictions",
+    "markets",
+    "odds",
+    "crypto"
+  ],
+  "settings": [
+    {
+      "id": "privacy",
+      "title": "Privacy Mode",
+      "icon": "fad fa-user-secret",
+      "value": false
+    },
+    {
+      "id": "odds",
+      "title": "Show Odds",
+      "icon": "fad fa-percent",
+      "value": true,
+      "if": {
+        "privacy": false
+      }
+    },
+    {
+      "id": "buttons",
+      "title": "Show Buttons",
+      "icon": "fad fa-link",
+      "value": true,
+      "if": {
+        "privacy": false
+      }
+    }
+  ]
+}
