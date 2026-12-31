@@ -12,6 +12,7 @@ const editorRoute = /^\/karaoke\/(?:editor\/(?:project\/)?[^/]+|maps\/[^/]+\/edi
 const scoreRoute = /^\/karaoke\/scores\/[^/]+$/
 const createRoutes = new Set(['/karaoke/create', '/karaoke/editor', '/karaoke/editor/new'])
 const coverStorageKey = 'PMD_kstage_square_cover'
+const coverRetryDelayMs = 5000
 const titleTransitionMs = 1000
 
 const strings = {
@@ -71,6 +72,7 @@ let lastSoloSong: { path: string, title: string } | undefined
 let soloTitleTransition: { path: string, startedAt: number } | undefined
 let savedCoverUrl: string | null | undefined
 let squareCoverRequest: SquareCoverRequest | undefined
+let squareCoverRetry: { url: string, after: number } | undefined
 let publishing = false
 
 function visibleElement<T extends Element = HTMLElement>(selector: string, root: ParentNode = document): T | undefined {
@@ -166,16 +168,29 @@ function soloCover(mapId: string): Blob | undefined {
     return undefined
 
   if (squareCoverRequest?.url !== url) {
+    if (squareCoverRetry?.url === url && performance.now() < squareCoverRetry.after)
+      return undefined
+
     const request: SquareCoverRequest = { url }
     squareCoverRequest = request
     rememberCover(url)
     void loadSquareCover(url).then((image) => {
+      if (squareCoverRequest !== request)
+        return
+
       if (image?.size)
         request.image = image
+      else
+        retrySquareCover(url)
     })
   }
 
   return squareCoverRequest.image
+}
+
+function retrySquareCover(url: string) {
+  squareCoverRequest = undefined
+  squareCoverRetry = { url, after: performance.now() + coverRetryDelayMs }
 }
 
 function soloStatus(path: string, mapId: string, text: StatusStrings, privacy: boolean): Status {
@@ -359,7 +374,7 @@ presence.on('UpdateData', async () => {
       if (!squareCoverRequest?.image || squareCoverRequest.image !== status.largeImageKey)
         throw error
 
-      delete squareCoverRequest.image
+      retrySquareCover(squareCoverRequest.url)
     }
   }
   finally {
