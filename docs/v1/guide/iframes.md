@@ -6,8 +6,6 @@ Many websites use iFrames to embed content from other sources, such as videos, m
 
 iFrames (Inline Frames) are HTML elements that allow you to embed another HTML document within the current document. They are commonly used to embed content from other websites, such as YouTube videos, SoundCloud players, or advertisements.
 
-![iFrame Communication Diagram](https://placehold.co/800x400?text=iFrame+Communication+Diagram)
-
 ## When to Use iFrames
 
 You should use iFrames in your activity when:
@@ -28,21 +26,24 @@ To use iFrames in your activity, you need to set the `iframe` property to `true`
 
 ```json
 {
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
   "author": {
     "name": "Your Name",
-    "id": "your_discord_id"
+    "id": "000000000000000000"
   },
   "service": "Example",
   "description": {
     "en": "Example is a website that embeds videos in iFrames."
   },
   "url": "example.com",
+  "regExp": "([a-z0-9-]+[.])*example[.]com[/]",
   "version": "1.0.0",
   "logo": "https://example.com/logo.png",
   "thumbnail": "https://example.com/thumbnail.png",
   "color": "#FF0000",
   "category": "videos",
-  "tags": ["example", "video"],
+  "tags": ["video"],
   "iframe": true
 }
 ```
@@ -90,8 +91,6 @@ iframe.on('UpdateData', async () => {
 ## Receiving Data from iFrames
 
 In your `presence.ts` file, you need to listen for the `iFrameData` event to receive data from the iFrames:
-
-![iFrame Data Flow](https://placehold.co/800x400?text=iFrame+Data+Flow)
 
 ```typescript
 const presence = new Presence({
@@ -276,21 +275,24 @@ Here's a complete example of an activity that uses iFrames to gather information
 
 ```json
 {
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
   "author": {
     "name": "Your Name",
-    "id": "your_discord_id"
+    "id": "000000000000000000"
   },
   "service": "Example",
   "description": {
     "en": "Example is a website that embeds YouTube videos."
   },
   "url": "example.com",
+  "regExp": "([a-z0-9-]+[.])*example[.]com[/]",
   "version": "1.0.0",
   "logo": "https://example.com/logo.png",
   "thumbnail": "https://example.com/thumbnail.png",
   "color": "#FF0000",
   "category": "videos",
-  "tags": ["example", "video"],
+  "tags": ["video"],
   "iframe": true,
   "iFrameRegExp": "youtube\\.com/embed/.*"
 }

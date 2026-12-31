@@ -48,6 +48,7 @@ This page outlines the official guidelines and requirements that must be followe
 
 - Tags must **not** include any spaces, slashes, single/double quotation marks, Unicode characters
 - Tags should always be lowercase
+- Tags must **not** contain the service name (e.g. no "youtube" tag for YouTube)
 - Tags should preferably include alternate service names to make searching easier
   - Example: If an Amazon activity included AWS support, it would have tags like "amazon-web-services" and "aws"
 

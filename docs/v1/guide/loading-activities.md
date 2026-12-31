@@ -19,8 +19,6 @@ Before you can load any activities for testing, you must enable Activity Develop
 3. Scroll down to the "Developer" section
 4. Enable the "Activity Developer Mode" toggle
 
-![Activity Developer Mode](https://placehold.co/800x500)
-
 When Activity Developer Mode is enabled, the PreMiD extension will accept connections from the PreMiD CLI, allowing you to load and test your activities directly from your local development environment.
 
 ## Loading Activities with the CLI

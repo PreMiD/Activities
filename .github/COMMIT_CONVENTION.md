@@ -4,15 +4,11 @@
 
 ### TL;DR:
 
-Messages must be matched by the following regex:
+Messages should match the following regex:
 
 ```js
 /^(revert: )?(feat|fix|style|refactor|perf|test|workflow|ci|chore|types|wip)(\(.+\))?: .{1,72}/;
 ```
-
-### Known issues
-
-husky hooks are currently not compatible with GitHub Desktop's commit tool on Node 16+. There is an [open issue](https://github.com/desktop/desktop/issues/12562) about this on their repo, therefore there is nothing we can do about this. We recommend either committing through the command line, or using VSCode's source control.
 
 ### Examples
 

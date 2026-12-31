@@ -6,7 +6,7 @@ This guide will help you set up your development environment for creating PreMiD
 
 Before you begin, make sure you have the following installed:
 
-- [Node.js](https://nodejs.org/) (version 20 or higher)
+- [Node.js](https://nodejs.org/) (version 22.22 or higher)
 - [Git](https://git-scm.com/)
 - A code editor (we recommend [Visual Studio Code](https://code.visualstudio.com/))
 - [PreMiD](https://premid.app/downloads) extension
@@ -48,6 +48,9 @@ Here's a quick overview of the main CLI commands:
 | `npx pmd dev "YourActivityName"`        | Develops an activity with live-reload |
 | `npx pmd versionize "YourActivityName"` | Creates a new version of an activity  |
 | `npx pmd build "YourActivityName"`      | Builds an activity for production     |
+| `npx pmd bump "YourActivityName"`       | Bumps the version of an activity      |
+| `npx pmd test "YourActivityName"`       | Runs the e2e tests of an activity     |
+| `npx pmd mcp`                           | Runs the MCP server for AI agents     |
 | `npx pmd --help`                        | Shows all available commands          |
 | `npx pmd [command] --help`              | Shows help for a specific command     |
 

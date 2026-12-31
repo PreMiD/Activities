@@ -13,16 +13,18 @@ An activity with a slideshow consists of two files:
 
 ```json
 {
+  "$schema": "https://schemas.premid.app/metadata/1.17",
   "apiVersion": 1,
   "author": {
     "name": "Your Name",
-    "id": "your_discord_id"
+    "id": "000000000000000000"
   },
   "service": "SlideshowExample",
   "description": {
     "en": "SlideshowExample is a website that demonstrates the slideshow feature."
   },
   "url": "slideshowexample.com",
+  "regExp": "([a-z0-9-]+[.])*slideshowexample[.]com[/]",
   "version": "1.0.0",
   "logo": "https://slideshowexample.com/logo.png",
   "thumbnail": "https://slideshowexample.com/thumbnail.png",

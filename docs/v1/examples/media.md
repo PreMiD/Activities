@@ -13,16 +13,18 @@ A media activity consists of two files:
 
 ```json
 {
+  "$schema": "https://schemas.premid.app/metadata/1.17",
   "apiVersion": 1,
   "author": {
     "name": "Your Name",
-    "id": "your_discord_id"
+    "id": "000000000000000000"
   },
   "service": "MediaExample",
   "description": {
     "en": "MediaExample is a website for watching videos and listening to music."
   },
   "url": "mediaexample.com",
+  "regExp": "([a-z0-9-]+[.])*mediaexample[.]com[/]",
   "version": "1.0.0",
   "logo": "https://i.imgur.com/XXXXXXX.png",
   "thumbnail": "https://i.imgur.com/YYYYYYY.png",
@@ -221,11 +223,7 @@ presenceData.largeImageText = `Season ${seasonNumber}, Episode ${episodeNumber}`
 [presenceData.startTimestamp, presenceData.endTimestamp] = getTimestampsFromMedia(video)
 ```
 
-When implemented correctly, Discord will display a special season and episode indicator like this:
-
-![Season and Episode Indicator Example](https://placehold.co/800x400?text=Season+and+Episode+Indicator+Example)
-
-_Note: This image shows how Discord displays the special season and episode indicator (S1E2) when using the correct formatting pattern. The pattern must be "word digit, digit" but Discord will display it as "S1E2"._
+_Note: Discord displays the special season and episode indicator (S1E2) when using the correct formatting pattern. The pattern must be "word digit, digit" but Discord will display it as "S1E2"._
 
 ## Testing
 

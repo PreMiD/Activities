@@ -19,8 +19,6 @@ Once Activity Developer Mode is enabled, you can access the PreMiD Developer Too
 2. Look for the "PreMiD" tab in the DevTools panel
    - If you don't see it, click on the `>>` overflow menu and select "PreMiD"
 
-![PreMiD DevTools Panel](https://placehold.co/800x500)
-
 ## Features
 
 The PreMiD Developer Tools provide essential features to help you develop and debug your activities:
@@ -35,8 +33,6 @@ The "Shown Activity" section displays the current activity data being sent to Di
 - Button information
 - Activity type and status
 
-![Shown Activity Section](https://placehold.co/800x400?text=Shown+Activity+Section)
-
 This is useful for verifying that your activity is generating the correct data and seeing exactly what will be displayed in Discord.
 
 ### Function Callstack
@@ -47,8 +43,6 @@ The "Function Callstack" section shows a log of function calls and events from y
 - Data being passed between components
 - Timestamps for each event
 
-![Function Callstack Section](https://placehold.co/800x400?text=Function+Callstack+Section)
-
 This log helps you understand the flow of data and the sequence of events in your activity, making it easier to debug issues.
 
 ### Log Controls
@@ -58,8 +52,6 @@ The Developer Tools include controls for managing the log display:
 - Pause/Resume: Stop or start the logging of new events
 - Search: Filter logs using regular expressions
 - Log Limit: Control how many logs to keep in memory
-
-![Log Controls](https://placehold.co/800x400?text=Log+Controls)
 
 These controls help you focus on specific events and manage the amount of information displayed.
 

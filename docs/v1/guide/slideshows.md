@@ -2,8 +2,6 @@
 
 Slideshows allow you to alternate between different sets of presence data at specific intervals. This is useful for displaying multiple pieces of information in rotation, such as different images, content details, or user information.
 
-![Slideshow in Action](https://placehold.co/800x400?text=Slideshow+in+Action)
-
 ## When to Use Slideshows
 
 Slideshows are useful when:
@@ -122,8 +120,6 @@ presence.setActivity(slideshow)
 ```
 
 ## Real-World Examples
-
-![Slideshow Example](https://placehold.co/800x400?text=Slideshow+Example+in+Discord)
 
 ### Basic Slideshow
 
@@ -314,21 +310,24 @@ Here's a complete example of an activity that uses a slideshow to alternate betw
 
 ```json
 {
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
   "author": {
     "name": "Your Name",
-    "id": "your_discord_id"
+    "id": "000000000000000000"
   },
   "service": "Example",
   "description": {
     "en": "Example is a website that demonstrates the slideshow feature."
   },
   "url": "example.com",
+  "regExp": "([a-z0-9-]+[.])*example[.]com[/]",
   "version": "1.0.0",
   "logo": "https://example.com/logo.png",
   "thumbnail": "https://example.com/thumbnail.png",
   "color": "#FF0000",
   "category": "other",
-  "tags": ["example", "slideshow"],
+  "tags": ["slideshow"],
   "settings": [
     {
       "id": "showSlideshow",
