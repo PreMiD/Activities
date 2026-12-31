@@ -269,6 +269,10 @@ function spectatorStatus(text: StatusStrings, privacy: boolean): Status {
   }
 }
 
+async function privacyEnabled(): Promise<boolean> {
+  return (await presence.getSetting<boolean>('privacy').catch(() => true)) !== false
+}
+
 function currentStatus(privacy: boolean, shareSearchQuery?: boolean): Status | undefined | Promise<Status | undefined> {
   const { hostname, pathname, search } = document.location
   const path = pathname.replace(/\/+$/, '') || '/'
@@ -324,8 +328,8 @@ function currentStatus(privacy: boolean, shareSearchQuery?: boolean): Status | u
   if (shareSearchQuery === undefined) {
     return presence.getSetting<boolean>('shareSearchQuery')
       .catch(() => false)
-      // Read the route and query again in case the page changed while loading the setting.
-      .then(share => currentStatus(privacy, share === true))
+      // Privacy, the route, and the query can change while the setting loads.
+      .then(async share => currentStatus(await privacyEnabled(), share === true))
   }
 
   return {
@@ -342,8 +346,7 @@ presence.on('UpdateData', async () => {
 
   publishing = true
   try {
-    const privacy = await presence.getSetting<boolean>('privacy').catch(() => true)
-    const status = await currentStatus(privacy !== false)
+    const status = await currentStatus(await privacyEnabled())
     if (!status) {
       presence.clearActivity()
       return

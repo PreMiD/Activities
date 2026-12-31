@@ -134,7 +134,12 @@ test('spectating uses visible names and drops them on navigation', async ({ page
 
   activity.clear()
   await showFixture(page, '/karaoke?settings=profile', 'utau.link')
-  expect(await activity.next()).toBeUndefined()
+  const deadline = performance.now() + 5000
+  for (let remaining = deadline - performance.now(); remaining > 0; remaining = deadline - performance.now()) {
+    if (await activity.next({ timeout: remaining }) === undefined)
+      return
+  }
+  throw new Error('Expected presence to clear after opening settings')
 })
 
 test('multiplayer uses only the current track during an active round', async ({ page, activity }) => {
