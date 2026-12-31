@@ -9,6 +9,10 @@
     {
       "id": "858743749240684564",
       "name": "swesia"
+    },
+    {
+      "id": "621677652797030410",
+      "name": "Bygra"
     }
   ],
   "service": "Anizium",
@@ -25,7 +29,7 @@
     "www.anizium.de"
   ],
   "regExp": "^https?[:][/][/]((www[.])?anizium[.](com|co|de))[/]",
-  "version": "2.4.3",
+  "version": "2.4.4",
   "logo": "https://cdn.rcd.gg/PreMiD/websites/A/Anizium/assets/logo.png",
   "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/A/Anizium/assets/thumbnail.png",
   "color": "#b6eafd",
