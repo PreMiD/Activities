@@ -1,0 +1,82 @@
+{
+  "meguanimes.home": {
+    "description": "Browsing the homepage.",
+    "message": "Browsing the homepage"
+  },
+  "meguanimes.loading": {
+    "description": "The anime or video is still loading.",
+    "message": "Loading"
+  },
+  "meguanimes.finished": {
+    "description": "Playback has reached the end of the video.",
+    "message": "Finished"
+  },
+  "meguanimes.recent": {
+    "description": "Browsing recent anime releases.",
+    "message": "Browsing recent releases"
+  },
+  "meguanimes.ongoing": {
+    "description": "Browsing currently airing anime.",
+    "message": "Browsing ongoing anime"
+  },
+  "meguanimes.top": {
+    "description": "Browsing the top anime list.",
+    "message": "Browsing top anime"
+  },
+  "meguanimes.schedule": {
+    "description": "Viewing the anime release schedule.",
+    "message": "Viewing the airing schedule"
+  },
+  "meguanimes.search": {
+    "description": "Searching or filtering the anime catalog without exposing search terms.",
+    "message": "Searching for anime"
+  },
+  "meguanimes.genres": {
+    "description": "Browsing anime genres.",
+    "message": "Browsing genres"
+  },
+  "meguanimes.discover": {
+    "description": "Viewing anime recommendations.",
+    "message": "Discovering anime"
+  },
+  "meguanimes.watchlist": {
+    "description": "Viewing the user's bookmarks without exposing their contents.",
+    "message": "Browsing bookmarks"
+  },
+  "meguanimes.history": {
+    "description": "Viewing watch history without exposing its contents.",
+    "message": "Viewing watch history"
+  },
+  "meguanimes.lists": {
+    "description": "Browsing anime lists without exposing list names.",
+    "message": "Browsing anime lists"
+  },
+  "meguanimes.social": {
+    "description": "Using social features without exposing messages or identities.",
+    "message": "Browsing the community"
+  },
+  "meguanimes.profile": {
+    "description": "Viewing a profile without exposing the account name.",
+    "message": "Viewing a profile"
+  },
+  "meguanimes.settings": {
+    "description": "Viewing site settings.",
+    "message": "Viewing settings"
+  },
+  "meguanimes.notifications": {
+    "description": "Viewing notifications without exposing their contents.",
+    "message": "Viewing notifications"
+  },
+  "meguanimes.together": {
+    "description": "Using Watch Together without exposing room identifiers.",
+    "message": "Using Watch Together"
+  },
+  "meguanimes.themes": {
+    "description": "Browsing anime openings, endings, and music.",
+    "message": "Browsing anime music"
+  },
+  "meguanimes.page": {
+    "description": "Fallback for other MeguAnimes pages.",
+    "message": "Browsing MeguAnimes"
+  }
+}
