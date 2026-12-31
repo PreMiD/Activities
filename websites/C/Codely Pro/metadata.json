@@ -1,0 +1,55 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "id": "470260601801801728",
+    "name": "xsamueljr"
+  },
+  "service": "Codely Pro",
+  "description": {
+    "en": "Courses on SOLID principles, Domain-Driven Design, Hexagonal Architecture, Docker, CQRS, Microservices, Kubernetes, Testing, Front-end and much more.",
+    "es": "Cursos de principios SOLID, Domain-Driven Design, Arquitectura Hexagonal, Docker, CQRS, Microservicios, Kubernetes, Testing, Front-end y mucho más."
+  },
+  "url": "pro.codely.com",
+  "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*pro[.]codely[.]com[/]",
+  "version": "1.0.0",
+  "logo": "https://i.imgur.com/zJIpXoo.png",
+  "thumbnail": "https://i.imgur.com/34TTxIp.png",
+  "color": "#7C3AED",
+  "category": "videos",
+  "tags": [
+    "codely",
+    "programming",
+    "courses",
+    "education",
+    "development"
+  ],
+  "iframe": true,
+  "iFrameRegExp": "^https?[:][/][/]player[.]vimeo[.]com[/]video[/]",
+  "settings": [
+    {
+      "id": "privacy",
+      "title": "Modo privacidad",
+      "icon": "fad fa-user-secret",
+      "value": false
+    },
+    {
+      "id": "hidePaused",
+      "title": "Ocultar cuando el vídeo está en pausa",
+      "icon": "fad fa-pause-circle",
+      "value": false
+    },
+    {
+      "id": "time",
+      "title": "Mostrar progreso del vídeo",
+      "icon": "fad fa-stopwatch",
+      "value": true
+    },
+    {
+      "id": "buttons",
+      "title": "Mostrar botones",
+      "icon": "fas fa-compress-arrows-alt",
+      "value": false
+    }
+  ]
+}
