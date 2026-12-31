@@ -1,0 +1,44 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "name": "nebbilies",
+    "id": "227447542911074304"
+  },
+  "service": "K-STAGE",
+  "description": {
+    "en": "K-STAGE is a competitive online karaoke game with real-time singing scores and multiplayer rooms.",
+    "ja": "K-STAGEは、リアルタイム採点とマルチプレイルームを備えた対戦型オンラインカラオケゲームです。"
+  },
+  "url": "utau.link",
+  "regExp": "^https?://utau[.]link(?:/?|/karaoke(?:/[^?#]*)?|/join/?|/maps/[^/?#]+/?)(?:[?#]|$)",
+  "version": "1.0.0",
+  "logo": "https://i.imgur.com/QqV2kKP.png",
+  "thumbnail": "https://i.imgur.com/cvFWhto.png",
+  "color": "#0B0F1D",
+  "category": "games",
+  "tags": [
+    "karaoke",
+    "music",
+    "multiplayer",
+    "singing"
+  ],
+  "settings": [
+    {
+      "id": "privacy",
+      "title": "Privacy Mode",
+      "icon": "fas fa-user-secret",
+      "description": "Show general activity without song titles, covers, player names, or search terms.",
+      "value": false
+    },
+    {
+      "id": "shareSearchQuery",
+      "if": {
+        "privacy": false
+      },
+      "title": "Share search terms",
+      "icon": "fas fa-search",
+      "value": false
+    }
+  ]
+}
