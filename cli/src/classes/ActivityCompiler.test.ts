@@ -309,3 +309,52 @@ describe('activityCompiler regExp URL check', () => {
     )
   })
 })
+
+describe('activityCompiler logo and thumbnail check', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mocks.getDmcaServices.mockResolvedValue(new Set())
+    mocks.isDmcaBlocked.mockReturnValue(false)
+    vi.stubGlobal('fetch', vi.fn().mockImplementation((url: string) => Promise.resolve({
+      json: () => Promise.resolve(url.includes('/locales')
+        ? ['en']
+        : null),
+    })))
+  })
+
+  async function compile(metadata: typeof mockMetadata, kill = false) {
+    mocks.readFile.mockResolvedValue(JSON.stringify(metadata))
+    const { ActivityCompiler } = await import('./ActivityCompiler.js')
+    const compiler = new ActivityCompiler('/test/HiAnime', metadata, false)
+    return compiler.compile({ kill, validate: true })
+  }
+
+  it('should pass when the logo and thumbnail are different', async () => {
+    await compile(mockMetadata)
+
+    expect(mocks.addSarifLog).not.toHaveBeenCalledWith(
+      expect.objectContaining({ ruleId: 'logo-thumbnail-check' }),
+    )
+  })
+
+  it('should not report missing images as being the same', async () => {
+    await compile({ ...mockMetadata, logo: undefined, thumbnail: undefined } as any)
+
+    expect(mocks.addSarifLog).not.toHaveBeenCalledWith(
+      expect.objectContaining({ ruleId: 'logo-thumbnail-check' }),
+    )
+  })
+
+  it('should fail and add a SARIF log when the logo and thumbnail are the same', async () => {
+    const result = await compile({ ...mockMetadata, thumbnail: mockMetadata.logo })
+
+    expect(result).toBe(false)
+    expect(mocks.addSarifLog).toHaveBeenCalledWith(
+      expect.objectContaining({
+        ruleId: 'logo-thumbnail-check',
+        message: expect.stringContaining('must not be the same image'),
+      }),
+    )
+    expect(mocks.getJsonPosition).toHaveBeenCalledWith(expect.stringMatching(/metadata\.json$/), 'thumbnail')
+  })
+})
