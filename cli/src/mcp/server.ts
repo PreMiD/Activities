@@ -53,7 +53,7 @@ export function createServer(): McpServer {
         service: z.string().describe('Name of the service, e.g. "YouTube"'),
         url: z.string().describe('Main domain of the service, e.g. "youtube.com"'),
         regExp: z.string().describe('Regular expression matching the service URLs, e.g. ^https?[:][/][/]([a-z0-9-]+[.])*example[.]com[/]'),
-        category: z.string().describe('Category of the service from the metadata schema, e.g. "video"'),
+        category: z.string().describe('Category of the service from the metadata schema, e.g. "videos"'),
         tags: z.array(z.string()).describe('Tags of the presence'),
         authorId: z.string().describe('Discord ID of the author'),
         authorName: z.string().describe('Discord username of the author'),

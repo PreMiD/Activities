@@ -104,6 +104,108 @@ const mockMetadata = {
   tags: ['anime'],
 }
 
+//* The bump check depends on the CI event, which must not leak in from the environment
+beforeEach(() => {
+  vi.stubEnv('GITHUB_EVENT_NAME', '')
+})
+
+describe('activityCompiler library version check', () => {
+  const published = { ...mockMetadata, version: '1.0.0' }
+
+  function stubApi(library: object, locales: object = {
+    ok: true,
+    status: 200,
+    json: async () => ['en'],
+  }) {
+    vi.stubGlobal('fetch', vi.fn().mockImplementation(async (url: string) => url.includes('/locales')
+      ? locales
+      : library))
+  }
+
+  async function validate(cwd = '/test/HiAnime') {
+    const { ActivityCompiler } = await import('./ActivityCompiler.js')
+    const compiler = new ActivityCompiler(cwd, mockMetadata, false)
+    return compiler.compile({
+      kill: false,
+      validate: true,
+      preCheck: false,
+      zip: false,
+    })
+  }
+
+  beforeEach(async () => {
+    vi.clearAllMocks()
+    mocks.getDmcaServices.mockResolvedValue(new Set())
+    mocks.isDmcaBlocked.mockReturnValue(false)
+    mocks.readFile.mockResolvedValue(JSON.stringify(mockMetadata))
+    const { getChangedActivities } = await import('../util/getActivities.js')
+    //* Same folder as the compiler's, written differently (as on Windows)
+    vi.mocked(getChangedActivities).mockResolvedValue({
+      changed: [
+        { folder: '/test/./HiAnime/' },
+      ],
+      deleted: [],
+    } as any)
+  })
+
+  it.each(['', 'pull_request', 'merge_group'])('requires a version bump for event "%s"', async (event) => {
+    vi.stubEnv('GITHUB_EVENT_NAME', event)
+    stubApi({
+      ok: true,
+      status: 200,
+      json: async () => published,
+    })
+
+    expect(await validate()).toBe(false)
+    expect(mocks.error).toHaveBeenCalledWith(expect.stringContaining('to be bumped'))
+  })
+
+  it('skips the version bump check on push', async () => {
+    vi.stubEnv('GITHUB_EVENT_NAME', 'push')
+    stubApi({
+      ok: true,
+      status: 200,
+      json: async () => published,
+    })
+
+    expect(await validate()).toBe(true)
+  })
+
+  it('treats a 404 as a new activity', async () => {
+    stubApi({ ok: false, status: 404 })
+
+    expect(await validate()).toBe(true)
+  })
+
+  it('fails when the API responds with an error', async () => {
+    stubApi({
+      ok: false,
+      status: 500,
+      json: async () => ({}),
+    })
+
+    expect(await validate()).toBe(false)
+    expect(mocks.error).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('Could not reach api.premid.app'))
+  })
+
+  it('fails when the locales cannot be fetched', async () => {
+    stubApi({ ok: false, status: 404 }, { ok: false, status: 503 })
+
+    expect(await validate()).toBe(false)
+    expect(mocks.error).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('Could not reach api.premid.app'))
+  })
+
+  it('reports invalid metadata.json in dev mode without throwing', async () => {
+    mocks.readFile.mockResolvedValue('{ "service": "HiAnime", }')
+    const { ActivityCompiler } = await import('./ActivityCompiler.js')
+    const compiler = new ActivityCompiler('/test/HiAnime', mockMetadata, false)
+
+    await (compiler as any).compileAndSend({ validate: true, zip: false, sarif: false })
+
+    expect(mocks.error).toHaveBeenCalledWith(expect.stringMatching(/^metadata\.json: /))
+  })
+})
+
 describe('activityCompiler DMCA check', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -112,12 +214,12 @@ describe('activityCompiler DMCA check', () => {
     vi.stubGlobal('fetch', vi.fn().mockImplementation((url: string) => {
       if (url.includes('/locales')) {
         return Promise.resolve({
+          ok: true,
+          status: 200,
           json: () => Promise.resolve(['en']),
         })
       }
-      return Promise.resolve({
-        json: () => Promise.resolve(null),
-      })
+      return Promise.resolve({ ok: false, status: 404 })
     }))
   })
 
@@ -181,12 +283,12 @@ describe('activityCompiler regExp URL check', () => {
     vi.stubGlobal('fetch', vi.fn().mockImplementation((url: string) => {
       if (url.includes('/locales')) {
         return Promise.resolve({
+          ok: true,
+          status: 200,
           json: () => Promise.resolve(['en']),
         })
       }
-      return Promise.resolve({
-        json: () => Promise.resolve(null),
-      })
+      return Promise.resolve({ ok: false, status: 404 })
     }))
   })
 

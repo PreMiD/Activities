@@ -5,7 +5,7 @@ import { confirm, input, search } from '@inquirer/prompts'
 import chalk from 'chalk'
 import { Validator } from 'jsonschema'
 import { getDmcaServices, isDmcaBlocked } from '../util/dmca.js'
-import { getDiscordUser, getDiscordUserById } from '../util/getDiscordUser.js'
+import { getDiscordUser } from '../util/getDiscordUser.js'
 import { getFolderLetter } from '../util/getFolderLetter.js'
 import { getSchema } from '../util/getSchema.js'
 import { exit, prefix, success } from '../util/log.js'
@@ -14,6 +14,10 @@ import { scaffoldActivity } from '../util/scaffoldActivity.js'
 import { searchChoices } from '../util/searchChoices.js'
 import { build } from './build.js'
 import { versionizeActivity } from './versionize.js'
+
+function splitTags(input: string) {
+  return input.split(',').map(tag => tag.trim().toLowerCase()).filter(Boolean)
+}
 
 export async function newActivity(activity?: string) {
   if (!activity) {
@@ -35,6 +39,8 @@ export async function newActivity(activity?: string) {
   if (existsSync(path)) {
     const versionize = await confirm({
       message: 'The activity already exists. Would you like to create a new api version for it?',
+      //* Yes moves every file of the activity, so it must not be the default
+      default: false,
     })
 
     if (versionize)
@@ -55,32 +61,18 @@ export async function newActivity(activity?: string) {
   v.addSchema({ definitions: schema.definitions })
 
   const discordUser = await getDiscordUser()
-  let author: { id: string, name: string } | undefined = discordUser
-    ? { id: discordUser.id, name: discordUser.username! }
-    : undefined
-
-  await input({
+  const authorId = await input({
     message: 'Discord ID of the author',
     default: discordUser?.id,
-    validate: async (input) => {
-      if (!input)
-        return 'Author cannot be empty!'
-
-      const user = discordUser?.id === input
-        ? discordUser
-        : await getDiscordUserById(input)
-
-      if (!user)
-        return 'User not found.'
-
-      author = { id: input, name: user.username! }
-
-      return true
-    },
-    transformer: (input: string) => {
-      return author ? author.name : input
-    },
+    validate: input => /^\d{17,20}$/.test(input) || 'The Discord ID must be 17 to 20 digits',
   }).catch(() => exit('Something went wrong.'))
+
+  const authorName = authorId === discordUser?.id
+    ? discordUser.username!
+    : await input({
+        message: 'Discord username of the author',
+        validate: input => !!input.trim() || 'Author cannot be empty!',
+      }).catch(() => exit('Something went wrong.'))
 
   const tags = await input({
     message: 'Tags of the Presence (separate multiple tags with a comma)',
@@ -88,7 +80,7 @@ export async function newActivity(activity?: string) {
       if (!input)
         return 'Tags cannot be empty!'
 
-      const schemaRes = v.validate(input.split(','), schema.properties.tags)
+      const schemaRes = v.validate(splitTags(input), schema.properties.tags)
 
       if (!schemaRes.valid)
         return schemaRes.errors[0].message
@@ -98,7 +90,7 @@ export async function newActivity(activity?: string) {
 
   const category = await search<string>({
     message: 'Category of the service',
-    source: input => searchChoices(schema.properties.category.enum, input),
+    source: input => searchChoices(schema.properties.category.enum.map((c: string) => ({ name: c, value: c })), input),
   }).catch(() => exit('Something went wrong.'))
 
   try {
@@ -107,8 +99,11 @@ export async function newActivity(activity?: string) {
       url: 'google.com',
       regExp: '^https?[:][/][/]([a-z0-9-]+[.])*google[.]com[/]',
       category,
-      tags: tags.split(','),
-      author: author!,
+      tags: splitTags(tags),
+      author: {
+        id: authorId,
+        name: authorName.trim(),
+      },
     })
   }
   catch (error) {

@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs'
 import { cp, readdir, readFile, rm } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
+import process from 'node:process'
 import AdmZip from 'adm-zip'
 import chalk from 'chalk'
 import { watch } from 'chokidar'
@@ -192,16 +193,25 @@ export class ActivityCompiler {
   }
 
   private async compileAndSend({ validate, zip, sarif }: { validate: boolean, zip: boolean, sarif: boolean }) {
-    await this.compile({
-      validate,
-      zip,
-      preCheck: false,
-      kill: false,
-    })
-    if (sarif) {
-      await writeSarifLog()
+    //* A half-saved metadata.json must not kill the dev process
+    try {
+      await this.compile({
+        validate,
+        zip,
+        preCheck: false,
+        kill: false,
+      })
+      if (sarif) {
+        await writeSarifLog()
+      }
+      this.tests?.onBuild()
     }
-    this.tests?.onBuild()
+    catch (e) {
+      const { message } = e as Error
+      error(e instanceof SyntaxError
+        ? `metadata.json: ${message}`
+        : message)
+    }
   }
 
   private async validate({ kill }: { kill: boolean }): Promise<boolean> {
@@ -224,9 +234,10 @@ export class ActivityCompiler {
       return false
     }
 
-    const libraryVersion: ActivityMetadata | null = await fetch(`https://api.premid.app/v6/activities${this.versionized
+    //* null is a new activity, undefined means the API could not be reached
+    const libraryVersion: ActivityMetadata | null | undefined = await fetchApi(`https://api.premid.app/v6/activities${this.versionized
       ? `/v${metadata.apiVersion}`
-      : ''}/${encodeURIComponent(metadata.service)}/metadata.json`).then(res => res.json()).catch(() => null)
+      : ''}/${encodeURIComponent(metadata.service)}/metadata.json`).catch(() => undefined)
 
     let serviceFolder: string
     if (this.versionized) {
@@ -254,7 +265,23 @@ export class ActivityCompiler {
       valid = false
     }
 
-    if (!libraryVersion && metadata.version !== '1.0.0') {
+    if (libraryVersion === undefined) {
+      const message = `Could not reach api.premid.app, unable to check the version of activity ${metadata.service}`
+      if (kill) {
+        exit(message)
+      }
+
+      error(message)
+      addSarifLog({
+        path: resolve(this.cwd, 'metadata.json'),
+        message,
+        ruleId: SarifRuleId.bumpCheck,
+        position: await getJsonPosition(resolve(this.cwd, 'metadata.json'), 'version'),
+      })
+      valid = false
+    }
+
+    if (libraryVersion === null && metadata.version !== '1.0.0') {
       const message = `Expected initial version of activity ${metadata.service} to be 1.0.0`
       if (kill) {
         exit(message)
@@ -270,7 +297,8 @@ export class ActivityCompiler {
       valid = false
     }
 
-    if (libraryVersion) {
+    //* On a push to CI, Release may already have published the version being validated
+    if (libraryVersion && process.env.GITHUB_EVENT_NAME !== 'push') {
       const expectedVersions = [
         inc(libraryVersion.version, 'patch'),
         inc(libraryVersion.version, 'minor'),
@@ -279,7 +307,7 @@ export class ActivityCompiler {
 
       const { changed } = await getChangedActivities()
       if (
-        changed.some(activity => activity.folder === this.cwd)
+        changed.some(activity => resolve(activity.folder) === resolve(this.cwd))
         && !expectedVersions.includes(metadata.version)
       ) {
         const message = `Expected version of activity ${metadata.service} to be bumped to one of the following: ${expectedVersions.join(', ')}`
@@ -378,9 +406,27 @@ export class ActivityCompiler {
       valid = false
     }
 
-    const allowedLanguages = await fetch('https://api.premid.app/v6/locales').then(res => res.json()).catch(() => [])
-    for (const language of Object.keys(metadata.description)) {
-      if (!allowedLanguages.includes(language)) {
+    const allowedLanguages: string[] | null = await fetchApi('https://api.premid.app/v6/locales').catch(() => null)
+    if (!allowedLanguages) {
+      const message = `Could not reach api.premid.app, unable to check the languages of activity ${metadata.service}`
+      if (kill) {
+        exit(message)
+      }
+
+      error(message)
+      addSarifLog({
+        path: resolve(this.cwd, 'metadata.json'),
+        message,
+        ruleId: SarifRuleId.languageCheck,
+        position: await getJsonPosition(resolve(this.cwd, 'metadata.json'), 'description'),
+      })
+      valid = false
+    }
+
+    for (const language of allowedLanguages
+      ? Object.keys(metadata.description)
+      : []) {
+      if (!allowedLanguages?.includes(language)) {
         const message = `Language ${language} is not a valid language`
         if (kill) {
           exit(message)
@@ -565,6 +611,16 @@ export class ActivityCompiler {
 
     return valid
   }
+}
+
+//* Only a 404 means "does not exist", every other failure has to be reported
+async function fetchApi(url: string) {
+  const res = await fetch(url)
+  if (res.status === 404)
+    return null
+  if (!res.ok)
+    throw new Error(`HTTP ${res.status}`)
+  return res.json()
 }
 
 async function zipDir(dir: string, filename: string) {

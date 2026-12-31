@@ -18,6 +18,10 @@ export async function bump(service?: string, version?: string, {
 } = {}) {
   let activities: ActivityMetadataAndFolder[] = []
 
+  //* With --all or --changed there is no activity name, so a single argument is the version
+  if ((all || changed) && version === undefined)
+    version = service
+
   if (all)
     activities = await getActivities()
   else if (changed)
@@ -52,7 +56,9 @@ async function bumpActivity(activity: ActivityMetadataAndFolder, version?: strin
           break
         }
 
-        info(`Version ${activity.metadata.version} is already greater than ${version}, please choose a different version`)
+        info(valid(version)
+          ? `Version ${activity.metadata.version} is already greater than ${version}, please choose a different version`
+          : `${version} is not a valid version, please choose a different version`)
       }
 
       const validVersions = [
