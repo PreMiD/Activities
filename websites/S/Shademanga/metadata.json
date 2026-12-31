@@ -12,9 +12,9 @@
   },
   "url": "shademanga.com",
   "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*shademanga[.]com[/]",
-  "version": "1.0.0",
-  "logo": "https://i.imgur.com/wQAQxSp.png",
-  "thumbnail": "https://i.imgur.com/0xeSFjD.png",
+  "version": "1.0.1",
+  "logo": "https://cdn.rcd.gg/PreMiD/websites/S/Shademanga/assets/logo.png",
+  "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/S/Shademanga/assets/thumbnail.png",
   "color": "#6400c3",
   "category": "anime",
   "tags": [

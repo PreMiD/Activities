@@ -6,7 +6,7 @@ const presence = new Presence({
 const browsingTimestamp = Math.floor(Date.now() / 1000)
 
 enum Assets {
-  Logo = 'https://i.imgur.com/wQAQxSp.png',
+  Logo = 'https://cdn.rcd.gg/PreMiD/websites/S/Shademanga/assets/logo.png',
 }
 
 const SITE_NAME = 'Shademanga'
