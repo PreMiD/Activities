@@ -1,0 +1,25 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "id": "1578906316636819548",
+    "name": "blueyhlr"
+  },
+  "service": "ZBS Radio",
+  "description": {
+    "en": "Listen to ZBS Radio and share your currently playing station, song and artist on Discord."
+  },
+  "url": [
+    "radio.zbsgb.co.uk",
+    "global.zbsgb.co.uk"
+  ],
+  "regExp": "^https?://(radio|global)\\.zbsgb\\.co\\.uk(/.*)?$",
+  "version": "1.0.0",
+  "logo": "https://radio.zbsgb.co.uk/static/uploads/album_art.1797815832.png",
+  "thumbnail": "https://radio.zbsgb.co.uk/static/uploads/background.1787633370.png",
+  "color": "#00f7ff",
+  "category": "music",
+  "tags": [
+    "radio"
+  ]
+}
