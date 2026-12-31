@@ -22,7 +22,7 @@
     "video"
   ],
   "iframe": true,
-  "iFrameRegExp": "^https?://(?:(?:www\\.)?(?:megaplay\\.buzz|vidhawk\\.buzz|ani\\.pm)/(?:stream|embed)/|(?:www\\.)?meguanime\\.com/api/reanime-embed(?:[?]|$))",
+  "iFrameRegExp": "^https?[:][/][/](www[.])?(((megaplay|vidhawk)[.]buzz|ani[.]pm)[/](stream|embed)[/]|meguanime[.]com[/]api[/]reanime-embed([?]|$))",
   "settings": [
     {
       "id": "lang",
