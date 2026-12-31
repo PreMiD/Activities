@@ -1,0 +1,66 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "name": "dre",
+    "id": "553033805271662617"
+  },
+  "service": "Café Animado",
+  "description": {
+    "en": "Café Animado is a fan-made café game inspired by Café Mania. Build and decorate your café, cook dishes and visit your neighbors.",
+    "pt-br": "Café Animado é um jogo de café feito por fãs e inspirado no Café Mania. Monte e decore o seu café, cozinhe e visite os vizinhos."
+  },
+  "url": "cafeanimado.com",
+  "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*cafeanimado[.]com[/]",
+  "version": "1.0.0",
+  "logo": "https://i.imgur.com/C9oKqU8.png",
+  "thumbnail": "https://i.imgur.com/AWCBFap.jpeg",
+  "color": "#FF9C0C",
+  "category": "games",
+  "tags": [
+    "cafe-animado",
+    "cafe-mania",
+    "games"
+  ],
+  "settings": [
+    {
+      "id": "showName",
+      "title": "Mostrar nome do jogador",
+      "icon": "fas fa-user",
+      "value": true
+    },
+    {
+      "id": "showHandle",
+      "title": "Mostrar @ do jogador",
+      "icon": "fas fa-at",
+      "value": true
+    },
+    {
+      "id": "showCafe",
+      "title": "Mostrar nome do café",
+      "icon": "fas fa-mug-hot",
+      "value": true
+    },
+    {
+      "id": "showStatus",
+      "title": "Mostrar nível e satisfação",
+      "icon": "fas fa-face-smile",
+      "value": true
+    },
+    {
+      "id": "showTimestamp",
+      "title": "Mostrar tempo de jogo",
+      "icon": "fas fa-clock",
+      "value": true
+    },
+    {
+      "id": "showButtons",
+      "title": "Mostrar botão para visitar o café",
+      "icon": "fas fa-hand-pointer",
+      "value": true,
+      "if": {
+        "showCafe": true
+      }
+    }
+  ]
+}
