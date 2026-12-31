@@ -7,7 +7,7 @@ import { SettingsManager } from './managers/settings.js'
 import { Utils } from './utils.js'
 
 const presence = new Presence({
-  clientId: '1342545631629152287',
+  clientId: '1588118160400187424',
 })
 const browsingTimestamp = Math.floor(Date.now() / 1000)
 
@@ -150,7 +150,6 @@ class AniziumPresence {
     else {
       RouteHandlers.handleDefaultPage(presenceData)
     }
-
     presence.setActivity(presenceData)
   }
 }
