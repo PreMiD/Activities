@@ -35,6 +35,12 @@
       "title": "Show time left",
       "icon": "fas fa-hourglass-half",
       "value": true
+    },
+    {
+      "id": "showCardProgress",
+      "title": "Show flashcard progress",
+      "icon": "fas fa-layer-group",
+      "value": true
     }
   ]
 }
