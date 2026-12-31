@@ -12,7 +12,7 @@
   },
   "url": "staffmeets.com",
   "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*staffmeets[.]com[/]",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "logo": "https://cdn.rcd.gg/PreMiD/websites/S/StaffMeets/assets/logo.png",
   "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/S/StaffMeets/assets/thumbnail.png",
   "color": "#10b981",
@@ -34,6 +34,15 @@
       "title": "Privacy Mode",
       "icon": "fad fa-user-secret",
       "value": false
+    },
+    {
+      "id": "showCover",
+      "title": "Show Project Logo",
+      "icon": "fad fa-images",
+      "value": true,
+      "if": {
+        "privacy": false
+      }
     },
     {
       "id": "showRoleType",
