@@ -36,8 +36,6 @@ let bufferingVideo: HTMLVideoElement | null = null
 let bufferingAt = 0
 let lastPlaybackRefresh = 0
 let configuration: Awaited<ReturnType<typeof loadConfiguration>> | null = null
-let cachedLanguage: string | null = null
-let stringsPromise: ReturnType<typeof getStrings> | null = null
 let updateTask: Promise<void> | null = null
 let updateQueued = false
 let refreshQueued = false
@@ -188,13 +186,10 @@ function getStrings() {
 }
 
 async function loadConfiguration() {
-  const language = await presence.getSetting<string>('lang').catch(() => 'en')
-  if (!stringsPromise || cachedLanguage !== language) {
-    cachedLanguage = language
-    stringsPromise = getStrings()
-  }
+  const strings = await getStrings()
+
   return Promise.all([
-    stringsPromise,
+    Promise.resolve(strings),
     presence.getSetting<boolean>('browsing').catch(() => true),
     presence.getSetting<boolean>('cover').catch(() => true),
     presence.getSetting<boolean>('buttons').catch(() => true),
