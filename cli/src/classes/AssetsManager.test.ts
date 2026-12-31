@@ -308,16 +308,43 @@ const presence = new Presence({ clientId: '123456789012345678' })`)
   })
 
   describe('getCdnAssets', () => {
+    const notFound = Object.assign(new Error('Not found'), {
+      response: { statusCode: 404 },
+    })
+
     beforeEach(() => {
       vi.clearAllMocks()
     })
 
     it('should return empty array when no assets exist on CDN', async () => {
       //* Mock head requests to return 404
-      mocks.got.head.mockRejectedValue(new Error('Not found'))
+      mocks.got.head.mockRejectedValue(notFound)
 
       const assets = await assetsManager.getCdnAssets()
       expect(assets).toHaveLength(0)
+    })
+
+    it('should probe with a cache-busting query', async () => {
+      mocks.got.head.mockRejectedValue(notFound)
+
+      await assetsManager.getCdnAssets()
+
+      expect(mocks.got.head).toHaveBeenCalledWith(
+        `${assetsManager.baseUrl}/logo.png`,
+        {
+          searchParams: {
+            probe: expect.any(Number),
+          },
+        },
+      )
+    })
+
+    it('should throw on errors other than 404 instead of treating the asset as missing', async () => {
+      mocks.got.head.mockRejectedValue(Object.assign(new Error('Server error'), {
+        response: { statusCode: 500 },
+      }))
+
+      await expect(assetsManager.getCdnAssets()).rejects.toThrow('Server error')
     })
 
     it('should return logo and thumbnail when they exist', async () => {
@@ -327,7 +354,7 @@ const presence = new Presence({ clientId: '123456789012345678' })`)
         if (urlStr.includes('logo.png') || urlStr.includes('thumbnail.png')) {
           return Promise.resolve({ statusCode: 200, ok: true })
         }
-        return Promise.reject(new Error('Not found'))
+        return Promise.reject(notFound)
       })
 
       const assets = await assetsManager.getCdnAssets()
@@ -351,7 +378,7 @@ const presence = new Presence({ clientId: '123456789012345678' })`)
         if (urlStr.includes('0.png') || urlStr.includes('1.jpg') || urlStr.includes('2.gif')) {
           return Promise.resolve({ statusCode: 200, ok: true })
         }
-        return Promise.reject(new Error('Not found'))
+        return Promise.reject(notFound)
       })
 
       const assets = await assetsManager.getCdnAssets()
@@ -391,7 +418,7 @@ const presence = new Presence({ clientId: '123456789012345678' })`)
         ) {
           return Promise.resolve({ statusCode: 200, ok: true })
         }
-        return Promise.reject(new Error('Not found'))
+        return Promise.reject(notFound)
       })
 
       const assets = await assetsManager.getCdnAssets()
