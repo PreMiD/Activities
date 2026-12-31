@@ -36,18 +36,19 @@ export interface PageWork {
   recommendable?: boolean
 }
 
-// CSS Module component names verified in _layout-B6obj8pg and viewer.B1TJU9ag.
-// Match complete class-name prefixes, without depending on build hashes.
+// CSS Module component names verified in _layout-CYWHGLSu and video-file-viewer.D_oiBDez.
+// Match complete class-name prefixes, without depending on build hashes. The full
+// player's play button has a generic class name, so it is found by data-control.
 export const selectors = {
   audio: 'div[class^="_audioPlayer_"], div[class*=" _audioPlayer_"]',
   mini: 'div[class^="_miniPlayer_"], div[class*=" _miniPlayer_"]',
   album: '[class^="_album_"], [class*=" _album_"]',
   trackTitle: '[class^="_titleInner_"], [class*=" _titleInner_"]',
-  playPause: 'button[class^="_playPause_"] svg path, button[class*=" _playPause_"] svg path',
-  playPauseButton: 'button[class^="_playPause_"], button[class*=" _playPause_"]',
-  time: '[class^="_time_"] [role="slider"], [class*=" _time_"] [role="slider"]',
-  timeContainer: '[class^="_time_"], [class*=" _time_"]',
-  seekControls: '[class^="_time_"], [class*=" _time_"], [class^="_seekBackwardButton_"], [class*=" _seekBackwardButton_"], [class^="_seekForwardButton_"], [class*=" _seekForwardButton_"]',
+  playPause: 'button[data-control="play-pause"] svg path, button[class^="_playPause_"] svg path, button[class*=" _playPause_"] svg path',
+  playPauseButton: 'button[data-control="play-pause"], button[class^="_playPause_"], button[class*=" _playPause_"]',
+  time: '[class^="_sliderWrapper_"] input[type="range"], [class*=" _sliderWrapper_"] input[type="range"]',
+  timeContainer: '[class^="_sliderWrapper_"], [class*=" _sliderWrapper_"]',
+  seekControls: '[class^="_sliderWrapper_"], [class*=" _sliderWrapper_"], [class^="_seekBackwardButton_"], [class*=" _seekBackwardButton_"], [class^="_seekForwardButton_"], [class*=" _seekForwardButton_"]',
   elapsed: '[class^="_elapsedTime_"], [class*=" _elapsedTime_"]',
   remaining: '[class^="_remainingTime_"], [class*=" _remainingTime_"]',
   miniProgress: '[class^="_duration_"], [class*=" _duration_"]',
@@ -207,7 +208,10 @@ export function readStoredWork(id: string): Promise<PageWork | null> {
   return readStoredRecord<PageWork>('Purchase', id)
 }
 
-export async function readStoredTrackTitles(id: string): Promise<ReadonlySet<string> | null> {
+/** Track titles of one work, with the length in seconds when it is unambiguous. */
+export type TrackDurations = ReadonlyMap<string, number | null>
+
+export async function readStoredTracks(id: string): Promise<TrackDurations | null> {
   // The native player resolves mediaTitle from Ziptree.tree[].name, removing
   // the extension. Only inspect this one confirmed general work's local record.
   const record = await readStoredRecord<{ workno?: string, json?: string }>('Ziptree', id)
@@ -217,7 +221,7 @@ export async function readStoredTrackTitles(id: string): Promise<ReadonlySet<str
     const tree = JSON.parse(record.json)
     if (tree?.workno !== id || !Array.isArray(tree.tree) || !tree.playfile || typeof tree.playfile !== 'object')
       return null
-    const titles = new Set<string>()
+    const tracks = new Map<string, number | null>()
     const pending = [...tree.tree]
     while (pending.length) {
       const file = pending.pop()
@@ -229,10 +233,20 @@ export async function readStoredTrackTitles(id: string): Promise<ReadonlySet<str
       }
       else if (file.type === 'file' && typeof file.name === 'string' && typeof file.hashname === 'string'
         && Object.hasOwn(tree.playfile, file.hashname) && tree.playfile[file.hashname]?.type === 'audio') {
-        titles.add(file.name.replace(/\.[a-z0-9]+$/i, '').trim())
+        const title = file.name.replace(/\.[a-z0-9]+$/i, '').trim()
+        const value = tree.playfile[file.hashname].audio?.optimized?.duration
+        const duration = typeof value === 'number' && Number.isFinite(value) && value > 0
+          ? value
+          : null
+        // Works often ship one track in several formats. Files that share a
+        // title but not a length are different recordings: use neither length.
+        const known = tracks.get(title)
+        tracks.set(title, known === undefined || (known !== null && duration !== null && Math.abs(known - duration) <= 1)
+          ? known ?? duration
+          : null)
       }
     }
-    return titles
+    return tracks
   }
   catch {
     return null
@@ -249,7 +263,7 @@ export class DlsiteReader {
   progressState = 'not-read'
   private signedWork: { id: string, timestamp: number } | null = null
   private metadata = new Map<string, PageWork>()
-  private lastProgress: { key: string, playback: PlaybackInfo } | null = null
+  private lastProgress: { key: string, position: number, playback: PlaybackInfo } | null = null
   private trackDuration: { key: string, duration: number } | null = null
   private verifiedAudio: { album: string, identity: string, signingHint?: string, work: RawWork } | null = null
   private discoverAudioUntil = 0
@@ -264,7 +278,7 @@ export class DlsiteReader {
   private revision = 0
   private readGeneration = 0
   private restricted = new Map<string, PageWork>()
-  private tracks = new Map<string, { titles: ReadonlySet<string>, checkedAt: number }>()
+  private tracks = new Map<string, { titles: TrackDurations, checkedAt: number }>()
   private mountObserver: MutationObserver | null = null
   private mountedAudio: HTMLElement | null = null
   private mountedVideo: HTMLVideoElement | null = null
@@ -272,7 +286,7 @@ export class DlsiteReader {
   private timelineTimer: ReturnType<typeof setTimeout> | null = null
   private timelineRoot: Element | null = null
 
-  constructor(private readWork = readStoredWork, private readTracks = readStoredTrackTitles) {}
+  constructor(private readWork = readStoredWork, private readTracks = readStoredTracks) {}
 
   isR18(id: string): boolean {
     return this.restricted.get(id)?.age === 'r18'
@@ -476,7 +490,7 @@ export class DlsiteReader {
         subtree: true,
         characterData: true,
         attributes: true,
-        attributeFilter: ['aria-valuenow', 'aria-valuemax', 'style'],
+        attributeFilter: ['aria-valuenow', 'max', 'style'],
       })
     }
     for (const event of ['pointerup', 'keyup'])
@@ -737,6 +751,7 @@ export class DlsiteReader {
     if (!candidates.length)
       this.issue = 'metadata-unavailable'
     let playback: PlaybackInfo | null = null
+    let storedDuration: number | null = null
     if (raw.age === 'all' && !privacyMode) {
       if (!viewerId && audio && ['SOU', 'MUS'].includes(raw.workType ?? '')) {
         const trackTitle = audio.querySelector(selectors.trackTitle)?.textContent?.trim()
@@ -768,11 +783,11 @@ export class DlsiteReader {
             retryAfter: titles ? 200 : 1000,
           }
         }
-        if (trackTitle)
-          raw.trackTitle = trackTitle
+        raw.trackTitle = trackTitle
+        storedDuration = titles.get(trackTitle) ?? null
       }
       if (!viewerId && audio && ['SOU', 'MUS', 'MOV'].includes(raw.workType ?? '')) {
-        playback = this.readAudioProgress(id, audio, raw.trackTitle ?? '')
+        playback = this.readAudioProgress(id, audio, raw.trackTitle ?? '', storedDuration)
       }
       else if (viewerId && raw.workType === 'MOV') {
         const videos = document.querySelectorAll<HTMLVideoElement>(selectors.video)
@@ -810,7 +825,7 @@ export class DlsiteReader {
     return { work: raw, playback }
   }
 
-  private readAudioProgress(id: string, audio: HTMLElement, track: string): PlaybackInfo | null {
+  private readAudioProgress(id: string, audio: HTMLElement, track: string, storedDuration: number | null): PlaybackInfo | null {
     this.progressState = 'slider'
     const slider = audio.querySelector<HTMLElement>(selectors.time)
     const icon = audio.querySelector(selectors.playPause)?.getAttribute('d')
@@ -823,7 +838,7 @@ export class DlsiteReader {
       ? this.lastProgress.playback
       : null
     const position = slider?.getAttribute('aria-valuenow')
-    const maximum = slider?.getAttribute('aria-valuemax')
+    const maximum = slider?.getAttribute('max')
     let currentTime = position == null
       ? Number.NaN
       : Number(position)
@@ -843,7 +858,12 @@ export class DlsiteReader {
         duration = elapsed + remaining
       }
     }
-    if ((!Number.isFinite(duration) || duration <= 0) && track && this.trackDuration?.key === key) {
+    // The mini player exposes only a ratio. Prefer the length measured in the
+    // full player, then the one stored for this confirmed track.
+    const knownDuration = track && this.trackDuration?.key === key
+      ? this.trackDuration.duration
+      : storedDuration
+    if ((!Number.isFinite(duration) || duration <= 0) && knownDuration !== null) {
       const transform = audio.querySelector<HTMLElement>(selectors.miniProgress)?.style.transform
       const match = transform?.match(/^scaleX\(([\d.eE+-]+)\)$/)
       const ratio = match
@@ -851,12 +871,12 @@ export class DlsiteReader {
         : Number.NaN
       if (Number.isFinite(ratio) && ratio >= 0 && ratio <= 1) {
         this.progressState = 'mini-ratio'
-        duration = this.trackDuration.duration
+        duration = knownDuration
         currentTime = ratio * duration
       }
       else if (Number.isFinite(currentTime)) {
         this.progressState = 'elapsed-with-known-duration'
-        duration = this.trackDuration.duration
+        duration = knownDuration
       }
     }
     if (!Number.isFinite(currentTime) || currentTime < 0 || !Number.isFinite(duration) || duration <= 0) {
@@ -874,24 +894,33 @@ export class DlsiteReader {
       return null
     }
     const paused = icon === playPath
-    const seeking = Boolean(slider?.matches(':active') || slider?.querySelector(':active'))
-    const sampledAt = previous && previous.currentTime === currentTime
-      && previous.duration === duration && previous.playbackRate === playbackRate
-      && previous.paused === paused && previous.seeking === seeking
-      ? previous.sampledAt ?? Date.now()
-      : Date.now()
+    // The pressed element is the track or its thumb, so test the common wrapper.
+    const seeking = Boolean(audio.querySelector(selectors.timeContainer)?.matches(':active'))
+    const now = Date.now()
+    const ended = currentTime >= duration
+    let sample = { currentTime, sampledAt: now }
+    if (previous?.sampledAt !== undefined && previous.duration === duration && previous.playbackRate === playbackRate
+      && previous.paused === paused && previous.ended === ended && previous.seeking === seeking) {
+      const expected = paused
+        ? previous.currentTime
+        : previous.currentTime + (now - previous.sampledAt) / 1000 * playbackRate
+      // The site reports the position several times a second. Keep the first
+      // sample while playback simply continues, so that rounding cannot shift
+      // the timestamps by a second and resend an otherwise unchanged activity.
+      if (this.lastProgress?.position === currentTime || Math.abs(expected - currentTime) < 1)
+        sample = { currentTime: previous.currentTime, sampledAt: previous.sampledAt }
+    }
     const playback: PlaybackInfo = {
-      currentTime,
+      ...sample,
       duration,
       paused,
-      ended: currentTime >= duration,
+      ended,
       seeking,
       // Lack of a DOM update is not evidence that the native audio is buffering.
       readyState: 3,
       playbackRate,
-      sampledAt,
     }
-    this.lastProgress = { key, playback }
+    this.lastProgress = { key, position: currentTime, playback }
     return playback
   }
 }
