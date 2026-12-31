@@ -7,7 +7,7 @@
   },
   "service": "MeguAnimes",
   "description": {
-    "en": "Watch anime on MeguAnimes and share the anime, episode, and playback progress in your Discord activity."
+    "en": "Free anime streaming, no limits. MeguAnimes doesn't host media — streams come from third parties."
   },
   "url": "meguanime.com",
   "regExp": "^https?[:][/][/](www[.])?meguanime[.]com[/]",
