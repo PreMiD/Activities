@@ -1,0 +1,26 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "name": "ardyce",
+    "id": "442030486303539201"
+  },
+  "service": "anipm",
+  "description": {
+    "en": "Stream thousands of anime series and movies in HD — subbed & dubbed, always free. Resume anywhere and keep a list that follows you."
+  },
+  "url": "anipm.pk",
+  "regExp": "^https?[:][/][/](www[.])?anipm[.]pk[/]",
+  "version": "1.0.0",
+  "logo": "https://i.imgur.com/Izo1EpV.png",
+  "thumbnail": "https://i.imgur.com/H891A4v.png",
+  "color": "#8A2BE2",
+  "category": "anime",
+  "tags": [
+    "anime",
+    "video",
+    "streaming"
+  ],
+  "iframe": true,
+  "iFrameRegExp": "^https?[:][/][/]embed[.]settlar[.]io[/]embed[/]v1(?:\\?.*)?(?:#.*)?$"
+}
