@@ -13,7 +13,7 @@ function sendPlayback() {
     ?? videos.find(item => item.getClientRects().length > 0)
   iframe.send({
     type: 'meguanimes:video',
-    url: location.href,
+    url: document.location.href,
     hasVideo: Boolean(video),
     currentTime: video && Number.isFinite(video.currentTime)
       ? Math.max(0, video.currentTime)
