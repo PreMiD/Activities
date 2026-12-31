@@ -17,7 +17,7 @@
   },
   "url": "comix.li",
   "regExp": "^https?[:][/][/]([a-z0-9-]+[.])*comix[.](li|st|ws)[/]",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "logo": "https://cdn.rcd.gg/PreMiD/websites/C/Comix/assets/logo.png",
   "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/C/Comix/assets/thumbnail.png",
   "color": "#000000",
