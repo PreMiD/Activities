@@ -13,6 +13,22 @@ export const MANAGED_LABELS = [
 const ACTIVITY_RE = /^websites\/([^/]+)\/([^/]+)(?:\/(v\d+))?\//
 const IMAGE_URL_RE = /https?:\/\/[^\s"'`)\]]+\.(?:png|jpe?g|gif|webp|svg|ico)(?:\?[^\s"'`)\]]*)?/gi
 
+// Anything that could break out of the <img> attribute or the table cell.
+const UNSAFE_URL_RE = /[\s"'`<>|]/
+
+// Service and folder names come from the PR, and the comment is posted by
+// DiMerP: keep them on one line, without markdown or mentions.
+function escapeText(text) {
+  return text
+    .replace(/[\r\n]+/g, ' ')
+    .replace(/[\\`*_[\]<>&#|~]/g, '\\$&')
+    .replaceAll('@', '@\u{200B}')
+}
+
+function escapeCode(text) {
+  return text.replace(/[\r\n`|]/g, '')
+}
+
 // GitHub caps comment bodies at 65536 characters.
 const MAX_COMMENT_LENGTH = 65000
 
@@ -83,8 +99,10 @@ export function imagesFromPatch(patch) {
   for (const line of patch.split('\n')) {
     if (!line.startsWith('+') || line.startsWith('+++'))
       continue
-    for (const match of line.matchAll(IMAGE_URL_RE))
-      urls.push(match[0])
+    for (const match of line.matchAll(IMAGE_URL_RE)) {
+      if (!UNSAFE_URL_RE.test(match[0]))
+        urls.push(match[0])
+    }
   }
   return urls
 }
@@ -109,7 +127,7 @@ export function buildCommentBody(activities, pullNumber = 0) {
     return `${COMMENT_MARKER}\nNo activity assets in this PR. I looked everywhere. Twice. 🤖`
 
   const sections = activities.map((activity) => {
-    const lines = [`### ${activity.name} (\`${activity.folder}\`) — ${activity.type}`, '']
+    const lines = [`### ${escapeText(activity.name)} (\`${escapeCode(activity.folder)}\`) — ${activity.type}`, '']
 
     if (activity.type === 'deletion') {
       lines.push('_This activity is being sent to the shadow realm. Press F to pay respects. 🪦_')
@@ -132,7 +150,7 @@ export function buildCommentBody(activities, pullNumber = 0) {
         : asset.broken
           ? '⚠️ _not a valid image_'
           : `<img src="${asset.url}" width="${asset.width}">`
-      lines.push(`| ${preview} | ${asset.source} | ${asset.url.replaceAll('${', '\\${')} |`)
+      lines.push(`| ${preview} | ${asset.source} | \`${asset.url}\` |`)
     }
     return lines.join('\n')
   })
@@ -196,7 +214,7 @@ async function fetchMetadataAssets(github, head, folder) {
       ref: head.sha,
     })
     const metadata = JSON.parse(Buffer.from(data.content, 'base64').toString('utf-8'))
-    const url = field => typeof metadata[field] === 'string' && /^https?:\/\//.test(metadata[field])
+    const url = field => typeof metadata[field] === 'string' && /^https?:\/\//.test(metadata[field]) && !UNSAFE_URL_RE.test(metadata[field])
       ? metadata[field]
       : null
     return {
@@ -354,7 +372,7 @@ export default async function run({ github, context, core }) {
           seen.add(url)
           activity.assets.push({
             url,
-            source: `code (\`${file.filename.slice(group.folder.length + 1)}\`)`,
+            source: `code (\`${escapeCode(file.filename.slice(group.folder.length + 1))}\`)`,
             width: 64,
           })
         }

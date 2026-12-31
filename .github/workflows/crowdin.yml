@@ -3,14 +3,28 @@ on:
   push:
     branches:
       - main
+    paths:
+      - 'websites/**/*.json'
+      - '!websites/**/metadata.json'
+      - '!websites/**/package.json'
+      - '!websites/**/package-lock.json'
+      - crowdin.yml
+      - .github/workflows/crowdin.yml
+  # Path filters only look at the first 300 changed files, so mass changes need a manual run
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
   push-to-crowdin:
     if: github.repository_owner == 'PreMiD'
     name: Push to Crowdin
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      - uses: crowdin/github-action@v3
+      - uses: crowdin/github-action@c056ce8775da27bb0648edc1b2164349b2a25cc0 # v3
         with:
           upload_sources: true
           upload_translations: false
