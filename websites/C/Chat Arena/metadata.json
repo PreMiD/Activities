@@ -1,0 +1,40 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "name": "FerSzman",
+    "id": "459692632004624404"
+  },
+  "service": "Chat Arena",
+  "description": {
+    "en": "Chat Arena is a live minigame show for Twitch streamers and their chat. Viewers join with one link and compete against each other and the streamer in quick games.",
+    "nl": "Chat Arena is een live minigameshow voor Twitch-streamers en hun chat. Kijkers doen mee via één link en spelen snelle spellen tegen elkaar en tegen de streamer."
+  },
+  "url": "games.ferszman.nl",
+  "regExp": "^https?[:][/][/]games[.]ferszman[.]nl[/]",
+  "version": "1.0.0",
+  "logo": "https://games.ferszman.nl/img/icon-512.png",
+  "thumbnail": "https://games.ferszman.nl/img/og.jpg",
+  "color": "#F58232",
+  "category": "games",
+  "tags": [
+    "minigames",
+    "twitch",
+    "game-show",
+    "multiplayer"
+  ],
+  "settings": [
+    {
+      "id": "showRank",
+      "title": "Show Rank and Points",
+      "icon": "fas fa-trophy",
+      "value": true
+    },
+    {
+      "id": "showButton",
+      "title": "Show Join Button",
+      "icon": "fas fa-gamepad",
+      "value": true
+    }
+  ]
+}
