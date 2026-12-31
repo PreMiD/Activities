@@ -1,6 +1,6 @@
 import type { ActivityMetadata } from '../classes/ActivityCompiler.js'
-import { execSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { existsSync, readdirSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import process from 'node:process'
@@ -17,6 +17,16 @@ export interface ActivityMetadataAndFolder {
   versionized: boolean
 }
 
+async function readMetadata(file: string): Promise<ActivityMetadata> {
+  const content = await readFile(file, 'utf-8')
+  try {
+    return JSON.parse(content)
+  }
+  catch (error) {
+    throw new Error(`${file}: ${(error as Error).message}`)
+  }
+}
+
 export async function getActivities(): Promise<ActivityMetadataAndFolder[]> {
   return (await Promise.all(
     (
@@ -24,7 +34,7 @@ export async function getActivities(): Promise<ActivityMetadataAndFolder[]> {
         absolute: true,
       })
     ).map(async (file): Promise<ActivityMetadataAndFolder> => ({
-      metadata: JSON.parse(await readFile(file, 'utf-8')),
+      metadata: await readMetadata(file),
       folder: dirname(file),
       versionized: multimatch(dirname(file), '**/websites/*/*/v*').length > 0,
     })),
@@ -80,32 +90,37 @@ export async function getChangedActivities(): Promise<{
     activityPaths.add(path)
   }
 
-  const deletedFolders = new Set<string>(
-    changedFiles
-      //* Make sure the file is deleted
-      .filter(file => file.deleted)
-      //* Get the folder of the deleted file
-      .map(file => dirname(file.path))
-      //* Make sure the file is in the websites folder
-      .filter(folder => multimatch(folder, ['**/websites/*/*/v*', '**/websites/*/*']).length > 0)
-      //* Make sure the folder is not in the activityPaths set
-      .filter(folder => !Array.from(activityPaths).some(activityPath => activityPath.startsWith(folder))),
-  )
+  const deletedFolders = new Set<string>()
+  for (const file of changedFiles.filter(file => file.deleted)) {
+    //* The activity (or version) folder the file belonged to, however deeply it was nested
+    const folder = /^(.*?\/websites\/[^/]+\/[^/]+(?:\/v\d+)?)\//.exec(file.path.replaceAll('\\', '/'))?.[1]
+    if (!folder) {
+      continue
+    }
+
+    if (existsSync(resolve(folder, 'metadata.json'))) {
+      activityPaths.add(folder)
+    }
+    //* The root of a versioned activity has no metadata.json of its own
+    else if (!hasVersionFolder(folder)) {
+      deletedFolders.add(folder)
+    }
+  }
 
   return cache = {
     changed: (
       await Promise.all(
         Array.from(activityPaths)
           .map(async (folder): Promise<ActivityMetadataAndFolder> => ({
-            metadata: JSON.parse(await readFile(resolve(folder, 'metadata.json'), 'utf-8')),
+            metadata: await readMetadata(resolve(folder, 'metadata.json')),
             folder,
             versionized: multimatch(folder, '**/websites/*/*/v*').length > 0,
           })),
       )
     ),
     deleted: Array.from(deletedFolders).map((folder) => {
-      const versionized = multimatch(folder, '**/websites/*/*/v*').length > 0
       const [, service, apiVersion] = /websites\/[^/]+\/([^/]+)(?:\/v(\d+))?$/.exec(folder) || []
+      const versionized = apiVersion !== undefined
       return {
         metadata: {
           service,
@@ -127,6 +142,10 @@ export async function getChangedActivities(): Promise<{
       } satisfies ActivityMetadataAndFolder
     }),
   }
+}
+
+function hasVersionFolder(folder: string) {
+  return existsSync(folder) && readdirSync(folder).some(entry => /^v\d+$/.test(entry) && existsSync(resolve(folder, entry, 'metadata.json')))
 }
 
 async function getChangedFilesCi() {
@@ -161,6 +180,11 @@ async function getChangedFilesCi() {
     },
   })
 
+  //* An error page parses as an empty diff, which would read as "nothing changed"
+  if (!response.ok) {
+    exit(`Failed to fetch diff: ${response.status}`)
+  }
+
   const files = gitDiffParser.parse(await response.text())
   return files.map(file => ({
     path: file.type === 'delete'
@@ -170,15 +194,39 @@ async function getChangedFilesCi() {
   }))
 }
 
-async function getChangedFilesLocal() {
-  const base = execSync('git merge-base main HEAD').toString().trim()
-  const head = execSync('git rev-parse HEAD').toString().trim()
-  const diffOutput = execSync(`git diff --name-status ${base} ${head}`).toString().trim()
+function git(...args: string[]) {
+  return execFileSync('git', args, { encoding: 'utf-8' }).trim()
+}
 
-  return diffOutput.split('\n').filter(line => line.length > 0).map((line) => {
-    const [status, path] = line.split('\t')
+function refExists(ref: string) {
+  try {
+    git('rev-parse', '--verify', '--quiet', ref)
+    return true
+  }
+  catch {
+    return false
+  }
+}
+
+async function getChangedFilesLocal() {
+  //* Forks often have a stale or no local main, so prefer the remote branches
+  const main = ['upstream/main', 'origin/main', 'main'].find(refExists)
+  if (!main) {
+    exit('Could not find upstream/main, origin/main or main to compare against')
+  }
+
+  //* Diffing against the working tree includes uncommitted changes
+  const diff = git('diff', '--name-status', git('merge-base', main, 'HEAD'))
+  const untracked = git('ls-files', '--others', '--exclude-standard')
+
+  return [
+    ...diff.split('\n'),
+    ...untracked.split('\n').map(path => path && `A\t${path}`),
+  ].filter(line => line.length > 0).map((line) => {
+    const [status, ...paths] = line.split('\t')
     return {
-      path,
+      //* Renames list the old and the new path
+      path: paths.at(-1)!,
       deleted: status === 'D',
     }
   })
