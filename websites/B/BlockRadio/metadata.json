@@ -1,0 +1,45 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "name": "BGGAME",
+    "id": "1348622032723775550"
+  },
+  "service": "BlockRadio",
+  "description": {
+    "en": "BlockRadio is a French gaming web radio: live music 24/7, several stations, podcasts, shows, gaming news, events and a community chat.",
+    "fr": "BlockRadio est la web radio des gamers : musique en direct 24h/24, plusieurs radios, podcasts, émissions, actus jeux vidéo, événements et chat."
+  },
+  "url": "blockradio.fr",
+  "regExp": "^https?[:][/][/](www[.])?blockradio[.]fr[/]",
+  "version": "1.0.0",
+  "logo": "https://i.imgur.com/WBmiOqP.png",
+  "thumbnail": "https://i.imgur.com/GKBplyK.png",
+  "color": "#2f25f0",
+  "category": "music",
+  "tags": [
+    "radio",
+    "webradio",
+    "music",
+    "gaming",
+    "podcast"
+  ],
+  "settings": [
+    {
+      "id": "lang",
+      "multiLanguage": true
+    },
+    {
+      "id": "browsing",
+      "title": "Show browsing when nothing is playing",
+      "icon": "fas fa-eye",
+      "value": true
+    },
+    {
+      "id": "cover",
+      "title": "Show cover art",
+      "icon": "fas fa-image",
+      "value": true
+    }
+  ]
+}
