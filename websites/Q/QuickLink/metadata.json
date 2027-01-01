@@ -1,0 +1,42 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "name": "Deep Dey",
+    "id": "1284113093064134680"
+  },
+  "service": "QuickLink",
+  "description": {
+    "en": "Shorten and manage URLs, create QR codes, and explore public pages on QuickLink."
+  },
+  "url": "qlynk.vercel.app",
+  "regExp": "^https?[:][/][/]qlynk[.]vercel[.]app[/]",
+  "version": "1.0.0",
+  "logo": "https://my-cdn-d8j.pages.dev/static/quicklink-brand-new-logo.png",
+  "thumbnail": "https://qlynk.vercel.app/assets/webp/quicklink-banner.webp",
+  "color": "#22D3EE",
+  "category": "other",
+  "tags": [
+    "quicklink",
+    "url-shortener",
+    "link-management",
+    "qr-codes"
+  ],
+  "settings": [
+    {
+      "id": "privacy",
+      "title": "Privacy Mode",
+      "icon": "fad fa-user-secret",
+      "value": false
+    },
+    {
+      "id": "buttons",
+      "title": "Show Buttons",
+      "icon": "fas fa-external-link-alt",
+      "value": true,
+      "if": {
+        "privacy": false
+      }
+    }
+  ]
+}
