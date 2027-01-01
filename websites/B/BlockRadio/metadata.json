@@ -23,23 +23,5 @@
     "music",
     "gaming",
     "podcast"
-  ],
-  "settings": [
-    {
-      "id": "lang",
-      "multiLanguage": true
-    },
-    {
-      "id": "browsing",
-      "title": "Show browsing when nothing is playing",
-      "icon": "fas fa-eye",
-      "value": true
-    },
-    {
-      "id": "cover",
-      "title": "Show cover art",
-      "icon": "fas fa-image",
-      "value": true
-    }
   ]
 }

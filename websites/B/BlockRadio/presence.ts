@@ -34,44 +34,51 @@ function getCover(): string {
     : ActivityAssets.Logo
 }
 
+// 'loading' is also used when the stream is buffering
+function isPlaying(): boolean {
+  const state = document.querySelector<HTMLElement>('#player-dock')?.dataset.state ?? ''
+  return ['playing', 'loading'].includes(state)
+}
+
 // The player only shows the name of the other stations, their current track comes from the website's API
-async function getStation(name: string): Promise<Station | undefined> {
-  if (Date.now() - stationsUpdatedAt > STATIONS_REFRESH) {
-    stationsUpdatedAt = Date.now()
-    try {
-      const response = await fetch('/api/app/stations')
-      const { stations: list } = await response.json() as { stations?: Station[] }
-      stations = list ?? stations
-    }
-    catch {
-      // Keep the last known tracks, the next update will try again
-    }
+function isOtherStation(): boolean {
+  return getText('.pb__artist').startsWith('Webradio')
+}
+
+async function updateStations(): Promise<void> {
+  if (Date.now() - stationsUpdatedAt < STATIONS_REFRESH)
+    return
+  stationsUpdatedAt = Date.now()
+  try {
+    const response = await fetch('/api/app/stations')
+    const { stations: list } = await response.json() as { stations?: Station[] }
+    stations = list ?? stations
   }
-  return stations.find(station => station.name.toLowerCase() === name.toLowerCase())
+  catch {
+    // Keep the last known tracks, the next update will try again
+  }
 }
 
 presence.on('UpdateData', async () => {
-  const [strings, showBrowsing, showCover] = await Promise.all([
-    presence.getStrings({
-      browsing: 'general.browsing',
-      live: 'general.live',
-      playing: 'general.playing',
-      viewHome: 'general.viewHome',
-      viewPage: 'general.viewPage',
-    }),
-    presence.getSetting<boolean>('browsing'),
-    presence.getSetting<boolean>('cover'),
-  ])
-  const player = document.querySelector<HTMLElement>('#player-dock')
+  const strings = await presence.getStrings({
+    browsing: 'general.browsing',
+    live: 'general.live',
+    playing: 'general.playing',
+    viewHome: 'general.viewHome',
+    viewPage: 'general.viewPage',
+  })
 
-  // 'loading' is also used when the stream is buffering
-  if (player && ['playing', 'loading'].includes(player.dataset.state ?? '')) {
+  // Done before reading the player, as it could be paused or changed during the request
+  if (isPlaying() && isOtherStation())
+    await updateStations()
+
+  if (isPlaying()) {
     // The title of the bar is scrambled for a moment when the track changes, the one of the sheet isn't
     let title = getText('#pb-sheet-title') || getText('.pb__title')
     let artist = getText('.pb__artist')
-    const isPodcast = player.dataset.mode === 'podcast'
-    const station = !isPodcast && artist.startsWith('Webradio')
-      ? await getStation(title)
+    const isPodcast = document.querySelector<HTMLElement>('#player-dock')?.dataset.mode === 'podcast'
+    const station = !isPodcast && isOtherStation()
+      ? stations.find(({ name }) => name.toLowerCase() === title.toLowerCase())
       : undefined
     if (station?.title) {
       title = station.title
@@ -79,9 +86,7 @@ presence.on('UpdateData', async () => {
     }
     const presenceData: PresenceData = {
       type: ActivityType.Listening,
-      largeImageKey: showCover
-        ? getCover()
-        : ActivityAssets.Logo,
+      largeImageKey: getCover(),
       details: title || 'BlockRadio',
       smallImageKey: isPodcast ? Assets.Play : Assets.Live,
       smallImageText: isPodcast ? strings.playing : strings.live,
@@ -109,10 +114,6 @@ presence.on('UpdateData', async () => {
   }
 
   currentTrack = ''
-  if (!showBrowsing) {
-    presence.clearActivity()
-    return
-  }
 
   const { pathname } = document.location
   const presenceData: PresenceData = {
