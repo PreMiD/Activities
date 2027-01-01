@@ -7,6 +7,7 @@ import { playerJsEpisode } from './episode.js'
   const presence = new Presence({ clientId: '503557087041683458' })
   const LOGO = 'https://cdn.rcd.gg/PreMiD/websites/Y/YoHo/assets/logo.png'
   const PLAYER_DATA_TTL = 35000
+  const FRAME_PLAYING_TTL = 4000
 
   interface PlayerState {
     duration: number
@@ -44,6 +45,7 @@ import { playerJsEpisode } from './episode.js'
 
   const playerStates = new Map<string, PlayerState>()
   let lastPathname = document.location.pathname
+  let kodikDuration = 0
   let messagedEpisode = ''
   let episodeExpiresAt = 0
   let updateTimer: ReturnType<typeof setTimeout> | undefined
@@ -57,9 +59,15 @@ import { playerJsEpisode } from './episode.js'
     })
   }
 
+  function clearProvider(): void {
+    playerStates.delete('message')
+    kodikDuration = 0
+  }
+
   function resetOnNavigation(): void {
     if (lastPathname !== document.location.pathname) {
       playerStates.clear()
+      kodikDuration = 0
       messagedEpisode = ''
       lastPathname = document.location.pathname
     }
@@ -117,6 +125,7 @@ import { playerJsEpisode } from './episode.js'
       activeFrame = frame
       frameSrc = src
       playerStates.clear()
+      kodikDuration = 0
       messagedEpisode = ''
       lastProbe = 0
     }
@@ -163,34 +172,38 @@ import { playerJsEpisode } from './episode.js'
       : data.event
 
     if (action === 'new' || action === 'playlist_id') {
-      playerStates.delete('message')
+      clearProvider()
       messagedEpisode = ''
       return
     }
 
-    if (action === 'time' || action === 'time_update' || action === 'duration_update'
+    // A duration is metadata, not a new observation of playback or pause.
+    if (action === 'duration_update') {
+      const duration = seconds(data.value)
+      if (duration) {
+        kodikDuration = duration
+        const previous = playerStates.get('message')
+        if (previous)
+          previous.duration = duration
+      }
+      return
+    }
+
+    if (action === 'time' || action === 'time_update'
       || action === 'play' || action === 'resumed' || action === 'pause' || action === 'paused') {
       const previous = playerStates.get('message')
       const position = seconds(data.time ?? (action === 'time'
         ? data.answer
-        : action === 'duration_update'
-          ? null
-          : data.value))
-      const duration = seconds(action === 'duration_update'
-        ? data.value
-        : data.duration)
+        : data.value))
+      const duration = seconds(data.duration)
       if ((action === 'time' || action === 'time_update') && position === undefined)
         return
-      if (action === 'duration_update' && !duration)
-        return
 
-      const paused = action === 'duration_update'
-        ? previous?.paused ?? true
-        : action === 'paused' || action === 'pause'
-          || (action === 'time' && previous?.paused === true && position === previous.currentTime)
+      const paused = action === 'paused' || action === 'pause'
+        || (action === 'time' && previous?.paused === true && position === previous.currentTime)
       recordPlayer('message', {
         currentTime: position ?? previous?.currentTime ?? 0,
-        duration: duration || previous?.duration || 0,
+        duration: duration || previous?.duration || kodikDuration,
         paused,
         episode: '',
       })
@@ -225,7 +238,7 @@ import { playerJsEpisode } from './episode.js'
       if (last && (last.duration > 0 || last.currentTime > 0 || !last.paused)) {
         // Both provider keys belong to the current frame and are reset on navigation.
         // Include ticks received between the last video sample and this removal.
-        playerStates.delete('message')
+        clearProvider()
         playerStates.delete('yoho')
       }
       if (!data.episode) {
@@ -387,7 +400,19 @@ import { playerJsEpisode } from './episode.js'
         playerStates.delete(key)
     }
 
-    const states: PlaybackData[] = Array.from(playerStates.values()).reverse()
+    // A second frame (e.g. an ad) can report a paused video during playback.
+    // Each frame replaces its own entry, so its own pause still takes effect.
+    const reports = Array.from(playerStates.entries()).reverse()
+    const playingFrame = reports.some(([key, state]) =>
+      key !== 'message' && key !== 'yoho' && !state.paused
+      && (state.duration > 0 || state.currentTime > 0)
+      && now - state.receivedAt < FRAME_PLAYING_TTL,
+    )
+    const states: PlaybackData[] = reports
+      .filter(([key, state]) => !playingFrame || !state.paused
+        || key === 'message' || key === 'yoho'
+        || (state.duration === 0 && state.currentTime === 0))
+      .map(([, state]) => state)
     const video = findPageVideo()
     if (video) {
       states.unshift({
@@ -408,7 +433,7 @@ import { playerJsEpisode } from './episode.js'
       && state.paused === active.paused && Math.abs(state.currentTime - active.currentTime) < 2)
     return {
       ...active,
-      duration: active.duration || matching?.duration || 0,
+      duration: active.duration || matching?.duration || kodikDuration,
       episode: active.episode || episode,
     }
   }
