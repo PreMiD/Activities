@@ -40,15 +40,31 @@ test('shows only a generic section or the outage on the home page', { timeout: 3
     expect(data?.state).toBeUndefined()
 })
 
-test('shows the match list without personal data', { timeout: 35000 }, async ({ page, activity }) => {
-  await page.goto('https://is.fotbal.cz/public/rozhodci/zapasy-rozhodciho/?sport=fotbal')
+test('shows the match list without personal data', { timeout: 300_000 }, async ({ page, activity }) => {
+  const listPath = '/public/rozhodci/zapasy-rozhodciho/'
+  await page.goto(`https://is.fotbal.cz${listPath}?sport=fotbal`)
+  const outage = await page.evaluate(() =>
+    document.location.pathname === '/maintenance'
+    || document.querySelector('main .notice h1')?.textContent?.trim() === 'Odstávka aplikace',
+  )
+  if (!outage && new URL(await page.url()).pathname !== listPath) {
+    await page.waitForUser('Sign in with a referee account and open the referee match list in this tab.', {
+      until: () => document.location.pathname === '/public/rozhodci/zapasy-rozhodciho/',
+    })
+    activity.clear()
+  }
+
   const data = await activity.next({ timeout: 15000 })
-  const path = new URL(await page.url()).pathname
-  if (path !== '/public/rozhodci/zapasy-rozhodciho/' || data?.details === 'Čeká na konec odstávky')
+  expect(data?.buttons).toBeUndefined()
+  expect(data?.endTimestamp).toBeUndefined()
+  if (outage) {
+    expect(data?.details).toBe('Čeká na konec odstávky')
+    if (data?.state)
+      expect(data.state).toMatch(/^Odhadovaný konec /u)
     return
+  }
+  expect(new URL(await page.url()).pathname).toBe(listPath)
   expect(data?.details).toBe('Přehled mých utkání')
   if (data?.state)
     expect(data.state).toMatch(/^Ročník 20\d{2}$/u)
-  expect(data?.buttons).toBeUndefined()
-  expect(data?.endTimestamp).toBeUndefined()
 })
