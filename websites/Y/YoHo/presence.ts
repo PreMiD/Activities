@@ -45,7 +45,17 @@ import { playerJsEpisode } from './episode.js'
   const playerStates = new Map<string, PlayerState>()
   let lastPathname = document.location.pathname
   let messagedEpisode = ''
+  let episodeExpiresAt = 0
   let updateTimer: ReturnType<typeof setTimeout> | undefined
+
+  function recordPlayer(key: string, state: PlaybackData): void {
+    // Reinsert to preserve arrival order even for reports in the same millisecond.
+    playerStates.delete(key)
+    playerStates.set(key, {
+      ...state,
+      receivedAt: Date.now(),
+    })
+  }
 
   function resetOnNavigation(): void {
     if (lastPathname !== document.location.pathname) {
@@ -82,14 +92,13 @@ import { playerJsEpisode } from './episode.js'
       return
     }
 
-    playerStates.set('yoho', {
+    recordPlayer('yoho', {
       currentTime: currentTimeSec,
       duration: typeof durationSec === 'number' && Number.isFinite(durationSec) && durationSec > 0
         ? durationSec
         : 0,
       paused,
       episode: '',
-      receivedAt: Date.now(),
     })
   }
 
@@ -155,6 +164,7 @@ import { playerJsEpisode } from './episode.js'
 
     if (action === 'new' || action === 'playlist_id') {
       playerStates.delete('message')
+      messagedEpisode = ''
       return
     }
 
@@ -178,12 +188,11 @@ import { playerJsEpisode } from './episode.js'
         ? previous?.paused ?? true
         : action === 'paused' || action === 'pause'
           || (action === 'time' && previous?.paused === true && position === previous.currentTime)
-      playerStates.set('message', {
+      recordPlayer('message', {
         currentTime: position ?? previous?.currentTime ?? 0,
         duration: duration || previous?.duration || 0,
         paused,
         episode: '',
-        receivedAt: Date.now(),
       })
       return
     }
@@ -195,6 +204,7 @@ import { playerJsEpisode } from './episode.js'
     const episode = seconds(data.episode)
 
     if (episode && Number.isInteger(episode)) {
+      episodeExpiresAt = Date.now() + PLAYER_DATA_TTL
       messagedEpisode = season && Number.isInteger(season)
         ? `Сезон ${season} • Эпизод ${episode}`
         : `Эпизод ${episode}`
@@ -211,14 +221,12 @@ import { playerJsEpisode } from './episode.js'
       return
 
     if (data.hasVideo === false) {
-      // Do not fall back to older provider ticks after the frame loses its video.
       const last = playerStates.get(data.url)
       if (last && (last.duration > 0 || last.currentTime > 0 || !last.paused)) {
-        for (const key of ['message', 'yoho']) {
-          const report = playerStates.get(key)
-          if (report && report.receivedAt <= last.receivedAt)
-            playerStates.delete(key)
-        }
+        // Both provider keys belong to the current frame and are reset on navigation.
+        // Include ticks received between the last video sample and this removal.
+        playerStates.delete('message')
+        playerStates.delete('yoho')
       }
       if (!data.episode) {
         playerStates.delete(data.url)
@@ -229,7 +237,7 @@ import { playerJsEpisode } from './episode.js'
     const duration = Number(data.duration)
     const currentTime = Number(data.currentTime)
 
-    playerStates.set(data.url, {
+    recordPlayer(data.url, {
       duration: Number.isFinite(duration) && duration > 0
         ? duration
         : 0,
@@ -238,7 +246,6 @@ import { playerJsEpisode } from './episode.js'
         : 0,
       paused: data.paused !== false,
       episode: cleanText(data.episode),
-      receivedAt: Date.now(),
     })
   })
 
@@ -380,24 +387,16 @@ import { playerJsEpisode } from './episode.js'
         playerStates.delete(key)
     }
 
-    const states = Array.from(playerStates.values())
+    const states: PlaybackData[] = Array.from(playerStates.values()).reverse()
     const video = findPageVideo()
     if (video) {
-      states.push({
+      states.unshift({
         duration: video.duration,
         currentTime: video.currentTime,
         paused: video.paused,
         episode: '',
-        receivedAt: now,
       })
     }
-
-    // Prefer the latest position, including a pause after switching sources.
-    states.sort((a, b) => Number(b.currentTime > 0 || !b.paused) - Number(a.currentTime > 0 || !a.paused)
-      || b.receivedAt - a.receivedAt
-      || Number(a.paused) - Number(b.paused)
-      || Number(b.duration > 0) - Number(a.duration > 0),
-    )
 
     const active = states.find(state => state.duration > 0 || state.currentTime > 0)
     const episode = states.find(state => state.episode)?.episode ?? ''
@@ -519,8 +518,10 @@ import { playerJsEpisode } from './episode.js'
 
     if (playback && (playback.duration > 0 || playback.currentTime > 0 || playback.episode)) {
       const series = titleData.mediaType === 'series'
-      const episode = episodeLabel(playerJsEpisode(activeFrame?.contentDocument ?? null)
-        || messagedEpisode || playback.episode)
+      const selected = playerJsEpisode(activeFrame?.contentDocument ?? null) || playback.episode
+      if (selected || Date.now() >= episodeExpiresAt)
+        messagedEpisode = ''
+      const episode = episodeLabel(selected || messagedEpisode)
       const status = playback.paused
         ? 'Пауза'
         : `Смотрит ${kind}`
