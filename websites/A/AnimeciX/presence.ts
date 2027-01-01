@@ -1,7 +1,7 @@
 import { ActivityType, Assets, getTimestamps } from 'premid'
 
 const presence = new Presence({
-  clientId: '1336362292622655569',
+  clientId: '1588670195797458986',
 })
 const browsingTimestamp = Math.floor(Date.now() / 1000)
 
