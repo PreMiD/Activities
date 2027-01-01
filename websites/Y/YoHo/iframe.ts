@@ -1,4 +1,4 @@
-import { playerJsEpisode } from './episode'
+import { playerJsEpisode } from './episode.js'
 
 (() => {
   'use strict'
@@ -6,6 +6,7 @@ import { playerJsEpisode } from './episode'
   const iframe = new iFrame()
   let lastSend = 0
   let observing = false
+  let hasReported = false
   const frameId = crypto.randomUUID()
 
   // Only the player selected by YoHo and its nested frames receive the probe.
@@ -110,7 +111,7 @@ import { playerJsEpisode } from './episode'
 
     if (kodikEpisode) {
       if (/^\d+$/.test(kodikEpisode) && /^\d+$/.test(kodikSeason))
-        return 'Сезон ' + kodikSeason + ' • Эпизод ' + kodikEpisode
+        return `Сезон ${kodikSeason} • Эпизод ${kodikEpisode}`
       const parsed = episodeFromText(`${kodikSeason} ${kodikEpisode}`)
       if (parsed)
         return parsed
@@ -119,7 +120,9 @@ import { playerJsEpisode } from './episode'
     const candidates = document.querySelectorAll<HTMLElement>('[data-season][data-episode]')
     const dataElement = document.querySelector<HTMLElement>(
       '[data-season].active[data-episode], [data-season].active[data-series], [data-season][aria-current="true"], [data-season][data-episode][aria-selected="true"]',
-    ) ?? (candidates.length === 1 ? candidates[0] : null)
+    ) ?? (candidates.length === 1
+      ? candidates[0]
+      : null)
 
     if (dataElement) {
       const season = cleanText(dataElement.dataset.season || '')
@@ -181,11 +184,14 @@ import { playerJsEpisode } from './episode'
 
     const video = bestVideo()
     const episode = findEpisode()
-    if (!video && !episode)
+    // Clear the previous playback once when this frame loses its media.
+    if (!video && !episode && !hasReported)
       return
+    hasReported = Boolean(video || episode)
 
     iframe.send({
       url: frameId,
+      hasVideo: Boolean(video),
       duration: video
         ? knownDuration(video)
         : 0,
@@ -211,5 +217,4 @@ import { playerJsEpisode } from './episode'
       true,
     )
   }
-
 })()

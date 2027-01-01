@@ -7,7 +7,7 @@ export function playerJsEpisode(doc: Document | null): string {
     const path = item.getAttribute('me') ?? (item as HTMLElement & { me?: string }).me
     const match = path?.trim().match(/^xx-(\d+)-(\d+)$/)
     if (match)
-      return 'Сезон ' + (Number(match[1]) + 1) + ' • Эпизод ' + (Number(match[2]) + 1)
+      return `Сезон ${Number(match[1]) + 1} • Эпизод ${Number(match[2]) + 1}`
   }
 
   return ''

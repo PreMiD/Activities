@@ -1,5 +1,5 @@
 import { ActivityType, getTimestamps } from 'premid'
-import { playerJsEpisode } from './episode'
+import { playerJsEpisode } from './episode.js'
 
 (() => {
   'use strict'
@@ -30,6 +30,7 @@ import { playerJsEpisode } from './episode'
   }
 
   interface IFramePayload {
+    hasVideo?: unknown
     url?: unknown
     duration?: unknown
     currentTime?: unknown
@@ -57,8 +58,10 @@ import { playerJsEpisode } from './episode'
   function filmKey(): string {
     const marker = document.querySelector<HTMLElement>('[data-yoho-film]')
     if (marker?.dataset.kp)
-      return 'kp:' + marker.dataset.kp
-    return marker?.dataset.tmdb ? 'tmdb:' + marker.dataset.tmdb : ''
+      return `kp:${marker.dataset.kp}`
+    return marker?.dataset.tmdb
+      ? `tmdb:${marker.dataset.tmdb}`
+      : ''
   }
 
   function readYoHoState(event: Event): void {
@@ -75,8 +78,9 @@ import { playerJsEpisode } from './episode'
 
     const { currentTimeSec, durationSec, paused } = state
     if (typeof currentTimeSec !== 'number' || !Number.isFinite(currentTimeSec)
-      || currentTimeSec < 0 || typeof paused !== 'boolean')
+      || currentTimeSec < 0 || typeof paused !== 'boolean') {
       return
+    }
 
     playerStates.set('yoho', {
       currentTime: currentTimeSec,
@@ -111,8 +115,12 @@ import { playerJsEpisode } from './episode'
   }
 
   function seconds(value: unknown): number | undefined {
-    const n = typeof value === 'string' && value.trim() ? Number(value) : value
-    return typeof n === 'number' && Number.isFinite(n) && n >= 0 ? n : undefined
+    const n = typeof value === 'string' && value.trim()
+      ? Number(value)
+      : value
+    return typeof n === 'number' && Number.isFinite(n) && n >= 0
+      ? n
+      : undefined
   }
 
   window.addEventListener('message', (event) => {
@@ -153,8 +161,14 @@ import { playerJsEpisode } from './episode'
     if (action === 'time' || action === 'time_update' || action === 'duration_update'
       || action === 'play' || action === 'resumed' || action === 'pause' || action === 'paused') {
       const previous = playerStates.get('message')
-      const position = seconds(data.time ?? (action === 'time' ? data.answer : action === 'duration_update' ? null : data.value))
-      const duration = seconds(action === 'duration_update' ? data.value : data.duration)
+      const position = seconds(data.time ?? (action === 'time'
+        ? data.answer
+        : action === 'duration_update'
+          ? null
+          : data.value))
+      const duration = seconds(action === 'duration_update'
+        ? data.value
+        : data.duration)
       if ((action === 'time' || action === 'time_update') && position === undefined)
         return
       if (action === 'duration_update' && !duration)
@@ -182,8 +196,8 @@ import { playerJsEpisode } from './episode'
 
     if (episode && Number.isInteger(episode)) {
       messagedEpisode = season && Number.isInteger(season)
-        ? 'Сезон ' + season + ' • Эпизод ' + episode
-        : 'Эпизод ' + episode
+        ? `Сезон ${season} • Эпизод ${episode}`
+        : `Эпизод ${episode}`
     }
   })
 
@@ -195,6 +209,22 @@ import { playerJsEpisode } from './episode'
 
     if (typeof data.url !== 'string' || !data.url)
       return
+
+    if (data.hasVideo === false) {
+      // Do not fall back to older provider ticks after the frame loses its video.
+      const last = playerStates.get(data.url)
+      if (last && (last.duration > 0 || last.currentTime > 0 || !last.paused)) {
+        for (const key of ['message', 'yoho']) {
+          const report = playerStates.get(key)
+          if (report && report.receivedAt <= last.receivedAt)
+            playerStates.delete(key)
+        }
+      }
+      if (!data.episode) {
+        playerStates.delete(data.url)
+        return
+      }
+    }
 
     const duration = Number(data.duration)
     const currentTime = Number(data.currentTime)
@@ -237,7 +267,15 @@ import { playerJsEpisode } from './episode'
     const marker = document.querySelector<HTMLElement>('[data-yoho-film="true"]')
     if (!marker) {
       const title = titleFromMeta()
-      return title ? { title, year: '', mediaType: document.location.pathname.startsWith('/series/') ? 'series' : 'film' } : null
+      return title
+        ? {
+            title,
+            year: '',
+            mediaType: document.location.pathname.startsWith('/series/')
+              ? 'series'
+              : 'film',
+          }
+        : null
     }
 
     return {
@@ -321,13 +359,15 @@ import { playerJsEpisode } from './episode'
         collectShadowVideos(element.shadowRoot)
       }
     }
-    if (root !== document)
+    if (root !== document) {
       collectShadowVideos(root)
-    else
+    }
+    else {
       document.querySelectorAll('video-player').forEach((player) => {
         if (player.shadowRoot)
           videos.push(...player.shadowRoot.querySelectorAll<HTMLVideoElement>('video'))
       })
+    }
 
     return videos.filter(video => Number.isFinite(video.duration) && video.duration > 0)
       .sort((a, b) => Number(a.paused) - Number(b.paused) || b.duration - a.duration)[0] ?? null
@@ -356,7 +396,7 @@ import { playerJsEpisode } from './episode'
     states.sort((a, b) => Number(b.currentTime > 0 || !b.paused) - Number(a.currentTime > 0 || !a.paused)
       || b.receivedAt - a.receivedAt
       || Number(a.paused) - Number(b.paused)
-      || Number(b.duration > 0) - Number(a.duration > 0)
+      || Number(b.duration > 0) - Number(a.duration > 0),
     )
 
     const active = states.find(state => state.duration > 0 || state.currentTime > 0)
@@ -414,7 +454,11 @@ import { playerJsEpisode } from './episode'
     }
     if (probe && key && document.documentElement.dataset.yohoExt === '1') {
       document.dispatchEvent(new CustomEvent('yoho:patrol-cmd', {
-        detail: { requestId: 'premid-' + Date.now(), cmd: 'state', context: { filmKey: key, sessionId: null } },
+        detail: {
+          requestId: `premid-${Date.now()}`,
+          cmd: 'state',
+          context: { filmKey: key, sessionId: null },
+        },
       }))
     }
 
@@ -477,20 +521,30 @@ import { playerJsEpisode } from './episode'
       const series = titleData.mediaType === 'series'
       const episode = episodeLabel(playerJsEpisode(activeFrame?.contentDocument ?? null)
         || messagedEpisode || playback.episode)
-      const status = playback.paused ? 'Пауза' : 'Смотрит ' + kind
+      const status = playback.paused
+        ? 'Пауза'
+        : `Смотрит ${kind}`
 
       if (playback.paused && playback.duration <= 0 && playback.currentTime <= 0) {
-        presenceData.state = episode + ' • выбирает серию'
+        presenceData.state = `${episode} • выбирает серию`
       }
       else if (series || episode) {
-        presenceData.state = episode ? status + ' • ' + episode : status
+        presenceData.state = episode
+          ? `${status} • ${episode}`
+          : status
       }
       else {
-        const duration = playback.duration > 0 ? formatDuration(playback.duration) : ''
+        const duration = playback.duration > 0
+          ? formatDuration(playback.duration)
+          : ''
         const progress = formatDuration(playback.currentTime)
         presenceData.state = playback.paused
-          ? 'Пауза • ' + progress + (duration ? ' / ' + duration : '')
-          : status + (duration ? ' • ' + duration : '')
+          ? `Пауза • ${progress}${duration
+            ? ` / ${duration}`
+            : ''}`
+          : status + (duration
+            ? ` • ${duration}`
+            : '')
       }
 
       if (!playback.paused) {
