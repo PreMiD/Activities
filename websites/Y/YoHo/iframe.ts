@@ -1,8 +1,33 @@
+import { playerJsEpisode } from './episode.js'
+
 (() => {
   'use strict'
 
   const iframe = new iFrame()
   let lastSend = 0
+  let observing = false
+  let hasReported = false
+  const frameId = crypto.randomUUID()
+
+  // Only the player selected by YoHo and its nested frames receive the probe.
+  window.addEventListener('message', (event) => {
+    if (observing && event.data === 'premid:yoho:ready') {
+      const child = Array.from(document.querySelectorAll('iframe')).find(frame => frame.contentWindow === event.source)
+      child?.contentWindow?.postMessage('premid:yoho:observe', '*')
+      return
+    }
+    if (event.source !== window.parent || event.data !== 'premid:yoho:observe')
+      return
+    const origins = location.ancestorOrigins
+    if (origins?.length && !/^https:\/\/(?:www\.)?reyoho\.ru$/.test(origins[origins.length - 1]!))
+      return
+
+    observing = true
+    for (const child of document.querySelectorAll('iframe'))
+      child.contentWindow?.postMessage('premid:yoho:observe', '*')
+    send()
+  })
+  window.parent.postMessage('premid:yoho:ready', '*')
 
   function knownDuration(video: HTMLVideoElement): number {
     if (Number.isFinite(video.duration) && video.duration > 0)
@@ -11,8 +36,6 @@
     try {
       if (video.seekable.length)
         return video.seekable.end(video.seekable.length - 1)
-      if (video.buffered.length)
-        return video.buffered.end(video.buffered.length - 1)
     }
     catch {
       // Some providers throw while their media source is being replaced.
@@ -78,19 +101,28 @@
   }
 
   function findEpisode(): string {
+    const selected = playerJsEpisode(document)
+    if (selected)
+      return selected
+
     // Kodik exposes the currently selected season and episode in real selects.
     const kodikSeason = selectedOption('.serial-seasons-box select')
     const kodikEpisode = selectedOption('.serial-series-box select')
 
     if (kodikEpisode) {
+      if (/^\d+$/.test(kodikEpisode) && /^\d+$/.test(kodikSeason))
+        return `Сезон ${kodikSeason} • Эпизод ${kodikEpisode}`
       const parsed = episodeFromText(`${kodikSeason} ${kodikEpisode}`)
       if (parsed)
         return parsed
     }
 
+    const candidates = document.querySelectorAll<HTMLElement>('[data-season][data-episode]')
     const dataElement = document.querySelector<HTMLElement>(
-      '[data-season][data-episode], [data-season].active[data-series], [data-season][aria-current="true"]',
-    )
+      '[data-season].active[data-episode], [data-season].active[data-series], [data-season][aria-current="true"], [data-season][data-episode][aria-selected="true"]',
+    ) ?? (candidates.length === 1
+      ? candidates[0]
+      : null)
 
     if (dataElement) {
       const season = cleanText(dataElement.dataset.season || '')
@@ -141,7 +173,9 @@
       : ''
   }
 
-  async function send(force = false): Promise<void> {
+  function send(force = false): void {
+    if (!observing)
+      return
     const now = Date.now()
     if (!force && now - lastSend < 750)
       return
@@ -149,20 +183,25 @@
     lastSend = now
 
     const video = bestVideo()
-    const url = await iframe.getUrl()
+    const episode = findEpisode()
+    // Clear the previous playback once when this frame loses its media.
+    if (!video && !episode && !hasReported)
+      return
+    hasReported = Boolean(video || episode)
 
     iframe.send({
-      url,
+      url: frameId,
+      hasVideo: Boolean(video),
       duration: video
         ? knownDuration(video)
         : 0,
       currentTime: video?.currentTime ?? 0,
       paused: video?.paused !== false,
-      episode: findEpisode(),
+      episode,
     })
   }
 
-  iframe.on('UpdateData', () => void send(true))
+  iframe.on('UpdateData', () => send())
 
   for (const event of [
     'loadedmetadata',
@@ -174,16 +213,8 @@
   ]) {
     document.addEventListener(
       event,
-      () => void send(event !== 'timeupdate'),
+      () => send(event !== 'timeupdate'),
       true,
     )
   }
-
-  let mutationTimer: ReturnType<typeof setTimeout> | undefined
-
-  new MutationObserver(() => {
-    if (mutationTimer !== undefined)
-      clearTimeout(mutationTimer)
-    mutationTimer = setTimeout(() => void send(true), 400)
-  }).observe(document.documentElement, { childList: true, subtree: true })
 })()

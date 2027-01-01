@@ -12,7 +12,7 @@
   },
   "url": "reyoho.ru",
   "regExp": "^https?[:][/][/](www[.])?reyoho[.]ru[/]",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "logo": "https://cdn.rcd.gg/PreMiD/websites/Y/YoHo/assets/logo.png",
   "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/Y/YoHo/assets/thumbnail.png",
   "color": "#26333E",
@@ -24,7 +24,7 @@
     "russian"
   ],
   "iframe": true,
-  "iFrameRegExp": "^https?[:][/][/](?:api[.]nextembed[.]ws|kodik[.](?:info|cc|biz|online)|kodikplayer[.]com|[a-z0-9-]+[.]stravers[.]live|[a-z0-9-]+[.]obrut[.]show|(?:[a-z0-9-]+[.])?cdnvideohub[.]com|vkuker[.]net|player[.]aksor[.]tv|(?:[a-z0-9-]+[.])?alloha[^/]*|(?:[a-z0-9-]+[.])?vibix[^/]*)[/]",
+  "iFrameRegExp": "^https://(?:[a-z0-9-]+[.])+[a-z0-9-]+(?::[0-9]+)?/",
   "settings": [
     {
       "id": "showButtons",
