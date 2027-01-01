@@ -424,7 +424,8 @@ import { playerJsEpisode } from './episode.js'
     }
 
     const active = states.find(state => state.duration > 0 || state.currentTime > 0)
-    const episode = states.find(state => state.episode)?.episode ?? ''
+    // A paused wrapper may provide the episode for a nested playing frame.
+    const episode = reports.find(([, state]) => state.episode)?.[1].episode ?? ''
     if (!active)
       return states.find(state => state.episode) ?? null
 
