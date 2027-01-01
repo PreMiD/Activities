@@ -1,0 +1,26 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": {
+    "id": "767717912688721950",
+    "name": "davidname662"
+  },
+  "service": "IS FAČR",
+  "description": {
+    "cs": "Zobrazuje aktuální část IS FAČR. U zápisu o utkání ukáže kluby, soutěž, termín výkopu a otevřenou záložku.",
+    "en": "Shows the current section of the Czech Football Association information system. Match reports show the clubs, competition, kickoff time and selected tab."
+  },
+  "url": "is.fotbal.cz",
+  "regExp": "^https[:]//is[.]fotbal[.]cz/",
+  "version": "1.0.0",
+  "logo": "https://i.imgur.com/69aL0bU.png",
+  "thumbnail": "https://i.imgur.com/BjytmQU.png",
+  "color": "#263360",
+  "category": "other",
+  "tags": [
+    "facr",
+    "fotbal",
+    "football",
+    "cesko"
+  ]
+}
