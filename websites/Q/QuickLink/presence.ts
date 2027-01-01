@@ -102,7 +102,9 @@ presence.on('UpdateData', async () => {
   else if (path === '/blog' || path.startsWith('/blog/')) {
     page = {
       details: 'Reading QuickLink updates',
-      state: path === '/blog' ? 'Blog' : 'Blog post',
+      state: path === '/blog'
+        ? 'Blog'
+        : 'Blog post',
       reading: true,
       privatePage: false,
     }
@@ -190,7 +192,16 @@ presence.on('UpdateData', async () => {
   else if (
     path === '/legal'
     || path.startsWith('/legal/')
-    || ['/terms', '/privacy', '/refund', '/cookies', '/copyright', '/dmca', '/security', '/cancellation'].includes(path)
+    || [
+      '/terms',
+      '/privacy',
+      '/refund',
+      '/cookies',
+      '/copyright',
+      '/dmca',
+      '/security',
+      '/cancellation',
+    ].includes(path)
   ) {
     page = {
       details: 'Learning about QuickLink',
@@ -229,7 +240,13 @@ presence.on('UpdateData', async () => {
     }
   }
   else if (
-    ['/login', '/signup', '/recover', '/redeem', '/reedem'].includes(path)
+    [
+      '/login',
+      '/signup',
+      '/recover',
+      '/redeem',
+      '/reedem',
+    ].includes(path)
     || path.startsWith('/dashboard/')
   ) {
     page = {
