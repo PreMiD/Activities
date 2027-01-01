@@ -4,7 +4,7 @@ const presence = new Presence({
   clientId: '1565374807158169760',
 })
 const browsingTimestamp = Math.floor(Date.now() / 1000)
-const quickLinkLogo = 'https://my-cdn-d8j.pages.dev/static/quicklink-brand-new-logo.png'
+const quickLinkLogo = 'https://raw.githubusercontent.com/deepdeyiitgn/Premid-Activities/codex/quicklink-route-aware-presence/websites/Q/QuickLink/assets/logo.jpg'
 const quickLinkUrl = 'https://qlynk.vercel.app'
 const instagramUrl = 'https://www.instagram.com/deepdey.official/'
 

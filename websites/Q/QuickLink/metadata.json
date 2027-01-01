@@ -12,12 +12,11 @@
   "url": "qlynk.vercel.app",
   "regExp": "^https?[:][/][/]qlynk[.]vercel[.]app[/]",
   "version": "1.0.0",
-  "logo": "https://my-cdn-d8j.pages.dev/static/quicklink-brand-new-logo.png",
+  "logo": "https://raw.githubusercontent.com/deepdeyiitgn/Premid-Activities/codex/quicklink-route-aware-presence/websites/Q/QuickLink/assets/logo.jpg",
   "thumbnail": "https://qlynk.vercel.app/assets/webp/quicklink-banner.webp",
   "color": "#22D3EE",
   "category": "other",
   "tags": [
-    "quicklink",
     "url-shortener",
     "link-management",
     "qr-codes"
