@@ -7,7 +7,7 @@ import { SettingsManager } from './managers/settings.js'
 import { Utils } from './utils.js'
 
 const presence = new Presence({
-  clientId: '1342545631629152287',
+  clientId: '1588670195797458986',
 })
 const browsingTimestamp = Math.floor(Date.now() / 1000)
 
