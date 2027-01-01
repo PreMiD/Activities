@@ -7,7 +7,8 @@ const presence = new Presence({
 const slideshow = presence.createSlideshow()
 const browsingTimestamp = Math.floor(Date.now() / 1000)
 
-const GAME = 'https://www.leitstellenspiel.de'
+// Works on every country/police version of the game: use the current origin (e.g. www.missionchief.com, politie.meldkamerspel.com)
+const GAME = document.location.origin
 const LOGO = 'https://cdn.rcd.gg/PreMiD/websites/L/Leitstellenspiel/assets/logo.png'
 
 type Strings = Record<
