@@ -1,4 +1,5 @@
 import { ActivityType, getTimestamps } from 'premid'
+import { playerJsEpisode } from './episode'
 
 (() => {
   'use strict'
@@ -12,11 +13,6 @@ import { ActivityType, getTimestamps } from 'premid'
     currentTime: number
     paused: boolean
     episode: string
-    receivedAt: number
-  }
-
-  interface MessagedEpisode {
-    label: string
     receivedAt: number
   }
 
@@ -47,20 +43,86 @@ import { ActivityType, getTimestamps } from 'premid'
 
   const playerStates = new Map<string, PlayerState>()
   let lastPathname = document.location.pathname
-  let messagedEpisode: MessagedEpisode = { label: '', receivedAt: 0 }
+  let messagedEpisode = ''
   let updateTimer: ReturnType<typeof setTimeout> | undefined
 
-  window.addEventListener('message', (event) => {
-    let hostname = ''
-
-    try {
-      hostname = new URL(event.origin).hostname
+  function resetOnNavigation(): void {
+    if (lastPathname !== document.location.pathname) {
+      playerStates.clear()
+      messagedEpisode = ''
+      lastPathname = document.location.pathname
     }
-    catch {
+  }
+
+  function filmKey(): string {
+    const marker = document.querySelector<HTMLElement>('[data-yoho-film]')
+    if (marker?.dataset.kp)
+      return 'kp:' + marker.dataset.kp
+    return marker?.dataset.tmdb ? 'tmdb:' + marker.dataset.tmdb : ''
+  }
+
+  function readYoHoState(event: Event): void {
+    const detail: unknown = (event as CustomEvent<unknown>).detail
+    if (!isRecord(detail) || !isRecord(detail.state))
       return
-    }
 
-    if (!/(?:^|\.)(?:nextembed\.ws|stravers\.live|kodikplayer\.com|obrut\.show)$/i.test(hostname)) {
+    resetOnNavigation()
+    syncFrame()
+    const state = detail.state
+    const key = filmKey()
+    if (!key || state.filmKey !== key || state.hasVideo !== true)
+      return
+
+    const { currentTimeSec, durationSec, paused } = state
+    if (typeof currentTimeSec !== 'number' || !Number.isFinite(currentTimeSec)
+      || currentTimeSec < 0 || typeof paused !== 'boolean')
+      return
+
+    playerStates.set('yoho', {
+      currentTime: currentTimeSec,
+      duration: typeof durationSec === 'number' && Number.isFinite(durationSec) && durationSec > 0
+        ? durationSec
+        : 0,
+      paused,
+      episode: '',
+      receivedAt: Date.now(),
+    })
+  }
+
+  document.addEventListener('yoho:patrol-state', readYoHoState)
+  document.addEventListener('yoho:patrol-reply', readYoHoState)
+
+  let activeFrame: HTMLIFrameElement | null = null
+  let frameSrc = ''
+  let lastProbe = 0
+
+  function syncFrame(): HTMLIFrameElement | null {
+    const host = document.querySelector('[data-yoho-player-host]') ?? document.querySelector('#watch')
+    const frame = host?.querySelector('iframe') ?? host?.querySelector('video-player')?.shadowRoot?.querySelector('iframe') ?? null
+    const src = frame?.src ?? ''
+    if (frame !== activeFrame || frameSrc !== src) {
+      activeFrame = frame
+      frameSrc = src
+      playerStates.clear()
+      messagedEpisode = ''
+      lastProbe = 0
+    }
+    return frame
+  }
+
+  function seconds(value: unknown): number | undefined {
+    const n = typeof value === 'string' && value.trim() ? Number(value) : value
+    return typeof n === 'number' && Number.isFinite(n) && n >= 0 ? n : undefined
+  }
+
+  window.addEventListener('message', (event) => {
+    resetOnNavigation()
+    const frame = syncFrame()
+    if (!frame?.contentWindow || event.source !== frame.contentWindow)
+      return
+
+    if (event.data === 'premid:yoho:ready') {
+      frame.contentWindow.postMessage('premid:yoho:observe', '*')
       return
     }
 
@@ -75,23 +137,60 @@ import { ActivityType, getTimestamps } from 'premid'
       }
     }
 
-    if (!isRecord(data) || data.event !== 'changeEpisode')
+    if (!isRecord(data))
       return
 
-    const season = cleanText(data.season)
-    const episode = cleanText(data.episode)
+    // Turbo and Vibix use PlayerJS events. Kodik sends separate duration and time ticks.
+    const action = typeof data.key === 'string' && data.key.startsWith('kodik_player_')
+      ? data.key.slice('kodik_player_'.length)
+      : data.event
 
-    if (episode) {
-      messagedEpisode = {
-        label: season
-          ? `Сезон ${season} • серия ${episode}`
-          : `Серия ${episode}`,
+    if (action === 'new' || action === 'playlist_id') {
+      playerStates.delete('message')
+      return
+    }
+
+    if (action === 'time' || action === 'time_update' || action === 'duration_update'
+      || action === 'play' || action === 'resumed' || action === 'pause' || action === 'paused') {
+      const previous = playerStates.get('message')
+      const position = seconds(data.time ?? (action === 'time' ? data.answer : action === 'duration_update' ? null : data.value))
+      const duration = seconds(action === 'duration_update' ? data.value : data.duration)
+      if ((action === 'time' || action === 'time_update') && position === undefined)
+        return
+      if (action === 'duration_update' && !duration)
+        return
+
+      const paused = action === 'duration_update'
+        ? previous?.paused ?? true
+        : action === 'paused' || action === 'pause'
+          || (action === 'time' && previous?.paused === true && position === previous.currentTime)
+      playerStates.set('message', {
+        currentTime: position ?? previous?.currentTime ?? 0,
+        duration: duration || previous?.duration || 0,
+        paused,
+        episode: '',
         receivedAt: Date.now(),
-      }
+      })
+      return
+    }
+
+    if (data.event !== 'changeEpisode')
+      return
+
+    const season = seconds(data.season)
+    const episode = seconds(data.episode)
+
+    if (episode && Number.isInteger(episode)) {
+      messagedEpisode = season && Number.isInteger(season)
+        ? 'Сезон ' + season + ' • Эпизод ' + episode
+        : 'Эпизод ' + episode
     }
   })
 
   presence.on('iFrameData', (rawData) => {
+    resetOnNavigation()
+    if (!syncFrame() || !isRecord(rawData))
+      return
     const data = rawData as IFramePayload
 
     if (typeof data.url !== 'string' || !data.url)
@@ -136,13 +235,15 @@ import { ActivityType, getTimestamps } from 'premid'
       return null
 
     const marker = document.querySelector<HTMLElement>('[data-yoho-film="true"]')
-    if (!marker)
-      return null
+    if (!marker) {
+      const title = titleFromMeta()
+      return title ? { title, year: '', mediaType: document.location.pathname.startsWith('/series/') ? 'series' : 'film' } : null
+    }
 
     return {
       title: cleanText(marker.dataset.title) || titleFromMeta(),
       year: cleanText(marker.dataset.year),
-      mediaType: marker.dataset.mediaType === 'tv'
+      mediaType: marker.dataset.mediaType === 'tv' || document.location.pathname.startsWith('/series/')
         ? 'series'
         : 'film',
     }
@@ -209,42 +310,68 @@ import { ActivityType, getTimestamps } from 'premid'
   }
 
   function findPageVideo(): HTMLVideoElement | null {
-    return Array.from(document.querySelectorAll<HTMLVideoElement>('video'))
-      .filter(video => Number.isFinite(video.duration) && video.duration > 0)
-      .sort((a, b) => b.duration - a.duration)[0] ?? null
+    const host = document.querySelector('[data-yoho-player-host]')
+    const root = host ?? document.querySelector('#watch') ?? document
+    const videos = Array.from(root.querySelectorAll<HTMLVideoElement>('video'))
+    function collectShadowVideos(parent: ParentNode): void {
+      for (const element of parent.querySelectorAll('*')) {
+        if (!element.shadowRoot)
+          continue
+        videos.push(...element.shadowRoot.querySelectorAll<HTMLVideoElement>('video'))
+        collectShadowVideos(element.shadowRoot)
+      }
+    }
+    if (root !== document)
+      collectShadowVideos(root)
+    else
+      document.querySelectorAll('video-player').forEach((player) => {
+        if (player.shadowRoot)
+          videos.push(...player.shadowRoot.querySelectorAll<HTMLVideoElement>('video'))
+      })
+
+    return videos.filter(video => Number.isFinite(video.duration) && video.duration > 0)
+      .sort((a, b) => Number(a.paused) - Number(b.paused) || b.duration - a.duration)[0] ?? null
   }
 
   function getPlayback(): PlaybackData | null {
-    const video = findPageVideo()
-
-    if (video) {
-      return {
-        duration: video.duration,
-        currentTime: video.currentTime,
-        paused: video.paused,
-        episode: '',
-      }
-    }
-
     const now = Date.now()
-
     for (const [key, value] of playerStates) {
       if (now - value.receivedAt > PLAYER_DATA_TTL)
         playerStates.delete(key)
     }
 
     const states = Array.from(playerStates.values())
+    const video = findPageVideo()
+    if (video) {
+      states.push({
+        duration: video.duration,
+        currentTime: video.currentTime,
+        paused: video.paused,
+        episode: '',
+        receivedAt: now,
+      })
+    }
 
-    return states.find(state => !state.paused && (state.duration > 0 || state.currentTime > 0))
-      || states.find(state => state.duration > 0)
-      || states.find(state => state.episode)
-      || null
-  }
+    // Prefer the latest position, including a pause after switching sources.
+    states.sort((a, b) => Number(b.currentTime > 0 || !b.paused) - Number(a.currentTime > 0 || !a.paused)
+      || b.receivedAt - a.receivedAt
+      || Number(a.paused) - Number(b.paused)
+      || Number(b.duration > 0) - Number(a.duration > 0)
+    )
 
-  function getMessagedEpisode(): string {
-    return Date.now() - messagedEpisode.receivedAt <= PLAYER_DATA_TTL
-      ? messagedEpisode.label
-      : ''
+    const active = states.find(state => state.duration > 0 || state.currentTime > 0)
+    const episode = states.find(state => state.episode)?.episode ?? ''
+    if (!active)
+      return states.find(state => state.episode) ?? null
+
+    // A provider can report time and duration through separate channels.
+    const matching = states.find(state => state.duration > 0
+      && state.paused === active.paused && Math.abs(state.currentTime - active.currentTime) < 2)
+    return {
+      ...active,
+      duration: active.duration || matching?.duration || 0,
+      episode: active.episode || episode,
+    }
   }
 
   function formatDuration(seconds: number): string {
@@ -263,24 +390,32 @@ import { ActivityType, getTimestamps } from 'premid'
       return ''
 
     const seasonEpisode = value.match(
-      /(?:сезон|season|s)\s*(\d+)\D{0,80}(?:серия|episode|ep|e)\s*(\d+)/i,
+      /(?:сезон|season|s)\s*(\d+)\D{0,80}(?:серия|эпизод|episode|ep|e)\s*(\d+)/i,
     )
 
     if (seasonEpisode) {
-      return `Сезон ${seasonEpisode[1]} • серия ${seasonEpisode[2]}`
+      return `Сезон ${seasonEpisode[1]} • Эпизод ${seasonEpisode[2]}`
     }
 
-    const episode = value.match(/(?:серия|episode|ep)\s*(\d+)/i)
+    const episode = value.match(/(?:серия|эпизод|episode|ep)\s*(\d+)/i)
     return episode
-      ? `Серия ${episode[1]}`
+      ? `Эпизод ${episode[1]}`
       : value.slice(0, 80)
   }
 
   async function updateActivity(): Promise<void> {
-    if (lastPathname !== document.location.pathname) {
-      playerStates.clear()
-      messagedEpisode = { label: '', receivedAt: 0 }
-      lastPathname = document.location.pathname
+    resetOnNavigation()
+    const frame = syncFrame()
+    const key = filmKey()
+    const probe = Date.now() - lastProbe > 2000
+    if (probe) {
+      lastProbe = Date.now()
+      frame?.contentWindow?.postMessage('premid:yoho:observe', '*')
+    }
+    if (probe && key && document.documentElement.dataset.yohoExt === '1') {
+      document.dispatchEvent(new CustomEvent('yoho:patrol-cmd', {
+        detail: { requestId: 'premid-' + Date.now(), cmd: 'state', context: { filmKey: key, sessionId: null } },
+      }))
     }
 
     const [showButtonsSetting, showPosterSetting] = await Promise.all([
@@ -339,28 +474,26 @@ import { ActivityType, getTimestamps } from 'premid'
     }
 
     if (playback && (playback.duration > 0 || playback.currentTime > 0 || playback.episode)) {
-      const episode = episodeLabel(playback.episode || getMessagedEpisode())
-      const duration = playback.duration > 0
-        ? formatDuration(playback.duration)
-        : ''
+      const series = titleData.mediaType === 'series'
+      const episode = episodeLabel(playerJsEpisode(activeFrame?.contentDocument ?? null)
+        || messagedEpisode || playback.episode)
+      const status = playback.paused ? 'Пауза' : 'Смотрит ' + kind
 
       if (playback.paused && playback.duration <= 0 && playback.currentTime <= 0) {
-        presenceData.state = `${episode} • выбирает серию`
+        presenceData.state = episode + ' • выбирает серию'
       }
-      else if (playback.paused) {
-        const progress = playback.duration > 0
-          ? `${formatDuration(playback.currentTime)} / ${duration}`
-          : formatDuration(playback.currentTime)
-
-        presenceData.state = `${episode
-          ? `${episode} • `
-          : ''}Пауза • ${progress}`
+      else if (series || episode) {
+        presenceData.state = episode ? status + ' • ' + episode : status
       }
       else {
-        presenceData.state = `${episode || `Смотрит ${kind}`}${duration
-          ? ` • ${duration}`
-          : ''}`
+        const duration = playback.duration > 0 ? formatDuration(playback.duration) : ''
+        const progress = formatDuration(playback.currentTime)
+        presenceData.state = playback.paused
+          ? 'Пауза • ' + progress + (duration ? ' / ' + duration : '')
+          : status + (duration ? ' • ' + duration : '')
+      }
 
+      if (!playback.paused) {
         if (playback.duration > playback.currentTime) {
           [presenceData.startTimestamp, presenceData.endTimestamp] = getTimestamps(
             playback.currentTime,
@@ -388,6 +521,7 @@ import { ActivityType, getTimestamps } from 'premid'
   }
 
   presence.on('UpdateData', updateActivity)
+  scheduleUpdate(0)
 
   let observedUrl = document.location.href
 
