@@ -23,8 +23,7 @@
     "movies",
     "tv",
     "streaming",
-    "hungarian",
-    "mozisarok"
+    "hungarian"
   ],
   "iframe": true,
   "iFrameRegExp": "https?://(www\\.)?(videa\\.hu/player|([a-z0-9-]+\\.)?vk\\.com/video_ext\\.php|([a-z0-9-]+\\.)?vkvideo\\.ru/video_ext\\.php)"

@@ -4,9 +4,13 @@ function parseTimeStr(str: string | null): number {
   if (!str) return 0;
   const parts = str.trim().split(':').map(Number);
   if (parts.some(Number.isNaN)) return 0;
-  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
-  if (parts.length === 2) return parts[0] * 60 + parts[1];
-  return 0;
+  if (parts.length === 3) {
+    return (parts[0] ?? 0) * 3600 + (parts[1] ?? 0) * 60 + (parts[2] ?? 0)
+  }
+  if (parts.length === 2) {
+    return (parts[0] ?? 0) * 60 + (parts[1] ?? 0)
+  }
+  return 0
 }
 
 function findVideo(): HTMLVideoElement | null {
@@ -22,7 +26,7 @@ function findVideo(): HTMLVideoElement | null {
   const videos = Array.from(document.querySelectorAll('video'));
   if (videos.length === 0) return null;
   videos.sort((a, b) => (b.duration || 0) - (a.duration || 0));
-  return videos[0];
+  return videos[0] ?? null;
 }
 
 iframe.on('UpdateData', async () => {

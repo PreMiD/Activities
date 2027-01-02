@@ -1,3 +1,5 @@
+import { ActivityType } from 'premid'
+
 interface IFrameData {
   playing: boolean;
   currentTime: number;
