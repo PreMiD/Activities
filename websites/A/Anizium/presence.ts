@@ -19,10 +19,19 @@ const MAX_LOADER_WAIT_MS = 4000
 
 let video: IframeVideoData | null = null
 let activeWatchKey = ''
-let lastPathname = document.location.pathname
+let lastRouteKey = getRouteKey()
 let routeChangedAt = Date.now()
 let updateInFlight = false
 let updateQueued = false
+
+function getRouteKey(): string {
+  const params = new URLSearchParams(document.location.search)
+  params.delete('u')
+  const query = params.toString()
+  return query
+    ? `${document.location.pathname}?${query}`
+    : document.location.pathname
+}
 
 presence.on('iFrameData', (data: unknown) => {
   if (!data || typeof data !== 'object')
@@ -43,10 +52,11 @@ presence.on('iFrameData', (data: unknown) => {
 async function performUpdate(): Promise<void> {
   const snapshotPathname = document.location.pathname
   const snapshotSearch = document.location.search
+  const snapshotRouteKey = getRouteKey()
   const params = new URLSearchParams(snapshotSearch)
 
-  if (snapshotPathname !== lastPathname) {
-    lastPathname = snapshotPathname
+  if (snapshotRouteKey !== lastRouteKey) {
+    lastRouteKey = snapshotRouteKey
     routeChangedAt = Date.now()
   }
 
@@ -67,7 +77,7 @@ async function performUpdate(): Promise<void> {
     return
 
   const settings = await getSettings(presence)
-  if (document.location.pathname !== snapshotPathname)
+  if (getRouteKey() !== snapshotRouteKey)
     return
 
   if (!isWatchRoute && settings.showBrowsing === false) {
@@ -84,7 +94,7 @@ async function performUpdate(): Promise<void> {
     ? await readKlausState(presence)
     : null
 
-  if (document.location.pathname !== snapshotPathname)
+  if (getRouteKey() !== snapshotRouteKey)
     return
 
   const locale = getLocale(klausState?.language_value)
@@ -130,7 +140,7 @@ async function performUpdate(): Promise<void> {
     handleBrowsingRoute(presenceData, snapshotPathname, params, settings, t)
   }
 
-  if (document.location.pathname !== snapshotPathname)
+  if (getRouteKey() !== snapshotRouteKey)
     return
 
   await presence.setActivity(presenceData)
