@@ -1,6 +1,6 @@
 import type { AniziumSettings, KlausAnimeData, KlausPageState, SiteLocale } from './types.js'
 import { supports } from 'premid'
-import { SYSTEM_TITLES } from './constants.js'
+import { DEFAULT_WATCHING_STATE, SYSTEM_TITLES } from './constants.js'
 import { ActivityAssets } from './types.js'
 
 export function getLogo(logoType: number): ActivityAssets {
@@ -86,6 +86,18 @@ export function readBannerBackground(selector: string): string | null {
   return normalizeImageUrl(match?.[1])
 }
 
+export function isSpaLoaderActive(): boolean {
+  const loader = document.querySelector<HTMLElement>('.loader.simple-loader')
+  if (!loader)
+    return false
+
+  const inlineDisplay = loader.style.display
+  if (inlineDisplay === 'none')
+    return false
+
+  return window.getComputedStyle(loader).display !== 'none'
+}
+
 export function parseCleanDocumentTitle(): string | null {
   const raw = document.title.trim()
   if (!raw || SYSTEM_TITLES.has(raw))
@@ -96,7 +108,8 @@ export function parseCleanDocumentTitle(): string | null {
     return null
 
   const cleaned = withoutSite
-    .replace(/\s+\d+\.\s*(?:Sezon|Season)\s+\d+\.\s*(?:Bölüm|Episode)\s+(?:İzle|Watch)\s*$/i, '')
+    .replace(/\s+(?:(?:\d+\.\s*(?:Sezon|Season)|(?:Sezon|Season)\s+\d+)\s+)?(?:\d+\.\s*(?:Bölüm|Episode)|(?:Bölüm|Episode)\s+\d+)(?:\s+(?:İzle|Watch))?\s*$/i, '')
+    .replace(/\s+S\d+\s*B\d+(?:\s+(?:İzle|Watch))?\s*$/i, '')
     .replace(/\s+(?:İzle|Watch)\s*$/i, '')
     .trim()
 
@@ -134,7 +147,22 @@ export function formatTemplate(
 }
 
 export function extractSlug(pathname: string, prefix: '/anime/' | '/watch/'): string {
-  return pathname.slice(prefix.length).replaceAll('/', '').trim()
+  const raw = pathname.slice(prefix.length).replaceAll('/', '').trim()
+  try {
+    return decodeURIComponent(raw)
+  }
+  catch {
+    return raw
+  }
+}
+
+export function matchesAnimeSlug(anime: KlausAnimeData | undefined, slug: string): boolean {
+  if (!anime || !slug)
+    return false
+
+  const target = slug.toLowerCase()
+  return String(anime.ID ?? '').toLowerCase() === target
+    || String(anime.sef ?? '').toLowerCase() === target
 }
 
 export function isExplicitDomVisible(): boolean {
@@ -173,7 +201,7 @@ export async function getSettings(presence: Presence): Promise<AniziumSettings> 
     watchingDetails,
     watchingState,
   ] = await Promise.all([
-    presence.getSetting<boolean>('privacy').catch(() => false),
+    presence.getSetting<boolean>('privacy').catch(() => true),
     presence.getSetting<boolean>('showBrowsing').catch(() => true),
     presence.getSetting<boolean>('hideWhenPaused').catch(() => false),
     presence.getSetting<boolean>('usePresenceName').catch(() => true),
@@ -183,7 +211,7 @@ export async function getSettings(presence: Presence): Promise<AniziumSettings> 
     presence.getSetting<boolean>('showButtons').catch(() => true),
     presence.getSetting<boolean>('showTimestamp').catch(() => true),
     presence.getSetting<string>('watchingDetails').catch(() => '%anime_title%'),
-    presence.getSetting<string>('watchingState').catch(() => 'Sezon %season% • Bölüm %episode%'),
+    presence.getSetting<string>('watchingState').catch(() => DEFAULT_WATCHING_STATE),
   ])
 
   return {

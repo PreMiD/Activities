@@ -1,17 +1,28 @@
 import type { IframeVideoData } from './types.js'
-import { ActivityType } from 'premid'
+import { ActivityType, StatusDisplayType } from 'premid'
 import { STRINGS } from './constants.js'
 import { handleBrowsingRoute } from './handlers/browsing.js'
 import { handleAnimeRoute, handleWatchRoute } from './handlers/watch.js'
-import { getLocale, getLogo, getSettings, readKlausState } from './utils.js'
+import {
+  getLocale,
+  getLogo,
+  getSettings,
+  isSpaLoaderActive,
+  readKlausState,
+} from './utils.js'
 
 const presence = new Presence({
   clientId: '1588670195797458986',
 })
 const browsingTimestamp = Math.floor(Date.now() / 1000)
+const MAX_LOADER_WAIT_MS = 4000
 
 let video: IframeVideoData | null = null
 let activeWatchKey = ''
+let lastPathname = document.location.pathname
+let routeChangedAt = Date.now()
+let updateInFlight = false
+let updateQueued = false
 
 presence.on('iFrameData', (data: unknown) => {
   if (!data || typeof data !== 'object')
@@ -29,15 +40,21 @@ presence.on('iFrameData', (data: unknown) => {
   }
 })
 
-presence.on('UpdateData', async () => {
-  const { pathname, search } = document.location
-  const params = new URLSearchParams(search)
+async function performUpdate(): Promise<void> {
+  const snapshotPathname = document.location.pathname
+  const snapshotSearch = document.location.search
+  const params = new URLSearchParams(snapshotSearch)
 
-  const isWatchRoute = pathname.startsWith('/watch/')
-  const isAnimeRoute = pathname.startsWith('/anime/')
+  if (snapshotPathname !== lastPathname) {
+    lastPathname = snapshotPathname
+    routeChangedAt = Date.now()
+  }
+
+  const isWatchRoute = snapshotPathname.startsWith('/watch/')
+  const isAnimeRoute = snapshotPathname.startsWith('/anime/')
 
   const currentWatchKey = isWatchRoute
-    ? `${pathname}?s=${params.get('season') ?? ''}&e=${params.get('episode') ?? ''}`
+    ? `${snapshotPathname}?s=${params.get('season') ?? ''}&e=${params.get('episode') ?? ''}`
     : ''
 
   if (currentWatchKey !== activeWatchKey) {
@@ -45,7 +62,13 @@ presence.on('UpdateData', async () => {
     video = null
   }
 
+  const withinLoaderGrace = Date.now() - routeChangedAt < MAX_LOADER_WAIT_MS
+  if (withinLoaderGrace && isSpaLoaderActive())
+    return
+
   const settings = await getSettings(presence)
+  if (document.location.pathname !== snapshotPathname)
+    return
 
   if (!isWatchRoute && settings.showBrowsing === false) {
     presence.clearActivity()
@@ -60,11 +83,17 @@ presence.on('UpdateData', async () => {
   const klausState = (isWatchRoute || isAnimeRoute)
     ? await readKlausState(presence)
     : null
+
+  if (document.location.pathname !== snapshotPathname)
+    return
+
   const locale = getLocale(klausState?.language_value)
   const t = STRINGS[locale]
 
   const presenceData: PresenceData = {
+    name: 'Anizium',
     type: ActivityType.Watching,
+    statusDisplayType: StatusDisplayType.Name,
     largeImageKey: getLogo(settings.logoType),
   }
 
@@ -73,16 +102,81 @@ presence.on('UpdateData', async () => {
 
   if (settings.privacy) {
     presenceData.details = isWatchRoute ? t.watchingAnime : t.browsing
-    presence.setActivity(presenceData)
+    await presence.setActivity(presenceData)
     return
   }
 
-  if (isWatchRoute)
-    handleWatchRoute(presenceData, pathname, params, settings, klausState, video, t)
-  else if (isAnimeRoute)
-    handleAnimeRoute(presenceData, pathname, settings, klausState, t)
-  else
-    handleBrowsingRoute(presenceData, pathname, params, settings, t)
+  if (isWatchRoute) {
+    const ready = handleWatchRoute(presenceData, snapshotPathname, params, settings, klausState, video, t)
+    if (!ready) {
+      if (withinLoaderGrace)
+        return
 
-  presence.setActivity(presenceData)
-})
+      presenceData.details = 'Anizium'
+      presenceData.state = t.loading
+    }
+  }
+  else if (isAnimeRoute) {
+    const ready = handleAnimeRoute(presenceData, snapshotPathname, settings, klausState, t)
+    if (!ready) {
+      if (withinLoaderGrace)
+        return
+
+      presenceData.details = 'Anizium'
+      presenceData.state = t.loading
+    }
+  }
+  else {
+    handleBrowsingRoute(presenceData, snapshotPathname, params, settings, t)
+  }
+
+  if (document.location.pathname !== snapshotPathname)
+    return
+
+  await presence.setActivity(presenceData)
+}
+
+function triggerUpdate(): void {
+  if (updateInFlight) {
+    updateQueued = true
+    return
+  }
+
+  updateInFlight = true
+  performUpdate()
+    .finally(() => {
+      updateInFlight = false
+      if (updateQueued) {
+        updateQueued = false
+        triggerUpdate()
+      }
+    })
+}
+
+function attachNavigationObservers(): void {
+  const titleEl = document.querySelector('head > title')
+  if (titleEl) {
+    new MutationObserver(triggerUpdate).observe(titleEl, {
+      childList: true,
+      characterData: true,
+      subtree: true,
+    })
+  }
+
+  const loaderEl = document.querySelector('.loader.simple-loader')
+  if (loaderEl) {
+    new MutationObserver(triggerUpdate).observe(loaderEl, {
+      attributes: true,
+      attributeFilter: ['style'],
+    })
+  }
+
+  window.addEventListener('popstate', triggerUpdate)
+}
+
+if (document.readyState === 'loading')
+  document.addEventListener('DOMContentLoaded', attachNavigationObservers, { once: true })
+else
+  attachNavigationObservers()
+
+presence.on('UpdateData', triggerUpdate)
