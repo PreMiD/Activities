@@ -10,7 +10,9 @@ const presence = new Presence({
   clientId: '1585661184563093566',
 });
 
+const IFRAME_STALE_MS = 10_000;
 let iframeState: IFrameData | null = null;
+let lastReportAt = 0;
 let lastKey = '';
 
 function formatTime(seconds: number): string {
@@ -26,6 +28,7 @@ function formatTime(seconds: number): string {
 
 presence.on('iFrameData', (data: IFrameData) => {
   iframeState = data;
+  lastReportAt = Date.now();
 });
 
 presence.on('UpdateData', async () => {
@@ -61,6 +64,11 @@ presence.on('UpdateData', async () => {
   const key = `${mediaType}:${tmdbId}:${season ?? ''}:${episode ?? ''}`;
   if (key !== lastKey) {
     lastKey = key;
+    iframeState = null;
+    lastReportAt = 0;
+  }
+
+  if (iframeState !== null && Date.now() - lastReportAt > IFRAME_STALE_MS) {
     iframeState = null;
   }
 
