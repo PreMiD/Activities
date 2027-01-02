@@ -22,7 +22,7 @@ presence.on('UpdateData', async () => {
     case 'lots':
       if (path.includes('/offer')) {
         presenceData.details = 'Viewing offer'
-        presenceData.state = document.querySelector('h1')?.textContent?.trim()
+        presenceData.state = document.querySelector('.param-list > .param-item > div')?.textContent?.trim()
         presenceData.buttons = [
           { label: 'View Offer', url: location.href },
         ]
@@ -48,7 +48,7 @@ presence.on('UpdateData', async () => {
       break
     case 'users':
       presenceData.details = 'Viewing profile'
-      presenceData.state = document.querySelector('h1')?.textContent?.trim()
+      presenceData.state = document.querySelector('h1 .mr4')?.textContent?.trim()
       presenceData.buttons = [
         { label: 'View Profile', url: location.href },
       ]

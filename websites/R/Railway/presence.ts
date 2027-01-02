@@ -19,7 +19,7 @@ presence.on('UpdateData', async () => {
   const { pathname, hostname } = document.location
   const isDocs = hostname === 'docs.railway.com'
   const isStation = hostname === 'station.railway.com'
-  const title = (document.title.split(' | ')[0] ?? document.title).trim()
+  const title = (document.title.split(' | ')[0] ?? document.title).replace(' - Railway Central Station', '').trim()
 
   if (pathname !== prevPath) {
     prevPath = pathname
