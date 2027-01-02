@@ -7,8 +7,8 @@
   },
   "service": "Layla",
   "description": {
-    "en": "Listen to music, playlists, and synchronized listening rooms directly from your browser with Layla.",
-    "ar": "استمع إلى الموسيقى وقوائم التشغيل وغرف الاستماع المشتركة مباشرة من متصفحك مع ليلى."
+    "ar": "استمع إلى الموسيقى وقوائم التشغيل وغرف الاستماع المشتركة مباشرة من متصفحك مع ليلى.",
+    "en": "Listen to music, playlists, and synchronized listening rooms directly from your browser with Layla."
   },
   "url": [
     "laylaa.xyz",
@@ -16,7 +16,7 @@
     "activity.laylaa.xyz"
   ],
   "version": "1.0.0",
-  "logo": "https://laylaa.xyz/logo.png",
+  "logo": "https://laylaa.xyz/logo-512.png",
   "thumbnail": "https://laylaa.xyz/og.png",
   "color": "#5865F2",
   "category": "music",
