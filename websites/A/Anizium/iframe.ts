@@ -1,14 +1,13 @@
 const iframe = new iFrame()
 
-iframe.on('UpdateData', async () => {
+iframe.on('UpdateData', () => {
   const video = document.querySelector('video')
 
-  if (video) {
-    const data = {
+  if (video && Number.isFinite(video.duration) && video.duration > 0) {
+    iframe.send({
       currentTime: video.currentTime,
-      paused: video.paused,
       duration: video.duration,
-    }
-    iframe.send(data)
+      paused: video.paused,
+    })
   }
 })

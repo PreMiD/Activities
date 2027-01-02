@@ -22,10 +22,12 @@
     "anizium.co",
     "www.anizium.co",
     "anizium.de",
-    "www.anizium.de"
+    "www.anizium.de",
+    "anizium.net",
+    "www.anizium.net"
   ],
-  "regExp": "^https?[:][/][/]((www[.])?anizium[.](com|co|de))[/]",
-  "version": "2.4.4",
+  "regExp": "^https?[:][/][/]((www[.])?anizium[.](com|co|de|net))[/]",
+  "version": "2.5.0",
   "logo": "https://cdn.rcd.gg/PreMiD/websites/A/Anizium/assets/logo.png",
   "thumbnail": "https://cdn.rcd.gg/PreMiD/websites/A/Anizium/assets/thumbnail.png",
   "color": "#b6eafd",
@@ -34,33 +36,53 @@
     "anime",
     "turkish",
     "dizi",
-    "video"
+    "video",
+    "streaming",
+    "4k"
   ],
   "iframe": true,
-  "iFrameRegExp": "https?[:][/][/]x[.]anizium[.](co|de)[/]embed.*",
+  "iFrameRegExp": "^https?[:][/][/]x[.]anizium[.](co|de|com|net)[/]embed",
   "settings": [
     {
       "id": "privacy",
       "title": "Privacy Mode",
-      "description": "Hides all anime and episode information from your presence.",
+      "description": "Hides all anime, episode, and browsing details from your presence.",
       "icon": "fad fa-user-secret",
       "value": false
     },
     {
-      "id": "usePresenceName",
-      "title": "Show Title as Presence",
-      "icon": "fad fa-user-edit",
-      "value": false,
+      "id": "showBrowsing",
+      "title": "Show Browsing Activity",
+      "description": "Shows your activity while browsing pages outside of the video player.",
+      "icon": "fad fa-book-reader",
+      "value": true,
       "if": {
         "privacy": false
       }
     },
     {
-      "id": "showButtons",
-      "title": "Show Buttons",
-      "icon": "fas fa-compress-arrows-alt",
+      "id": "hideWhenPaused",
+      "title": "Hide When Paused",
+      "description": "Clears your presence while the video player is paused.",
+      "icon": "fad fa-pause",
+      "value": false
+    },
+    {
+      "id": "usePresenceName",
+      "title": "Show Title as Presence",
+      "description": "Displays the anime title in your Discord status header.",
+      "icon": "fad fa-user-edit",
       "value": true,
-      "description": "Toggles the 'View Episode' and 'View Anime' buttons in your presence.",
+      "if": {
+        "privacy": false
+      }
+    },
+    {
+      "id": "showEpisodeTitle",
+      "title": "Show Episode Title",
+      "description": "Displays the episode title alongside the season and episode number when available.",
+      "icon": "fad fa-closed-captioning",
+      "value": true,
       "if": {
         "privacy": false
       }
@@ -68,9 +90,9 @@
     {
       "id": "showPosters",
       "title": "Show Posters",
+      "description": "Displays anime posters and studio logos instead of the Anizium logo.",
       "icon": "fas fa-image",
       "value": true,
-      "description": "Toggles the display of anime posters in your presence. If disabled, the Anizium logo will be shown instead.",
       "if": {
         "privacy": false
       }
@@ -78,6 +100,7 @@
     {
       "id": "logoType",
       "title": "Logo Type",
+      "description": "Selects the Anizium logo style shown when posters are disabled or unavailable.",
       "icon": "fad fa-images",
       "value": 0,
       "values": [
@@ -85,41 +108,47 @@
         "Animated 2",
         "Still",
         "Still, No Background"
-      ],
-      "description": "Select the type of Anizium logo to use when posters are hidden or unavailable."
+      ]
     },
     {
-      "id": "watchingDetails",
-      "title": "Watching Details (Line 1)",
-      "icon": "fas fa-comment-alt-edit",
-      "value": "%anime_title%",
-      "placeholder": "Available: %anime_title%, %season%, %episode%",
-      "description": "Customize the first line of text in your presence while watching.",
+      "id": "showButtons",
+      "title": "Show Buttons",
+      "description": "Displays quick-link buttons to the current episode, anime, or studio.",
+      "icon": "fas fa-compress-arrows-alt",
+      "value": true,
       "if": {
-        "privacy": false,
-        "usePresenceName": true
-      }
-    },
-    {
-      "id": "watchingState",
-      "title": "Watching Details (Line 2)",
-      "icon": "fas fa-comment-alt-edit",
-      "value": "Season %season% | Episode %episode%",
-      "placeholder": "Available: %anime_title%, %season%, %episode%",
-      "description": "Customize the second line of text in your presence while watching.",
-      "if": {
-        "privacy": false,
-        "usePresenceName": true
+        "privacy": false
       }
     },
     {
       "id": "showTimestamp",
       "title": "Show Timestamp",
+      "description": "Displays elapsed browsing time or remaining episode playback time.",
       "icon": "fad fa-stopwatch",
-      "value": true,
-      "description": "Toggles the elapsed and remaining time of the episode in your presence.",
+      "value": true
+    },
+    {
+      "id": "watchingDetails",
+      "title": "Watching Details (Line 1)",
+      "description": "Customizes the first line while watching when 'Show Title as Presence' is disabled.",
+      "icon": "fas fa-comment-alt-edit",
+      "value": "%anime_title%",
+      "placeholder": "%anime_title%, %episode_title%, %season%, %episode%",
       "if": {
-        "privacy": false
+        "privacy": false,
+        "usePresenceName": false
+      }
+    },
+    {
+      "id": "watchingState",
+      "title": "Watching Details (Line 2)",
+      "description": "Customizes the second line while watching when 'Show Title as Presence' is disabled.",
+      "icon": "fas fa-comment-alt-edit",
+      "value": "Sezon %season% • Bölüm %episode%",
+      "placeholder": "%anime_title%, %episode_title%, %season%, %episode%",
+      "if": {
+        "privacy": false,
+        "usePresenceName": false
       }
     }
   ]
