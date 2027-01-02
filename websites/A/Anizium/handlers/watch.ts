@@ -1,12 +1,14 @@
 import type { LocaleStrings } from '../constants.js'
 import type { AniziumSettings, IframeVideoData, KlausPageState } from '../types.js'
 import { Assets, getTimestamps, StatusDisplayType } from 'premid'
+import { DEFAULT_WATCHING_STATE } from '../constants.js'
 import {
   buildCanonicalUrl,
   buildTooltip,
   extractSlug,
   formatTemplate,
   isExplicitDomVisible,
+  matchesAnimeSlug,
   normalizeImageUrl,
   parseCleanDocumentTitle,
   readBannerBackground,
@@ -22,12 +24,17 @@ export function handleWatchRoute(
   klausState: KlausPageState | null,
   video: IframeVideoData | null,
   t: LocaleStrings,
-): void {
+): boolean {
   const slug = extractSlug(pathname, '/watch/')
-  const matchedAnime = klausState?.anime
-    && (String(klausState.anime.ID) === slug || klausState.anime.sef === slug)
-    ? klausState.anime
+  const matchedAnime = matchesAnimeSlug(klausState?.anime, slug)
+    ? klausState!.anime!
     : null
+
+  const hasStaleKlausAnime = Boolean(klausState?.anime?.ID && !matchedAnime)
+  const watchDomReady = Boolean(document.querySelector('#content .site-video'))
+
+  if (!matchedAnime && (hasStaleKlausAnime || !watchDomReady))
+    return false
 
   const seasonParam = params.get('season') || (matchedAnime?.season
     ? String(matchedAnime.season)
@@ -53,12 +60,8 @@ export function handleWatchRoute(
   }
   else {
     const animeTitle = matchedAnime?.name?.trim() || parseCleanDocumentTitle()
-
-    if (!animeTitle) {
-      presenceData.details = 'Anizium'
-      presenceData.state = t.loading
-      return
-    }
+    if (!animeTitle)
+      return false
 
     const poster = settings.showPosters
       ? (normalizeImageUrl(matchedAnime?.poster)
@@ -144,10 +147,10 @@ export function handleWatchRoute(
           : t.movie
       }
       else {
-        const formattedState = formatTemplate(
-          settings.watchingState || `${t.season} %season% • ${t.episode} %episode%`,
-          placeholders,
-        )
+        const stateTemplate = (!settings.watchingState || settings.watchingState === DEFAULT_WATCHING_STATE)
+          ? `${t.season} %season% • ${t.episode} %episode%`
+          : settings.watchingState
+        const formattedState = formatTemplate(stateTemplate, placeholders)
         if (formattedState)
           presenceData.state = truncate(formattedState)
       }
@@ -196,6 +199,8 @@ export function handleWatchRoute(
       presenceData.endTimestamp = end
     }
   }
+
+  return true
 }
 
 export function handleAnimeRoute(
@@ -204,12 +209,17 @@ export function handleAnimeRoute(
   settings: AniziumSettings,
   klausState: KlausPageState | null,
   t: LocaleStrings,
-): void {
+): boolean {
   const slug = extractSlug(pathname, '/anime/')
-  const matchedAnime = klausState?.anime
-    && (String(klausState.anime.ID) === slug || klausState.anime.sef === slug)
-    ? klausState.anime
+  const matchedAnime = matchesAnimeSlug(klausState?.anime, slug)
+    ? klausState!.anime!
     : null
+
+  const hasStaleKlausAnime = Boolean(klausState?.anime?.ID && !matchedAnime)
+  const detailsDomReady = Boolean(document.querySelector('#content .tv-show-detail'))
+
+  if (!matchedAnime && (hasStaleKlausAnime || !detailsDomReady))
+    return false
 
   const isExplicit = Boolean(
     (matchedAnime?.age && matchedAnime.age >= 18) || isExplicitDomVisible(),
@@ -221,15 +231,12 @@ export function handleAnimeRoute(
   if (isExplicit) {
     presenceData.details = 'Anizium'
     presenceData.state = t.viewingAnime
-    return
+    return true
   }
 
   const animeTitle = matchedAnime?.name?.trim() || parseCleanDocumentTitle()
-  if (!animeTitle) {
-    presenceData.details = 'Anizium'
-    presenceData.state = t.loading
-    return
-  }
+  if (!animeTitle)
+    return false
 
   const poster = settings.showPosters
     ? (normalizeImageUrl(matchedAnime?.poster)
@@ -274,4 +281,6 @@ export function handleAnimeRoute(
       },
     ]
   }
+
+  return true
 }
