@@ -19,7 +19,7 @@ let updateGeneration = 0
 
 enum ActivityAssets {
   Logo = 'https://cdn.rcd.gg/PreMiD/websites/K/Kurono/assets/0.png',
-  Noro = 'https://files.catbox.moe/5rdi2d.png',
+  Noro = 'https://cdn.jsdelivr.net/gh/FreedomStrider39/Activities@kurono-assets/noro.png',
 }
 
 interface KuronoEpisode {
@@ -384,6 +384,9 @@ function resolveSeason(
     if (byNumber)
       return byNumber
   }
+
+  if (folder || label)
+    return undefined
 
   return seasons.find(season => season.seasonNumber === 1) ?? seasons[0]
 }
