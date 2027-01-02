@@ -147,8 +147,11 @@ export function handleWatchRoute(
           : t.movie
       }
       else {
+        const defaultTemplate = (settings.showEpisodeTitle && episodeTitle)
+          ? `${t.season} %season% • ${t.episode} %episode% • %episode_title%`
+          : `${t.season} %season% • ${t.episode} %episode%`
         const stateTemplate = (!settings.watchingState || settings.watchingState === DEFAULT_WATCHING_STATE)
-          ? `${t.season} %season% • ${t.episode} %episode%`
+          ? defaultTemplate
           : settings.watchingState
         const formattedState = formatTemplate(stateTemplate, placeholders)
         if (formattedState)
