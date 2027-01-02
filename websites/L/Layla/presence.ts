@@ -4,7 +4,7 @@ const presence = new Presence({
   clientId: '1565725933447684138',
 })
 
-const LAYLA_LOGO = 'https://laylaa.xyz/logo.png'
+const LAYLA_LOGO = 'https://laylaa.xyz/logo-512.png'
 
 interface LaylaPresencePayload {
   title?: string
@@ -21,9 +21,13 @@ interface LaylaPresencePayload {
 function readLaylaPresence(): LaylaPresencePayload | null {
   try {
     const raw = document.documentElement.dataset.laylaPresence
-    if (!raw) return null
+    if (!raw)
+      return null
+
     const parsed = JSON.parse(raw)
-    if (!parsed || typeof parsed !== 'object') return null
+    if (!parsed || typeof parsed !== 'object')
+      return null
+
     return parsed as LaylaPresencePayload
   }
   catch {
@@ -34,14 +38,38 @@ function readLaylaPresence(): LaylaPresencePayload | null {
 function getBrowsingState(pathname: string): string {
   const path = pathname.toLowerCase()
   const profileMatch = path.match(/\/(?:u|@)([^/]+)/)
-  if (profileMatch?.[1]) return `Profile @${decodeURIComponent(profileMatch[1].replace(/^@/, ''))}`
-  if (path.includes('/music/feed')) return 'Community Feed'
-  if (path.includes('/music/chats')) return 'Chats'
-  if (path.includes('/music/rooms')) return 'Listening Rooms'
-  if (path.includes('/music/search')) return 'Searching Music'
-  if (path.includes('/music/library')) return 'Library'
-  if (path.includes('/music/settings')) return 'Settings'
-  if (path.includes('/music')) return 'Music Home'
+  if (profileMatch?.[1]) {
+    let handle = profileMatch[1].replace(/^@/, '')
+    try {
+      handle = decodeURIComponent(handle)
+    }
+    catch {
+      // keep raw handle
+    }
+    return `Profile @${handle}`
+  }
+
+  if (path.includes('/music/feed'))
+    return 'Community Feed'
+
+  if (path.includes('/music/chats'))
+    return 'Chats'
+
+  if (path.includes('/music/rooms'))
+    return 'Listening Rooms'
+
+  if (path.includes('/music/search'))
+    return 'Searching Music'
+
+  if (path.includes('/music/library'))
+    return 'Library'
+
+  if (path.includes('/music/settings'))
+    return 'Settings'
+
+  if (path.includes('/music'))
+    return 'Music Home'
+
   return 'laylaa.xyz'
 }
 
@@ -70,7 +98,9 @@ presence.on('UpdateData', async () => {
     type: ActivityType.Listening,
     details: data.title.slice(0, 128),
     state: (data.artist || 'Layla Music').slice(0, 128),
-    largeImageKey: data.cover && data.cover.startsWith('https://') ? data.cover : LAYLA_LOGO,
+    largeImageKey: data.cover && data.cover.startsWith('https://')
+      ? data.cover
+      : LAYLA_LOGO,
     largeImageText: 'Layla Music',
   }
 
@@ -93,7 +123,9 @@ presence.on('UpdateData', async () => {
     presenceData.smallImageText = 'Paused'
   }
 
-  const buttonUrl = data.uri && data.uri.startsWith('https://') ? data.uri : 'https://laylaa.xyz/music'
+  const buttonUrl = data.uri && data.uri.startsWith('https://')
+    ? data.uri
+    : 'https://laylaa.xyz/music'
   presenceData.buttons = [
     {
       label: 'Listen on Layla',
