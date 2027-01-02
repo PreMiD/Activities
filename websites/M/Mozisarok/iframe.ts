@@ -31,11 +31,13 @@ function findVideo(): HTMLVideoElement | null {
 
 iframe.on('UpdateData', async () => {
   const video = findVideo();
-  let playing = true;
+  let found = false;
+  let playing = false;
   let currentTime = 0;
   let duration = 0;
 
   if (video) {
+    found = true;
     playing = !video.paused;
     currentTime = Number.isFinite(video.currentTime) ? video.currentTime : 0;
     duration = Number.isFinite(video.duration) ? video.duration : 0;
@@ -52,6 +54,10 @@ iframe.on('UpdateData', async () => {
     const playerEl = document.querySelector('#videojs_player');
     const btn = document.querySelector('button.videa-toolbar-playpause');
 
+    if (timeEl || durEl || playerEl || btn) {
+      found = true;
+    }
+
     if (timeEl && durEl) {
       currentTime = parseTimeStr(timeEl.textContent);
       duration = parseTimeStr(durEl.textContent);
@@ -62,6 +68,8 @@ iframe.on('UpdateData', async () => {
       playing = Boolean(btn.querySelector('span.pause-icon'));
     }
   }
+
+  if (!found) return;
 
   iframe.send({
     playing,

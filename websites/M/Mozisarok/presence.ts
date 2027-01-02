@@ -1,4 +1,4 @@
-import { ActivityType } from 'premid'
+import { ActivityType, getTimestamps } from 'premid'
 
 interface IFrameData {
   playing: boolean;
@@ -12,7 +12,6 @@ const presence = new Presence({
 
 let iframeState: IFrameData | null = null;
 let lastKey = '';
-let stableStartSec = Math.floor(Date.now() / 1000);
 
 function formatTime(seconds: number): string {
   const total = Math.max(0, Math.floor(seconds));
@@ -59,18 +58,16 @@ presence.on('UpdateData', async () => {
 
   const details = isTv ? `${rawTitle} • ${epTag}` : rawTitle;
 
-  const isPlaying = iframeState ? iframeState.playing : true;
-  const currentTime = iframeState?.currentTime ?? 0;
-  const duration = iframeState?.duration ?? 0;
-
   const key = `${mediaType}:${tmdbId}:${season ?? ''}:${episode ?? ''}`;
   if (key !== lastKey) {
     lastKey = key;
-    stableStartSec =
-      currentTime > 0
-        ? Math.floor(Date.now() / 1000) - Math.floor(currentTime)
-        : Math.floor(Date.now() / 1000);
+    iframeState = null;
   }
+
+  const hasState = iframeState !== null;
+  const isPlaying = hasState ? iframeState!.playing : false;
+  const currentTime = iframeState?.currentTime ?? 0;
+  const duration = iframeState?.duration ?? 0;
 
   const timeStr =
     duration > 0
@@ -82,12 +79,12 @@ presence.on('UpdateData', async () => {
   let state = '';
   if (isTv) {
     const epLabel = `${season}. évad, ${episode}. rész`;
-    state = !isPlaying
+    state = hasState && !isPlaying
       ? timeStr
         ? `Szüneteltetve • ${timeStr}`
         : `Szüneteltetve • ${epLabel}`
       : epLabel;
-  } else if (!isPlaying) {
+  } else if (hasState && !isPlaying) {
     state = timeStr ? `Szüneteltetve • ${timeStr}` : 'Szüneteltetve';
   } else {
     state = timeStr || 'Mozisarokon nézi';
@@ -115,8 +112,11 @@ presence.on('UpdateData', async () => {
     buttons,
   };
 
-  if (isPlaying) {
-    presenceData.startTimestamp = stableStartSec;
+  if (hasState && isPlaying && duration > 0) {
+    [presenceData.startTimestamp, presenceData.endTimestamp] = getTimestamps(
+      currentTime,
+      duration,
+    );
   }
 
   presence.setActivity(presenceData);
