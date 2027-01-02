@@ -17,7 +17,7 @@ const browsingTimestamp = Math.floor(Date.now() / 1000)
 const SHINIGAMI_KOMIK_ID_LOGO = 'https://cdn.rcd.gg/PreMiD/websites/S/Shinigami%20Komik%20ID/assets/logo.jpg'
 
 /**
- * Interface for Manga API response from api.shngm.io
+ * Interface for Manga API response from api.shinigami.io
  * Contains manga details including title, cover images, taxonomy, and chapter info
  */
 interface MangaApiResponse {
@@ -44,7 +44,7 @@ interface MangaApiResponse {
 }
 
 /**
- * Interface for Chapter API response from api.shngm.io
+ * Interface for Chapter API response from api.shinigami.io
  * Contains chapter details including chapter number, images, and navigation info
  */
 interface ChapterApiResponse {
@@ -94,7 +94,7 @@ presence.on('UpdateData', async () => {
     largeImageText: 'Shinigami Komik ID',
     startTimestamp: browsingTimestamp,
     smallImageKey: 'https://cdn.rcd.gg/PreMiD/websites/S/Shinigami%20Komik%20ID/assets/0.png',
-    smallImageText: 'shinigami.bio',
+    smallImageText: document.location.hostname,
     type: ActivityType.Watching,
     name: 'Shinigami Komik ID',
     details: 'Shinigami Komik ID',
@@ -300,7 +300,7 @@ async function getMangaData(mangaId: string): Promise<MangaApiResponse['data'] |
 
   try {
     // Fetch manga details from Shinigami API
-    const response = await fetch(`https://api.shngm.io/v1/manga/detail/${mangaId}`, {
+    const response = await fetch(`https://api.shinigami.io/v1/manga/detail/${mangaId}`, {
       headers: {
         'accept': 'application/json',
         'content-type': 'application/json',
@@ -341,7 +341,7 @@ async function getChapterData(chapterId: string): Promise<ChapterApiResponse['da
 
   try {
     // Fetch chapter details from Shinigami API
-    const response = await fetch(`https://api.shngm.io/v1/chapter/detail/${chapterId}`, {
+    const response = await fetch(`https://api.shinigami.io/v1/chapter/detail/${chapterId}`, {
       headers: {
         'accept': 'application/json',
         'content-type': 'application/json',
