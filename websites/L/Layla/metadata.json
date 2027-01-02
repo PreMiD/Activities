@@ -1,0 +1,29 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.13",
+  "apiVersion": 1,
+  "author": {
+    "name": "Veinx",
+    "id": "1560987908343603272"
+  },
+  "service": "Layla",
+  "description": {
+    "en": "Listen to music, playlists, and synchronized listening rooms directly from your browser with Layla.",
+    "ar": "استمع إلى الموسيقى وقوائم التشغيل وغرف الاستماع المشتركة مباشرة من متصفحك مع ليلى."
+  },
+  "url": [
+    "laylaa.xyz",
+    "www.laylaa.xyz",
+    "activity.laylaa.xyz"
+  ],
+  "version": "1.0.0",
+  "logo": "https://laylaa.xyz/logo.png",
+  "thumbnail": "https://laylaa.xyz/og.png",
+  "color": "#5865F2",
+  "category": "music",
+  "tags": [
+    "music",
+    "audio",
+    "streaming",
+    "arabic"
+  ]
+}
