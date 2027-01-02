@@ -1,0 +1,31 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.10",
+  "apiVersion": 1,
+  "author": {
+    "id": "1165173686450524163",
+    "name": "marxhme"
+  },
+  "service": "Mozisarok",
+  "description": {
+    "en": "Watch movies and TV shows on Mozisarok with exact episodes, play/pause status, and buttons.",
+    "hu": "Filmek és sorozatok nézése a Mozisarokon pontos epizód- és szünetállapottal."
+  },
+  "url": [
+    "mozisarok.hu",
+    "www.mozisarok.hu"
+  ],
+  "version": "1.0.0",
+  "logo": "https://i.imgur.com/eTKGD4Q.png",
+  "thumbnail": "https://i.imgur.com/eTKGD4Q.png",
+  "color": "#e11d48",
+  "category": "videos",
+  "tags": [
+    "movies",
+    "tv",
+    "streaming",
+    "hungarian",
+    "mozisarok"
+  ],
+  "iframe": true,
+  "iFrameRegExp": "https?://(www\\.)?(videa\\.hu/player|([a-z0-9-]+\\.)?vk\\.com/video_ext\\.php|([a-z0-9-]+\\.)?vkvideo\\.ru/video_ext\\.php)"
+}
